@@ -374,7 +374,6 @@ function introPage(about, index, css) {
   const history = ev.previous?.length ? `<h2>Earlier sessions</h2>${list(ev.previous.map((p) => [p.date, p.time, p.venue, p.format].filter(Boolean).map(esc).join(', ')))}` : '';
   const hero = ev.mode === 'online' ? about.edition.text : [ev.kind, when && `${when}.`, ev.venue && `${ev.venue}.`].filter(Boolean).join(' ');
   const body = `
-${about.status === 'draft' ? `<div class="draftnote"><strong>Draft.</strong> ${esc(about.statusText)}</div>` : ''}
 <p class="eyebrow">${esc(ev.mode === 'online' ? about.edition.title : modeLabel)}</p>
 <h1>${esc(ev.title || w.title)}</h1>
 <p class="lead">${esc(w.title)}: ${esc(w.subtitle)}</p>
@@ -428,7 +427,7 @@ dotnet run runJointLauncher.cs -- --doctor</code></pre></figure>
 <h2>3. Start the workshop skill</h2>
 <p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
 <figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runJointLauncher.cs -- --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
-<p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. ${about.published ? `The skill itself comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.` : `<strong>The skill is not published yet</strong>: until the workshop owner has reviewed it, you receive the skill folder from the person who gave you this link.`}</p>
+<p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 
 <h2>4. What changes when the skill is running</h2>
 ${list([

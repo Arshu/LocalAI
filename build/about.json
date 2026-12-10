@@ -1,10 +1,7 @@
 {
   "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
-  "status": "published",
-  "published": true,
   "skillRepo": "https://github.com/Arshu/LocalAI",
   "skillsRemote": "https://raw.githubusercontent.com/Arshu/LocalAI/main/skills",
-  "statusText": "Personal learning project.",
   "skillName": "local-ai-learning",
   "workshop": {
     "title": "Local AI Learning",
