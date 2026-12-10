@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AI Learning: run a language model on your own GPU</title>
+<meta name="description" content="A hands-on, self-paced learning path: run, benchmark and serve a language model with llama.cpp on your own NVIDIA (CUDA) or Intel (Vulkan) GPU, step by step. Free and open source (MIT).">
+<link rel="canonical" href="https://localai.arshucs.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Local AI Learning: run a language model on your own GPU">
+<meta property="og:description" content="Run, benchmark and serve a language model with llama.cpp on your own NVIDIA or Intel GPU, step by step.">
+<meta property="og:url" content="https://localai.arshucs.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M11 6v3M16 6v3M21 6v3M11 23v3M16 23v3M21 23v3' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --ink: #16202c; --muted: #5b6775; --line: #dfe4ea;
+    --accent: #1d4ed8; --accent-ink: #ffffff; --code: #eef1f5; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f141a; --surface: #161d25; --ink: #e8edf3; --muted: #9aa7b5; --line: #26303b; --accent: #7aa7ff; --accent-ink: #0b1220; --code: #1d2630; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--code); padding: .1em .35em; border-radius: 5px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 28px; }
+  .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 8px; }
+  h1 { font-size: clamp(30px, 4.6vw, 46px); line-height: 1.15; margin: 0 0 14px; text-wrap: balance; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 46em; margin: 0 0 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  .btn.alt { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  h2 { font-size: 26px; margin: 44px 0 6px; }
+  .note { color: var(--muted); margin: 0 0 18px; max-width: 52em; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  figure { margin: 0 0 30px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; background: #fff; }
+  figcaption { padding: 12px 18px; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
+  figcaption strong { color: var(--ink); }
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="kicker">Hands-on, self-paced</p>
+  <h1>Run a language model on your own GPU</h1>
+  <p class="lead">A learning path for running, benchmarking and serving a language model with <code>llama.cpp</code> on your own NVIDIA (CUDA) or Intel (Vulkan) GPU, step by step. Each step asks you to predict, shows the command, explains why it exists and checks what you learned.</p>
+  <div class="row">
+    <a class="btn" href="site/index.html">Open the lessons</a>
+    <a class="btn alt" href="site/setup.html">Get set up</a>
+    <a class="btn alt" href="https://github.com/Arshu/LocalAI">Source on GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Two ways to take it</h2>
+    <div class="cards">
+      <div class="card"><h3>Read online</h3><p>Open the lessons here in any browser. Read, predict, answer the questions and copy the commands. Nothing runs on your computer.</p></div>
+      <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. The same pages then open from your own PC, check your computer, and add a <strong>Run on this PC</strong> button to each step.</p></div>
+      <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel. With both, a Compare part measures them side by side on the same model file.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>See it run</h2>
+    <p class="note">Recorded on 2026-12-10 with the skill running on a laptop that has both GPUs (NVIDIA GeForce RTX 4070 Laptop and Intel UHD Graphics). Pauses while a step runs are shortened.</p>
+    <figure><img src="media/01-introduction-check-my-pc.gif" alt="The introduction page, then Check my PC finding both GPUs" width="960" loading="lazy"><figcaption><strong>Introduction and Check my PC.</strong> The PC check finds both GPUs and says which tabs can run.</figcaption></figure>
+    <figure><img src="media/02-common.gif" alt="The Common tab: make the module folder and get the model" width="960" loading="lazy"><figcaption><strong>Common.</strong> Make the module folder and get the model (already downloaded here, so it only checks).</figcaption></figure>
+    <figure><img src="media/03-nvidia-1-4.gif" alt="NVIDIA steps 1 to 4" width="960" loading="lazy"><figcaption><strong>NVIDIA 1 to 4.</strong> Meet the GPU, get the CUDA build of llama.cpp, check it sees the GPU, point at the model.</figcaption></figure>
+    <figure><img src="media/04-nvidia-5-8.gif" alt="NVIDIA steps 5 to 8" width="960" loading="lazy"><figcaption><strong>NVIDIA 5 to 8.</strong> Run it once, measure pp/tg speed, serve it with <code>llama-server</code> and call it, stop the server.</figcaption></figure>
+    <figure><img src="media/05-intel-1-4.gif" alt="Intel steps I1 to I4" width="960" loading="lazy"><figcaption><strong>Intel I1 to I4.</strong> The same four steps with the Vulkan build on the Intel GPU.</figcaption></figure>
+    <figure><img src="media/06-intel-5-8.gif" alt="Intel steps I5 to I8" width="960" loading="lazy"><figcaption><strong>Intel I5 to I8.</strong> Run, measure, serve and stop on the Intel GPU.</figcaption></figure>
+    <figure><img src="media/07-compare.gif" alt="The Compare tab" width="960" loading="lazy"><figcaption><strong>Compare.</strong> Measure the NVIDIA GPU the same way and set the results side by side.</figcaption></figure>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>By Sridharan Srinivasan. MIT licensed. The outline follows the <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026">Intel SG AI Workshop 2026</a> by Chan, Malcolm Hao Xian; all lesson text is original (see <a href="https://github.com/Arshu/LocalAI/blob/main/NOTICE.md">NOTICE.md</a>).</p>
+  <p>An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation.</p>
+</footer>
+</body>
+</html>

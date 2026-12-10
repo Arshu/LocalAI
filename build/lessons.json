@@ -1,0 +1,28 @@
+{
+  "source": {
+    "kind": "local",
+    "dir": "../content",
+    "repo": "",
+    "note": "The lesson text is written for this project and lives in content/ in this repository. There is no external text to pin."
+  },
+  "title": "Local AI Learning",
+  "eyebrow": "Local AI Learning",
+  "sourceLabel": "Lesson text",
+  "footer": "The lesson text is original, written for this project from the public documentation of llama.cpp and the GPU vendors' tools. Predictions, explanations, warnings and questions are part of the lessons.",
+  "lessons": [
+    {
+      "id": "module-0",
+      "title": "Module 0: Local inference on your GPU (NVIDIA and Intel)",
+      "short": "Meet your GPU",
+      "file": "00-local-inference.md",
+      "enhance": "../enhance/module-0.json",
+      "runsOn": "your computer with an NVIDIA or Intel GPU",
+      "minutes": 30,
+      "minutesNote": "mostly downloading",
+      "needs": [
+        "doctor"
+      ],
+      "outcome": "You can run a language model on your own GPU (NVIDIA or Intel), read what the GPU and driver report, and compare the two if you have both."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+# local state: PC check result, saved logins, helper session, run scripts
+.local/
+**/.local/
+
+# build dependencies
+node_modules/
+
+# the lab folder (models, programs, anything a lesson creates) and large files
+lab/
+*.gguf
+*.zip
+*.exe
+*.dll
+*.bin
+*.safetensors
+*.msi
+*.msix
+
+# photographs or slides of systems: they can show real logins
+WhatsApp*
+*.jpeg
+*.jpg
+*.pptx
+
+# anything that looks like a saved login or a key
+credentials*
+*.pem
+*.key
+id_*
+*.secrets.json
+
+# the launcher and what it creates in this folder (downloaded by runLocalAIWorkshop.bat, never committed)
+runJointLauncher.exe
+runJointLauncher.cs
+runJointLauncher.json
+.claude/
+.joint/
+
+# the AST launcher, host, panel and cost reader (staged from ArshuTools, never committed), and what they create here
+csharp/
+runJoint*AST*
+runLocalAIWorkshopAST.bat
+.agents/
+.joint-cost/
+skills/joint-session/
+skills/joint-hackernews/
+# raw recordings: only the GIFs made from them (media/) are committed
+JointCaptures/
+*.mp4
+*.webm
+*.mkv

@@ -1,0 +1,17 @@
+{
+  "name": "local-ai-learning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A hands-on learning path for running, benchmarking and serving language models on your own NVIDIA or Intel GPU, as a skill for the Arshu Launcher.",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "verify": "node build/build.mjs --verify",
+    "stamp": "node build/build.mjs --stamp",
+    "test": "node tools/test-session.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "marked": "18.3.0"
+  }
+}

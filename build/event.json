@@ -1,0 +1,17 @@
+{
+  "_help": [
+    "Edit this file to change what the Introduction page says about this learning path (format online/in-person/hybrid, date, venue, who runs it, contact, preparation). Run `node build/build.mjs` afterwards."
+  ],
+  "mode": "online",
+  "title": "Local AI Learning",
+  "kind": "Hands-on and self-paced: you work through each step yourself, on your own computer.",
+  "date": "",
+  "time": "",
+  "venue": "",
+  "conductors": [],
+  "contact": "",
+  "registrationUrl": "",
+  "notes": [],
+  "preparation": [],
+  "previous": []
+}

@@ -1,0 +1,82 @@
+{
+  "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
+  "status": "published",
+  "published": true,
+  "skillRepo": "https://github.com/Arshu/LocalAI",
+  "skillsRemote": "https://raw.githubusercontent.com/Arshu/LocalAI/main/skills",
+  "statusText": "Personal learning project.",
+  "skillName": "local-ai-learning",
+  "workshop": {
+    "title": "Local AI Learning",
+    "subtitle": "Run and benchmark a language model on your own GPU (NVIDIA or Intel), and serve it to other programs, step by step",
+    "sourceRepo": "malcolmchanhaoxian/Intel-SG-Workshop-2026",
+    "repoUrl": "https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026",
+    "repoLabel": "Reference",
+    "repoNote": "the Intel SG AI Workshop 2026 by Chan, Malcolm Hao Xian, which this path follows in outline. This tool covers several GPU vendors (NVIDIA and Intel now, more may follow) and has its own text"
+  },
+  "owner": {
+    "name": "Sridharan Srinivasan",
+    "role": "Author",
+    "organisation": "",
+    "github": "",
+    "profileUrl": ""
+  },
+  "edition": {
+    "title": "Hands-on, self-paced",
+    "text": "A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder."
+  },
+  "overview": {
+    "text": "You start with a language model running on your own GPU (NVIDIA or Intel), look at the software that makes that possible, measure how fast it is, and serve it to other programs through an OpenAI-compatible API. If your PC has both kinds of GPU, you compare them side by side. Each step is a command you run and a result you check.",
+    "modules": []
+  },
+  "preparation": [
+    {
+      "id": "gpu",
+      "title": "One supported GPU for Module 0: NVIDIA or Intel",
+      "text": "Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU's tab works on its own, so you do not need the other GPU. If you have both, a Compare part lets you measure them side by side. The PC check tells you which your computer can run."
+    },
+    {
+      "id": "permission",
+      "title": "Permission to install tools",
+      "text": "The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may."
+    },
+    {
+      "id": "space",
+      "title": "Disk space and internet",
+      "text": "Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection."
+    }
+  ],
+  "legal": "An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses; see NOTICE.md.",
+  "launcher": {
+    "repo": "https://github.com/Arshu/ArshuLauncher",
+    "release": "https://github.com/Arshu/ArshuLauncher/releases/latest",
+    "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runJointLauncher.cs",
+    "downloads": [
+      {
+        "os": "Windows 11 (x64)",
+        "file": "runJointLauncher-win-x64.exe"
+      },
+      {
+        "os": "Windows 11 on ARM",
+        "file": "runJointLauncher-win-arm64.exe"
+      },
+      {
+        "os": "Mac (Apple silicon)",
+        "file": "runJointLauncher-osx-arm64"
+      },
+      {
+        "os": "Mac (Intel)",
+        "file": "runJointLauncher-osx-x64"
+      },
+      {
+        "os": "Linux (x64)",
+        "file": "runJointLauncher-linux-x64"
+      },
+      {
+        "os": "Linux (ARM)",
+        "file": "runJointLauncher-linux-arm64"
+      }
+    ],
+    "site": "https://launcher.arshucs.com"
+  }
+}

@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introduction | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.92em}
+:not(pre)>code{background:rgba(127,127,127,.16);padding:.1em .35em;border-radius:4px}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);font-size:14px}
+.side .home{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:600}
+.side-t{font-weight:700;margin-bottom:8px}
+.side ol{list-style:none;margin:12px 0;padding:0}.side li{margin:2px 0}
+.side li a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+.side li a:hover{background:rgba(127,127,127,.14)}.side li a.on{background:var(--pred-bg);outline:1px solid var(--pred-line)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar-i{height:100%;width:0;background:var(--ok);transition:width .3s}
+.bar-t{font-size:12px;color:var(--muted);margin:4px 0 6px}
+main{padding:28px 32px 80px;min-width:0}
+.top h1{font-size:28px;line-height:1.25;margin:.1em 0 .3em}.eyebrow{margin:0;color:var(--accent);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3em 0;color:var(--muted);font-size:14px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px 20px;margin:22px 0;scroll-margin-top:calc(var(--stick,49px) + 14px)}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.done{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.sec.is-done{border-color:var(--ok)}
+.src{border-left:4px solid var(--src-line);padding:2px 0 2px 16px;margin:12px 0}
+.src-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.src-h a{text-transform:none;letter-spacing:0}
+.md>*:first-child{margin-top:.2em}.md h1{font-size:24px;line-height:1.3}.md h2{font-size:21px;line-height:1.3}.md h3{font-size:17px}
+.md table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0}.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.md img{max-width:100%}.md hr{border:0;border-top:1px solid var(--line)}
+figure.code{margin:12px 0;border-radius:8px;overflow:hidden;background:var(--code);border:1px solid #223}
+figure.code figcaption{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 12px;background:rgba(255,255,255,.07);color:#aab8c8;font-size:12px}
+figure.code .lang{text-transform:uppercase;letter-spacing:.05em}figure.code.cmd .lang{color:#8fd0a6}
+figure.code .fill{background:#4a3b12;color:#ffd77a;border-radius:10px;padding:1px 9px}
+figure.code pre{margin:0;padding:12px 14px;overflow:auto;color:var(--code-ink);font-size:13.5px;line-height:1.5}
+button.copy{margin-left:auto;border:1px solid #4a5a70;background:transparent;color:#d6e2f0;border-radius:6px;padding:2px 12px;font-size:12px;cursor:pointer}
+button.copy:hover{background:rgba(255,255,255,.1)}button.copy.ok{border-color:#58c58a;color:#58c58a}
+.box{border:1px solid;border-radius:10px;padding:10px 16px 12px;margin:14px 0}.box-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.box p:first-of-type{margin-top:.3em}.box>*:last-child{margin-bottom:0}
+.predict{background:var(--pred-bg);border-color:var(--pred-line)}.predict .box-h{color:var(--accent)}
+.explain{background:var(--expl-bg);border-color:var(--expl-line)}.explain .box-h{color:var(--ok)}
+.watch{background:var(--warn-bg);border-color:var(--warn-line)}.watch .box-h{color:#b07d00}
+.checks{background:transparent;border-color:var(--line)}
+textarea{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.btn{margin:8px 0 2px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 16px;font:inherit;font-size:14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);font-size:12px}
+.expect{margin-top:8px;padding-top:6px;border-top:1px dashed var(--pred-line)}
+.q{padding:10px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}.qt{font-weight:600;margin:.2em 0}
+.choice{display:flex;gap:8px;padding:3px 0;cursor:pointer}.q.right .choice.picked span{color:var(--ok);font-weight:600}.q.wrong .choice.picked span{color:var(--bad);font-weight:600}
+.why{margin-top:6px;padding:8px 12px;border-radius:8px;background:rgba(127,127,127,.12)}
+.q.right .why::before{content:"Correct. ";color:var(--ok);font-weight:700}.q.wrong .why::before{content:"Not quite. ";color:var(--bad);font-weight:700}
+.foot{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+body.menu .wrap{max-width:880px;margin:0 auto;padding:40px 24px}.lead{color:var(--muted)}
+.cards{display:grid;gap:14px;margin-top:22px}.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--accent)}.card h2{margin:.1em 0;font-size:19px}.card p{margin:.2em 0}.prog{color:var(--muted,#667085);font-size:13px}.prog.on{color:var(--ok)}
+@media (max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px 14px 60px}}
+
+.banner{margin:10px 0 0;padding:8px 14px;border-radius:8px;border:1px solid var(--line);font-size:14px}
+.banner.good{background:var(--expl-bg);border-color:var(--expl-line)}.banner.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.banner.bad{background:#fdecea;border-color:#e0a09b;color:#7a1c14}.banner.info{background:var(--pred-bg);border-color:var(--pred-line)}
+@media (prefers-color-scheme:dark){.banner.bad,.hero.bad{background:#3a1613;border-color:#8a3a33;color:#ffb4ab}}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0 0 0 6px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 12px}
+.runbar .btn{margin:2px 0}.runnote{font-size:13px;color:var(--muted)}.runbar.note-only{padding:6px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
+.runbar .preview{flex-basis:100%;font-size:13px}.runbar .preview summary{cursor:pointer;color:var(--muted)}
+.runbar .preview pre{margin:6px 0;padding:8px 12px;background:var(--code);color:var(--code-ink);border-radius:6px;overflow:auto;font-size:12.5px}
+.out{flex-basis:100%;background:var(--code);color:var(--code-ink);border-radius:8px;overflow:hidden}
+.out-h{padding:5px 12px;font-size:12px;background:rgba(255,255,255,.08);color:#aab8c8}.out-h.good{color:#7ee0a6}.out-h.bad{color:#ff9d94}
+.out pre{margin:0;padding:8px 12px;max-height:340px;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word}.out pre .err{color:#e8c07a}
+.box.action{background:var(--pred-bg);border-color:var(--pred-line)}.box.action .box-h{color:var(--accent)}.about{color:var(--muted);font-size:14px}
+.chk{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;padding:10px 4px;border-top:1px solid var(--line)}.chk:first-child{border-top:0}
+.ic{font-weight:800;text-align:center}.ic.ok{color:var(--ok)}.ic.warn{color:#b07d00}.ic.fail{color:var(--bad)}
+.chk .lbl{font-weight:600}.chk .det{color:var(--muted);font-size:14px;grid-column:2}.chk .fix{grid-column:2;font-size:14px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 10px}
+.hero{padding:14px 18px;border-radius:12px;border:1px solid var(--line);margin:14px 0}.hero.good{background:var(--expl-bg);border-color:var(--expl-line)}.hero.warn{background:var(--warn-bg);border-color:var(--warn-line)}.hero.bad{background:#fdecea;border-color:#e0a09b;color:#7a1c14}
+.hero h2{margin:.1em 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.btn.alt{background:transparent;color:var(--accent)}a.btn{text-decoration:none;display:inline-block}
+.badge{display:inline-block;font-size:12px;padding:1px 9px;border-radius:10px;border:1px solid var(--line);margin-left:8px}.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}
+.confirm{flex-basis:100%;padding:8px 12px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px}.confirm p{margin:.2em 0 .4em}.confirm .btn{margin:2px 6px 2px 0}
+
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.topnav .brand{font-weight:700}.topnav nav{display:flex;gap:6px;flex-wrap:wrap}.topnav nav a{padding:4px 12px;border-radius:16px;text-decoration:none;color:var(--ink)}
+.topnav nav a:hover{background:rgba(127,127,127,.14)}.topnav nav a.on{background:var(--pred-bg);outline:1px solid var(--pred-line)}
+.modebar{padding:8px 24px;font-size:14px;border-bottom:1px solid var(--line)}.modebar.local{background:var(--expl-bg)}.modebar.online{background:var(--pred-bg)}
+.draftnote{margin:0 0 14px;padding:8px 14px;border:1px dashed var(--warn-line);background:var(--warn-bg);border-radius:8px;font-size:14px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.card.static:hover{border-color:var(--line)}.card h3{margin:.1em 0 .3em}
+table.plain{border-collapse:collapse;margin:10px 0}table.plain th,table.plain td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+body.menu h2{margin-top:1.6em}body.menu figure.code{margin:10px 0}body.menu .foot{margin-top:30px}
+.bgbar .bgstate{flex-basis:100%;font-size:14px}
+.box.evidence{background:var(--expl-bg);border-color:var(--expl-line)}.box.evidence .box-h{color:var(--ok)}
+ul.ev{list-style:none;margin:8px 0;padding:0}ul.ev li{padding:5px 0;border-top:1px solid var(--line)}ul.ev li:first-child{border-top:0}
+ul.ev .ic{display:inline-block;width:20px;text-align:center;font-weight:800;color:var(--muted)}ul.ev .ic.ok{color:var(--ok)}ul.ev .evs{color:var(--muted);font-size:13px}
+ul.ev .evm{float:right;font-size:13px;color:var(--muted);cursor:pointer}
+
+/* server page: provider choice and lesson-size checkboxes, one per row */
+label.prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; font-size: 1.05rem; margin: .25rem 0 .6rem; cursor: pointer; }
+label.tier { display: block; margin: .35rem 0; padding: .45rem .7rem; border: 1px solid #d5dbe3; border-radius: 8px; background: #fff; cursor: pointer; }
+label.tier span { color: #4b5563; }
+.panel[hidden] { display: none; }
+.tag { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: #e8f0fb; color: #1d4ed8; }
+.tag.on { background: #e3f6e8; color: #166534; }
+
+/* a rented pod is running: always visible, so nobody forgets to remove it */
+.podbar { position: sticky; top: 0; z-index: 20; padding: .55rem 1rem; background: #fff4d6; border-bottom: 1px solid #e3b341; color: #5b4400; font-size: .95rem; }
+.podbar[hidden] { display: none; }
+.podbar .btn { margin-left: .6rem; padding: .2rem .8rem; }
+.podend[hidden] { display: none; }
+
+.badge.warn{color:#8a5a00;border-color:#d9a400;background:#fff8e1}
+
+/* lesson pages carry the top menu: the sidebar sits below it */
+body.lesson .side{top:49px;height:calc(100vh - 49px)}
+
+/* Stop is red, and any button is dimmed when it cannot be used */
+.btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.btn.danger:hover:not(:disabled){background:#a5301f;border-color:#a5301f}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* the pod and running-program bars share one sticky holder under the top menu, so they stack instead of overlapping it */
+.bars{position:sticky;top:49px;z-index:20}
+.bars .podbar{position:static}
+body.lesson .side{top:var(--stick,49px);height:calc(100vh - var(--stick,49px))}
+button.editbtn{border:1px solid #4a5a70;background:transparent;color:#d6e2f0;border-radius:6px;padding:2px 12px;font-size:12px;cursor:pointer}
+button.editbtn:hover:not(:disabled){background:rgba(255,255,255,.1)}button.editbtn:disabled{opacity:.4;cursor:default}
+figure.code.cmd figcaption .copy{margin-left:0}figure.code figcaption .editedbadge{margin-left:auto;background:#12382a;color:#8fe0b4;border-radius:10px;padding:1px 9px}
+figure.code figcaption .editedbadge[hidden]{display:none}button.editbtn.ed{margin-left:auto}figure.code figcaption .editedbadge:not([hidden])+button.editbtn.ed{margin-left:0}
+figure.code .editarea{display:block;width:100%;box-sizing:border-box;margin:0;padding:12px 14px;background:#0d1117;color:var(--code-ink);border:0;border-top:1px solid #223;font:13.5px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-size:12px}
+.grptabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:2px solid #d5dbe3}
+.grptab{border:1px solid #d5dbe3;border-bottom:0;background:#eef2f6;color:#33414f;border-radius:8px 8px 0 0;padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-2px}
+.grptab:hover{background:#e3eaf1}.grptab.on{background:#fff;color:#0b5cad;border-color:#0b5cad;border-bottom:2px solid #fff}
+.grptab.ready::after{content:" \2714";color:#1a8f55}
+.grpnote{margin:8px 0;padding:8px 12px;background:#fff6dd;border:1px solid #ecd58a;border-radius:6px;font-size:13px;color:#5b4a10}
+.grp-off{display:none!important}
+.side li.grp{list-style:none;margin-top:6px}.side .grp-h{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #d5dbe3;padding:5px 2px;font-weight:700;font-size:13px;color:#33414f;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+.side .grp-h::before{content:"\25B8";display:inline-block;width:1em}.side li.grp.open>.grp-h::before{content:"\25BE"}
+.side .grp-l{display:none;margin:4px 0 0;padding-left:0;list-style:none}.side li.grp.open>.grp-l{display:block}
+</style></head>
+<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html" class="on">Introduction</a><a href="setup.html">Get set up</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
+<div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
+<main class="wrap">
+
+<p class="eyebrow">Hands-on, self-paced</p>
+<h1>Local AI Learning</h1>
+<p class="lead">Local AI Learning: Run and benchmark a language model on your own GPU (NVIDIA or Intel), and serve it to other programs, step by step</p>
+<div class="hero good"><p>A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder.</p></div>
+
+
+<h2>What you will do</h2>
+<p>You start with a language model running on your own GPU (NVIDIA or Intel), look at the software that makes that possible, measure how fast it is, and serve it to other programs through an OpenAI-compatible API. If your PC has both kinds of GPU, you compare them side by side. Each step is a command you run and a result you check.</p>
+<ul></ul>
+
+<h2>About this session and the workshop</h2><ul><li><strong>Format:</strong> Online, self-paced</li><li><strong>Author:</strong> Sridharan Srinivasan (Author)</li><li><strong>Reference:</strong> <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026" target="_blank" rel="noopener noreferrer">malcolmchanhaoxian/Intel-SG-Workshop-2026</a> (the Intel SG AI Workshop 2026 by Chan, Malcolm Hao Xian, which this path follows in outline. This tool covers several GPU vendors (NVIDIA and Intel now, more may follow) and has its own text)</li></ul>
+
+
+
+<h2>Before you start</h2>
+<ul><li><strong>One supported GPU for Module 0: NVIDIA or Intel.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. If you have both, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+
+<h2>Two ways to take it</h2>
+<p>Everything runs on your own PC and its GPU: NVIDIA (CUDA) or Intel (Vulkan), with a Compare part when you have both. No server and no cloud account are needed.</p>
+<div class="two">
+<div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
+<div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
+</div>
+
+<div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
+<p class="foot">An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses; see NOTICE.md.</p></main>
+<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return;
+function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
+window.addEventListener("resize", setStick); setStick();
+const bg = document.getElementById("bgbar");
+async function pollBg() { if (!bg) return; let all = {}; try { all = await (await fetch("/api/bg/status", { headers: hd })).json(); } catch (e) { return; }
+  const live = Object.entries(all).filter((e) => e[1].running);
+  if (!live.length) { bg.hidden = true; setStick(); return; }
+  bg.hidden = false; bg.innerHTML = live.map((e) => "<strong>" + esc(e[0]) + " is running</strong>" + (e[1].url ? " (" + esc(e[1].url.split("/health")[0]) + ")" : "") + ". It keeps using your GPU until you stop it. <button type=\"button\" class=\"btn danger\" data-stop=\"" + esc(e[0]) + "\">Stop it</button>").join(" ");
+  bg.querySelectorAll("[data-stop]").forEach((x) => x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/bg/stop", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, hd), body: JSON.stringify({ name: x.dataset.stop }) }); setTimeout(pollBg, 800); }));
+  setStick();
+}
+pollBg(); setInterval(pollBg, 3000);
+})();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
+// text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
+(() => {
+  const H = !!window.__HELPER, MODE = H ? 'h' : 'r';
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const key = (id) => 'nvl-edit:' + page + ':' + MODE + ':' + id;
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } } };
+  const saved = {};
+  window.__nvlEdited = (id) => (saved[id] == null ? null : saved[id]);
+  for (const fig of document.querySelectorAll('figure.code.cmd[data-code-id]')) {
+    const id = fig.dataset.codeId, cap = fig.querySelector('figcaption'), pre = fig.querySelector('pre'), code = pre.querySelector('code'), copy = cap.querySelector('button.copy');
+    const figOriginal = code.textContent;
+    const bar = document.querySelector('[data-run="' + id + '"], [data-bg="' + id + '"]');
+    const original = () => { const s = H && bar && bar.querySelector('code.script'); return s ? s.textContent : figOriginal; };
+    const mk = (txt, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'editbtn ' + cls; b.textContent = txt; return b; };
+    const bEdit = mk('Edit', 'ed'), bRestore = mk('Restore', 'rs'), bSave = mk('Save', 'sv');
+    bEdit.title = 'Change this command'; bRestore.title = 'Go back to the original text'; bSave.title = 'Keep your version: Run and Copy then use it';
+    const badge = document.createElement('span'); badge.className = 'editedbadge'; badge.hidden = true; badge.textContent = 'edited (saved)';
+    cap.insertBefore(badge, copy); cap.insertBefore(bEdit, copy); cap.insertBefore(bSave, copy); cap.insertBefore(bRestore, copy);
+    let area = null;
+    const refresh = () => { const has = saved[id] != null; badge.hidden = !has; bRestore.disabled = !has; bSave.disabled = !area; bEdit.textContent = area ? 'Close' : 'Edit'; code.textContent = has ? saved[id] : figOriginal; fig.classList.toggle('edited', has); };
+    const close = () => { if (area) { area.remove(); area = null; pre.hidden = false; const n = fig.querySelector('.editnote'); if (n) n.remove(); } refresh(); };
+    const stored = ls.get(key(id)); if (stored != null) saved[id] = stored;
+    bEdit.addEventListener('click', () => {
+      if (area) { close(); return; }
+      area = document.createElement('textarea'); area.className = 'editarea'; area.spellcheck = false;
+      area.value = saved[id] != null ? saved[id] : original(); area.rows = Math.min(24, Math.max(3, area.value.split('\n').length + 1));
+      const note = document.createElement('div'); note.className = 'editnote';
+      note.textContent = H && bar && bar.querySelector('code.script') ? 'This is exactly what Run will run, including the lines the page adds. Run and Copy use the saved version; text you have not saved is not used.' : 'Run and Copy use the saved version; text you have not saved is not used.';
+      pre.hidden = true; fig.insertBefore(note, pre); fig.insertBefore(area, pre); area.focus(); refresh();
+    });
+    bSave.addEventListener('click', () => {
+      if (!area) return;
+      const v = area.value.replace(/\r\n/g, '\n');
+      if (!v.trim() || v === original() || v === figOriginal) { delete saved[id]; ls.del(key(id)); } else { saved[id] = v; ls.set(key(id), v); }
+      close();
+    });
+    bRestore.addEventListener('click', () => { delete saved[id]; ls.del(key(id)); if (area) area.value = original(); close(); });
+    refresh();
+  }
+})();
+</script></body></html>

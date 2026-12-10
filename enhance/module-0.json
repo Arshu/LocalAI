@@ -1,0 +1,1106 @@
+{
+  "lesson": "module-0",
+  "note": "Enhancements for Module 0 (local inference). All text original.",
+  "blocks": {
+    "1-meet-your-gpu.c1": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "1-meet-your-gpu.c2": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "2-choose-and-get-the-right-llamacpp-build.c1": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "2-choose-and-get-the-right-llamacpp-build.c2": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "2-choose-and-get-the-right-llamacpp-build.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 1800,
+      "long": true,
+      "note": "About 760 MB. If it was already downloaded, this only checks and unpacks.",
+      "prefix": [
+        "$Module = \"{{LAB}}\\module-0\""
+      ]
+    },
+    "3-check-that-llamacpp-sees-your-gpu.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "3-check-that-llamacpp-sees-your-gpu.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 120
+    },
+    "4-get-a-model.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "5-run-it-once.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 300,
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "5-run-it-once.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 300,
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "5-run-it-once.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 300,
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "6-measure-its-speed.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 600,
+      "long": true,
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "6-measure-its-speed.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "7-serve-it-to-other-programs.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "background": true,
+      "name": "llama-server",
+      "readyUrl": "http://127.0.0.1:8080/health",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ],
+      "note": "Starts the server and leaves it running. Press Stop when you are done."
+    },
+    "7-serve-it-to-other-programs.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 30,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the previous step and wait until it says ready."
+        }
+      ]
+    },
+    "7-serve-it-to-other-programs.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 120,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the step above first."
+        }
+      ]
+    },
+    "8-stop-the-server.c1": {
+      "stopFirst": "llama-server",
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "c1-measure-the-nvidia-gpu-the-same-way.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ],
+      "timeoutSec": 900,
+      "long": true,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\results-intel.json",
+          "say": "Do Intel step I6 first, so both are measured with the same settings."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\llama-cuda\\llama-cli.exe",
+          "say": "The CUDA build is not here yet. Do NVIDIA step 2 first."
+        }
+      ]
+    },
+    "c2-put-the-three-results-side-by-side.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\results-intel.json",
+          "say": "The Intel result is missing. Do Intel step I6 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\results-nvidia-cuda.json",
+          "say": "The NVIDIA results are missing. Do step C1 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\results-nvidia-vulkan.json",
+          "say": "The NVIDIA results are missing. Do step C1 first."
+        }
+      ]
+    },
+    "i1-meet-your-intel-gpu.c1": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "i1-meet-your-intel-gpu.c2": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "i2-choose-and-get-the-right-llamacpp-build.c1": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "i2-choose-and-get-the-right-llamacpp-build.c2": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "i2-choose-and-get-the-right-llamacpp-build.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 900,
+      "long": true,
+      "prefix": [
+        "$Module = \"{{LAB}}\\module-0\""
+      ],
+      "note": "About 40 MB. If it was already downloaded, this only checks and unpacks."
+    },
+    "i3-check-that-llamacpp-sees-your-intel-gpu.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        }
+      ]
+    },
+    "i3-check-that-llamacpp-sees-your-intel-gpu.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 120,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        }
+      ]
+    },
+    "i4-get-a-model.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "i5-run-it-once.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String",
+        "$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value"
+      ],
+      "timeoutSec": 600,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "say": "The model is not here yet. Do Common step S2 first."
+        }
+      ]
+    },
+    "i5-run-it-once.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String",
+        "$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value"
+      ],
+      "timeoutSec": 600,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "say": "The model is not here yet. Do Common step S2 first."
+        }
+      ]
+    },
+    "i5-run-it-once.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String",
+        "$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value"
+      ],
+      "timeoutSec": 600,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "say": "The model is not here yet. Do Common step S2 first."
+        }
+      ]
+    },
+    "i6-measure-its-speed.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String",
+        "$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value"
+      ],
+      "timeoutSec": 900,
+      "long": true,
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "say": "The model is not here yet. Do Common step S2 first."
+        }
+      ]
+    },
+    "i6-measure-its-speed.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "i7-serve-it-to-other-programs.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "prefix": [
+        "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String",
+        "$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value"
+      ],
+      "background": true,
+      "name": "llama-server-intel",
+      "readyPort": 8081,
+      "readyUrl": "http://127.0.0.1:8081/health",
+      "requires": [
+        {
+          "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+          "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+        },
+        {
+          "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "say": "The model is not here yet. Do Common step S2 first."
+        }
+      ],
+      "note": "Starts the server on port 8081 and leaves it running. Press Stop when you are done."
+    },
+    "i7-serve-it-to-other-programs.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 30,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8081/health",
+          "say": "The Intel server is not running yet. Start the previous step and wait until it says ready."
+        }
+      ]
+    },
+    "i7-serve-it-to-other-programs.c3": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 120,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8081/health",
+          "say": "The Intel server is not running yet. Start the step above first."
+        }
+      ]
+    },
+    "i8-stop-the-server.c1": {
+      "stopFirst": "llama-server-intel",
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    },
+    "s1-make-the-module-folder.c1": {
+      "cwd": "{{LAB}}",
+      "timeoutSec": 60
+    },
+    "s2-get-the-model.c1": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 3600,
+      "long": true,
+      "note": "About 4.7 GB. Safe to stop and run again: it continues where it stopped."
+    },
+    "s2-get-the-model.c2": {
+      "cwd": "{{LAB}}\\module-0",
+      "timeoutSec": 60
+    }
+  },
+  "sections": {
+    "module-0-local-inference-on-your-gpu": {
+      "predict": {
+        "q": "Before you start: which do you think is the slowest part of running a model, reading your question or writing the answer?",
+        "expect": "Writing the answer. Reading the question happens in one big parallel pass; writing happens one word-piece (token) at a time. You will measure both in step 6."
+      },
+      "explain": "A model is just a big file of numbers. Running it means doing a lot of arithmetic on those numbers, and a GPU does that arithmetic in parallel far faster than a CPU. Every GPU vendor puts the same kind of stack between your question and the hardware: `llama.cpp`, a library that talks to the GPU (CUDA on NVIDIA, Vulkan on Intel), the driver, then the GPU. Each vendor tab draws its own version in step 1. When something fails, it is almost always one layer, and this module teaches you to tell which.\n\nDo the **Common** tab once, then the tab for your GPU. The two vendor tabs have the same eight steps, so nothing is lost if you only have one of the GPUs.",
+      "watch": [
+        "This PC may have **two graphics chips**, for example an NVIDIA GPU and a small Intel one that draws the screen. Each tab uses only its own vendor's chip: the CUDA build in the NVIDIA tab cannot see the Intel one, and the Vulkan build in the Intel tab is pinned to the Intel one by name. That is correct, not a fault."
+      ],
+      "sourceHash": "8a0be5cb2aa2"
+    },
+    "s1-make-the-module-folder": {
+      "predict": {
+        "q": "You run this step twice. What happens the second time?",
+        "expect": "Nothing bad: `-Force` means \"make it if it is missing, do nothing if it is there\". Steps that can be repeated safely are easy to trust."
+      },
+      "explain": "Everything this module downloads or measures goes in the `module-0` folder inside your workspace, so cleaning up later is deleting one folder. The first line also copes with being run from inside the folder already.",
+      "checks": [
+        {
+          "q": "Why does the command use `-Force`?",
+          "choices": [
+            "So it can be run again without an error",
+            "To make the folder hidden",
+            "To delete the old folder",
+            "To make it faster"
+          ],
+          "answer": 0,
+          "why": "With `-Force`, an existing folder is accepted instead of causing an error."
+        }
+      ],
+      "sourceHash": "c6db9148c1a6"
+    },
+    "s2-get-the-model": {
+      "predict": {
+        "q": "A 7-billion-parameter model stored with 4 bits per parameter: roughly how big is the file?",
+        "expect": "About 3.5 to 4.7 GB (7 billion x 0.5 byte, plus overhead for the parts kept at higher precision). That is why it fits in 8 GB of GPU memory."
+      },
+      "explain": "**Quantization** stores each number with fewer bits. Q4_K_M keeps about 4 bits per number: the file is roughly a quarter of the original, with a small loss in quality. GGUF is the file format `llama.cpp` reads. The command checks the file first: it downloads only when the file is missing or unfinished, so running it again costs nothing.",
+      "watch": [
+        "Model files have licenses. This one is Apache 2.0, which allows this use. Check the license of any model you download."
+      ],
+      "checks": [
+        {
+          "q": "What does quantizing a model do?",
+          "choices": [
+            "Makes it smarter",
+            "Stores its numbers with fewer bits so it is smaller and faster",
+            "Trains it on your data",
+            "Translates it to another language"
+          ],
+          "answer": 1,
+          "why": "Fewer bits per number means a smaller file and less memory, at a small cost in quality."
+        },
+        {
+          "q": "You started the download, your connection dropped, and you run the command again. What happens?",
+          "choices": [
+            "It starts from zero",
+            "It continues where it stopped",
+            "It deletes the file",
+            "It skips the download"
+          ],
+          "answer": 1,
+          "why": "The file is smaller than a finished model, so the command downloads again, and curl continues from the bytes already saved."
+        }
+      ],
+      "sourceHash": "c73e24880cdb"
+    },
+    "1-meet-your-gpu": {
+      "predict": {
+        "q": "On a computer that is not running a model, how much GPU memory do you expect to be in use?",
+        "expect": "Very little, often 0 MiB. The model will take several gigabytes later."
+      },
+      "explain": "`nvidia-smi` is installed with the driver, so if it runs the driver is there. Read the GPU's name, the driver version and the memory. The CUDA number in the header is the newest CUDA this driver supports; it decides which `llama.cpp` build you can run in step 2.",
+      "checks": [
+        {
+          "q": "The header shows CUDA 13.3. What does that tell you?",
+          "choices": [
+            "CUDA Toolkit 13.3 is installed",
+            "This driver can run programs built for CUDA up to 13.3",
+            "Your GPU has 13.3 GB",
+            "You must install CUDA first"
+          ],
+          "answer": 1,
+          "why": "It is the highest CUDA version the driver supports, not what is installed."
+        }
+      ],
+      "sourceHash": "ce3c0175592a"
+    },
+    "2-choose-and-get-the-right-llamacpp-build": {
+      "predict": {
+        "q": "Your driver reports CUDA 13.3. Which of the two builds, cuda-12.4 or cuda-13.5, can it run?",
+        "expect": "Only **cuda-12.4**. A build needs a driver that supports at least its CUDA version, and 13.3 is lower than 13.5."
+      },
+      "explain": "Each build contains the CUDA libraries it was made with, so it carries what it needs next to the program (the second zip). That is why no CUDA install is required. The only requirement is the driver, which is why step 1 comes first.\n\nThe first command goes to the `module-0` folder from Common step S1 (and makes it if it is missing, so this tab works on its own).",
+      "watch": [
+        "The two zips are large (about 760 MB together). If your connection drops, run the step again: it continues."
+      ],
+      "checks": [
+        {
+          "q": "Why does the download include a second zip, the CUDA runtime?",
+          "choices": [
+            "It is a model",
+            "It holds the CUDA libraries the program needs, so you need not install CUDA",
+            "It is the driver",
+            "It is optional documentation"
+          ],
+          "answer": 1,
+          "why": "The runtime libraries sit next to the program, so only the driver is needed on your PC."
+        }
+      ],
+      "sourceHash": "abba2b7af44d"
+    },
+    "3-check-that-llamacpp-sees-your-gpu": {
+      "predict": {
+        "q": "This PC has an NVIDIA GPU and an Intel graphics chip. How many devices do you expect --list-devices to show for the CUDA build?",
+        "expect": "**One**: `CUDA0`, your NVIDIA GPU. The CUDA build ignores the Intel chip. (A different build, Vulkan, could see both. Not needed here.)"
+      },
+      "explain": "Always check this before loading a big model. If `CUDA0` is missing, the program would quietly fall back to the CPU and be very slow, and you would not know why.",
+      "checks": [
+        {
+          "q": "`--list-devices` shows no CUDA0 line. Where do you look?",
+          "choices": [
+            "The model file",
+            "The NVIDIA driver and the build's CUDA requirement",
+            "The prompt text",
+            "The internet connection"
+          ],
+          "answer": 1,
+          "why": "No device means the program cannot reach the GPU: driver missing or too old for the build."
+        }
+      ],
+      "sourceHash": "462df9e2736c"
+    },
+    "5-run-it-once": {
+      "predict": {
+        "q": "While the model answers, what do you expect GPU load and GPU memory to do?",
+        "expect": "Load jumps well above idle and memory rises by roughly the size of the model (about 4.7 GB)."
+      },
+      "explain": "`-ngl 99` means \"put up to 99 layers on the GPU\", which is all of them. Without it the model would run on the CPU. The two speeds printed at the end are **prompt** (reading, fast) and **generation** (writing, slower). The second command proves the GPU did the work, rather than trusting the flag. The third runs the same question on the processor alone (`-ngl 0`), so you can see what the GPU bought you. The list of commands printed above the answer (`/exit`, `/regen`, `/clear`, `/read`) belongs to the chat mode of `llama-cli`. `-st` (single turn) makes the program answer once and exit, so they are shown but cannot be used in this step. The two extras below show a prompt kept in a text file, and how to use those commands in a real chat.",
+      "watch": [
+        "If the peak load stays near 0 %, the model ran on the CPU. Check step 3.",
+        "The banner lists chat commands such as `/exit` and `/regen`. They do nothing here: `-st` ends the program after one answer, and the page cannot type into a running program."
+      ],
+      "checks": [
+        {
+          "q": "Which is normally faster, prompt processing or generation?",
+          "choices": [
+            "Generation",
+            "Prompt processing",
+            "They are always equal",
+            "It depends on the file name"
+          ],
+          "answer": 1,
+          "why": "The prompt is processed in parallel; generation produces one token at a time."
+        }
+      ],
+      "actions": [
+        {
+          "title": "Ask from a text file",
+          "about": "The question lives in question.txt in the module-0 folder (made the first time, kept after that). Open it in Notepad, change it, save, and run this again: the model answers what the file says. -sys sets a system message, the standing instruction the model follows for the whole chat.",
+          "cwd": "{{LAB}}\\module-0",
+          "prefix": [
+            "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+          ],
+          "timeoutSec": 300,
+          "script": "if (-not (Test-Path question.txt)) { Set-Content -Path question.txt -Value \"Explain in two sentences why a GPU is good at graphics.\" }\n\"Question: \" + (Get-Content question.txt -Raw).Trim()\n.\\llama-cuda\\llama-cli.exe -m $Model -ngl 99 -st -n 120 -sys \"You are a concise assistant.\" -f question.txt"
+        },
+        {
+          "title": "Try it yourself: a real chat",
+          "about": "Open a new PowerShell window, paste this and press Enter. Without -st the program stays open at a > prompt. Type a question and press Enter. Then try /regen (a new answer to the same question), /clear (forget the conversation), /read question.txt (add that file to the conversation), and /exit (leave). Press Ctrl+C to stop an answer that is still being written.",
+          "copyOnly": "paste it into your own PowerShell window: the page cannot type into a running program.",
+          "cwd": "{{LAB}}\\module-0",
+          "prefix": [
+            "$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+          ],
+          "script": ".\\llama-cuda\\llama-cli.exe -m $Model -ngl 99"
+        }
+      ],
+      "sourceHash": "5990a020ca58"
+    },
+    "6-measure-its-speed": {
+      "predict": {
+        "q": "Which will be larger on your GPU, pp512 or tg128?",
+        "expect": "**pp512**, usually by a factor of 10 or more."
+      },
+      "explain": "A benchmark with fixed sizes lets you compare: another GPU, another model, another setting. **pp512** is how fast a 512-token prompt is read; **tg128** is how fast 128 tokens are written. Keep your two numbers: the Compare tab uses them. The first command saves the data in `results-nvidia-cuda.json` (`-r 2` repeats each test twice and averages, `-o json` prints data instead of a table); the second turns the file back into two numbers.",
+      "checks": [
+        {
+          "q": "tg128 reports 60 t/s. About how long does a 600-token answer take to write?",
+          "choices": [
+            "1 second",
+            "About 10 seconds",
+            "About 1 minute",
+            "About 10 minutes"
+          ],
+          "answer": 1,
+          "why": "600 tokens divided by 60 tokens per second is 10 seconds."
+        }
+      ],
+      "sourceHash": "fc7ac9615c0b"
+    },
+    "7-serve-it-to-other-programs": {
+      "predict": {
+        "q": "Why bind the server to 127.0.0.1 instead of 0.0.0.0?",
+        "expect": "127.0.0.1 accepts connections only from this computer. 0.0.0.0 would let anyone on your network use it."
+      },
+      "explain": "A server loads the model once and keeps it in GPU memory, so every request is fast. It speaks the same chat format as hosted AI services, so tools written for those can use your local model by changing only the address. `/health` answers when the model is loaded.",
+      "watch": [
+        "The server stays running and holds about 5 GB of GPU memory. Press **Stop** when finished.",
+        "While it loads, `/health` says it is not ready: wait for the ready line."
+      ],
+      "checks": [
+        {
+          "q": "A tool built for a hosted chat API should use your local model. What do you change?",
+          "choices": [
+            "Nothing",
+            "The address it calls, to http://127.0.0.1:8080/v1",
+            "The model file",
+            "Your driver"
+          ],
+          "answer": 1,
+          "why": "The format is the same; only the address differs."
+        }
+      ],
+      "sourceHash": "f99d5fe24ebc"
+    },
+    "8-stop-the-server": {
+      "predict": {
+        "q": "After you stop the server, how much GPU memory do you expect to be in use?",
+        "expect": "Back to about what it was in step 1, before any model was loaded. The model's several gigabytes are given back when the program ends."
+      },
+      "explain": "Stopping the server ends the program, so Windows takes back the memory the model was using. If the number stays high, the program is still running: look for the red bar at the top of the page.",
+      "checks": [
+        {
+          "q": "Why stop a server you are not using?",
+          "choices": [
+            "It keeps the model in GPU memory and keeps the GPU busy",
+            "It would delete the model file",
+            "It makes the model faster",
+            "Windows requires it"
+          ],
+          "answer": 0,
+          "why": "The model stays loaded until the program ends, so the memory is not available to anything else."
+        }
+      ],
+      "sourceHash": "017f5334803e"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "you read your GPU and driver",
+          "block": "1-meet-your-gpu.c2",
+          "contains": [
+            "driver_version"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp downloaded and unpacked",
+          "block": "2-choose-and-get-the-right-llamacpp-build.c3",
+          "contains": [
+            "llama-cli.exe"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp can see your GPU",
+          "block": "3-check-that-llamacpp-sees-your-gpu.c2",
+          "contains": [
+            "CUDA0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is on disk",
+          "block": "4-get-a-model.c1",
+          "contains": [
+            "GB"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the GPU did the work",
+          "block": "5-run-it-once.c2",
+          "contains": [
+            "Peak GPU load"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured pp512 and tg128",
+          "block": "6-measure-its-speed.c2",
+          "contains": [
+            "pp512",
+            "tg128"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called the server like a hosted API",
+          "block": "7-serve-it-to-other-programs.c3",
+          "contains": [],
+          "codeZero": true
+        }
+      ],
+      "explain": "Seven ticks are your proof that the driver, the build, the model and the server all work on your GPU. Keep your pp512 and tg128 numbers: later modules compare a server against them.",
+      "sourceHash": "62cc584170ac"
+    },
+    "what-you-learned-1": {
+      "explain": "Six ticks show the Intel GPU ran the same model with the same tests as the NVIDIA tab does. Keep the file `results-intel.json`: the Compare tab reads it.",
+      "evidence": [
+        {
+          "label": "llama.cpp sees the Intel GPU",
+          "block": "i3-check-that-llamacpp-sees-your-intel-gpu.c2",
+          "contains": [
+            "The Intel GPU is Vulkan"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model ran on the Intel GPU",
+          "block": "i5-run-it-once.c1",
+          "contains": [
+            "Generation"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is on disk",
+          "block": "i4-get-a-model.c1",
+          "contains": [
+            "GB"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the Intel GPU did the work",
+          "block": "i5-run-it-once.c2",
+          "contains": [
+            "offloaded"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured pp512 and tg128 on the Intel GPU",
+          "block": "i6-measure-its-speed.c2",
+          "contains": [
+            "pp512",
+            "tg128"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called the Intel server like a hosted API",
+          "block": "i7-serve-it-to-other-programs.c3",
+          "contains": [],
+          "codeZero": true
+        }
+      ],
+      "sourceHash": "0374f31dd079"
+    },
+    "c1-measure-the-nvidia-gpu-the-same-way": {
+      "predict": {
+        "q": "Do you expect CUDA and Vulkan to give very different speeds on the same NVIDIA GPU?",
+        "expect": "No. Writing tokens should be within a few per cent. Reading the prompt can differ more, because CUDA is tuned for NVIDIA and Vulkan is general."
+      },
+      "explain": "To learn what the GPU does, change only the GPU. To learn what the back end does, change only the back end. Running the NVIDIA GPU with both lets the table separate the two effects: the gap between the two NVIDIA rows is the back end, and the gap between Intel and NVIDIA on Vulkan is the GPU.",
+      "watch": [
+        "This runs two benchmarks one after the other and takes a few minutes. Close other programs that use the GPU first."
+      ],
+      "checks": [
+        {
+          "q": "Why measure the NVIDIA GPU twice?",
+          "choices": [
+            "To separate the effect of the GPU from the effect of the back end",
+            "Because the first run is always wrong",
+            "To warm up the Intel GPU",
+            "Vulkan cannot run alone"
+          ],
+          "answer": 0,
+          "why": "With Vulkan on both GPUs the back end is the same, so the gap is the GPU. CUDA against Vulkan on NVIDIA shows the back end."
+        }
+      ],
+      "sourceHash": "4512a0fcf869"
+    },
+    "c2-put-the-three-results-side-by-side": {
+      "predict": {
+        "q": "In the table, which column will show the biggest gap between Intel and NVIDIA?",
+        "expect": "`ReadPrompt`. Reading a prompt uses the GPU's arithmetic, where the NVIDIA GPU is far ahead. Writing is limited by memory speed, where the gap is smaller."
+      },
+      "explain": "The script reads each result file, takes the `pp512` and `tg128` averages, and divides each row's writing speed by the Intel one. The numbers are yours: they come from files your own benchmarks wrote.",
+      "checks": [
+        {
+          "q": "What does `WriteVsIntel` show?",
+          "choices": [
+            "How many times faster each row writes than the Intel GPU",
+            "How much memory each GPU has",
+            "The model size",
+            "The power use"
+          ],
+          "answer": 0,
+          "why": "It is each row's tokens per second for writing, divided by the Intel row's."
+        }
+      ],
+      "sourceHash": "98364efb2787"
+    },
+    "what-you-compared": {
+      "explain": "You now have your own measured answer to \"how much does the GPU matter?\". On a GPU server, these differences are what make serving many users possible.",
+      "evidence": [
+        {
+          "label": "you measured the NVIDIA GPU with the same settings",
+          "block": "c1-measure-the-nvidia-gpu-the-same-way.c1",
+          "contains": [],
+          "codeZero": true
+        },
+        {
+          "label": "you compared Intel and NVIDIA side by side",
+          "block": "c2-put-the-three-results-side-by-side.c1",
+          "contains": [
+            "WriteVsIntel"
+          ],
+          "codeZero": true
+        }
+      ],
+      "sourceHash": "5e66ea8b71b7"
+    },
+    "i1-meet-your-intel-gpu": {
+      "predict": {
+        "q": "How many graphics adapters do you expect Windows to list on a laptop that has an NVIDIA GPU?",
+        "expect": "Usually two: the small Intel one built into the processor, and the NVIDIA one. A desktop PC with no built-in graphics may list only one."
+      },
+      "explain": "A processor with built-in graphics has a second, small GPU on the same chip. It has no memory of its own: it uses part of the computer's main memory. That is slow compared with the fast memory next to an NVIDIA GPU, but it means the built-in GPU can load a model that is far bigger than the small \"adapter memory\" number Windows reports for it.\n\nThis step has the same shape as step 1 of the NVIDIA tab: ask the system what the GPU is, narrow the answer to what you need, then look at the stack the next steps use (Vulkan instead of CUDA).",
+      "watch": [
+        "The memory figure Windows shows for an adapter is often wrong or capped. Do not use it to decide whether a model fits: `llama.cpp` reports the real number in step I3."
+      ],
+      "checks": [
+        {
+          "q": "Why can a built-in GPU load a model bigger than its reported memory?",
+          "choices": [
+            "It shares the computer's main memory",
+            "It compresses the model automatically",
+            "It uses the NVIDIA GPU's memory",
+            "It cannot: the model would not load"
+          ],
+          "answer": 0,
+          "why": "A built-in GPU borrows main memory, so the limit is the computer's RAM, not a small private amount."
+        }
+      ],
+      "sourceHash": "02fee45427f0"
+    },
+    "i2-choose-and-get-the-right-llamacpp-build": {
+      "predict": {
+        "q": "Why can one Vulkan download work for both an Intel and an NVIDIA GPU?",
+        "expect": "Vulkan is an open standard that every GPU maker's driver supports. `llama.cpp` talks to the standard, not to one company's own library."
+      },
+      "explain": "CUDA is NVIDIA's own library, so a CUDA build only runs on NVIDIA. A Vulkan build talks to whatever GPU drivers are installed through a common interface, so nothing extra has to be installed beyond the graphics driver. SYCL and OpenVINO are Intel-specific paths that can be faster on Intel Arc cards but need Intel's own software installed first. The first command goes to the `module-0` folder from Common step S1 (it makes it if it is missing, so this tab works on its own).",
+      "watch": [
+        "The download is about 40 MB. If it says the file is complete, it was already downloaded: that is fine."
+      ],
+      "checks": [
+        {
+          "q": "Why is the Vulkan build used for the Intel GPU here?",
+          "choices": [
+            "It runs on Intel with nothing extra to install",
+            "It is always faster than CUDA",
+            "CUDA works on Intel after a driver update",
+            "It needs no graphics driver"
+          ],
+          "answer": 0,
+          "why": "Vulkan is supported by the ordinary graphics driver, so the same download works on Intel, NVIDIA and AMD."
+        }
+      ],
+      "sourceHash": "fad0afa61eda"
+    },
+    "i3-check-that-llamacpp-sees-your-intel-gpu": {
+      "predict": {
+        "q": "The Vulkan build lists the GPUs it can use. How many do you expect on this computer?",
+        "expect": "Two on a laptop with an Intel and an NVIDIA GPU: one line each, named Vulkan0 and Vulkan1 (which is which can differ)."
+      },
+      "explain": "The version line says which build this is. The device list shows each GPU with a name like `Vulkan0` and how much memory it can offer. The last lines pick the Intel one out by name, so the steps that follow do not depend on its number.",
+      "watch": [
+        "If the list shows no Intel line, the Intel graphics driver is missing or too old. Update it from the computer maker or from Intel, then run the step again.",
+        "If \"The Intel GPU is\" is followed by nothing, no Intel device was found."
+      ],
+      "checks": [
+        {
+          "q": "\"The Intel GPU is\" is followed by nothing. What does that mean?",
+          "choices": [
+            "The Vulkan build did not find an Intel GPU",
+            "The model is too big",
+            "The NVIDIA GPU is busy",
+            "The answer was empty"
+          ],
+          "answer": 0,
+          "why": "The name is found by searching the device list. An empty name means no Intel entry was in it."
+        }
+      ],
+      "sourceHash": "fd3fc96f63ca"
+    },
+    "i4-get-a-model": {
+      "predict": {
+        "q": "Do you need to download anything for this step?",
+        "expect": "No. The model is downloaded once in Common step S2, and the Intel GPU reads the same file the NVIDIA GPU does: one file, two GPUs, so the speeds can be compared fairly."
+      },
+      "explain": "A fair comparison changes one thing only. Using the same file means the difference in speed is the difference between the GPUs and nothing else. If the check says the model is missing, do Common step S2 first. You do not need the NVIDIA tab for it.",
+      "checks": [
+        {
+          "q": "Why do both GPUs use the same model file?",
+          "choices": [
+            "So the only difference is the GPU",
+            "Because Intel cannot read other files",
+            "To save disk space only",
+            "Vulkan requires it"
+          ],
+          "answer": 0,
+          "why": "Same model, same prompt, same settings: then the speed difference comes from the hardware."
+        }
+      ],
+      "sourceHash": "644ba36cce06"
+    },
+    "i5-run-it-once": {
+      "predict": {
+        "q": "How does the Intel GPU compare with your NVIDIA GPU, and with the processor alone, at writing the answer?",
+        "expect": "Much slower than an NVIDIA GPU: a built-in Intel GPU may write only a few tokens per second where a laptop NVIDIA GPU writes tens. Against the processor it depends on the Intel GPU: a small built-in one (UHD) can lose to a modern processor, while a stronger one (Arc) usually wins. Your numbers decide."
+      },
+      "explain": "The first command is step 5 with one change: `-dev` pins the work to the Intel GPU. The second reads the program's start-up log, which names the device it used and how many layers it moved there: that is the proof. The third runs on the processor alone. **Intel-specific lesson:** a GPU is not automatically faster than the processor. Whether the Intel GPU beats the processor depends on how strong it is: a small built-in GPU can be slower, a stronger one such as an Arc card is usually faster. Either result is an honest measurement worth seeing once.",
+      "watch": [
+        "The answer takes a while to write. Wait for the speeds line.",
+        "If the second command prints nothing, the Intel device was not used: go back to step I3."
+      ],
+      "checks": [
+        {
+          "q": "What does `-ngl 0` do?",
+          "choices": [
+            "Keeps every layer off the GPU, so the processor does the work",
+            "Turns the GPU to its slowest setting",
+            "Loads zero tokens",
+            "Chooses the first GPU"
+          ],
+          "answer": 0,
+          "why": "`-ngl` is the number of layers placed on the GPU. Zero means none."
+        }
+      ],
+      "sourceHash": "607377c8e950"
+    },
+    "i6-measure-its-speed": {
+      "predict": {
+        "q": "Which will fall further behind NVIDIA: reading the prompt (`pp512`) or writing tokens (`tg128`)?",
+        "expect": "Reading the prompt. A big GPU can read hundreds of tokens at once, so it gains most there. On this PC the gap was about 50 times for reading and about 10 times for writing."
+      },
+      "explain": "`-r 2` repeats each test twice and averages, `-o json` prints the result as data instead of a table, and the file keeps it for the comparison. The table at the end turns the data back into two numbers: `pp512` and `tg128`, in tokens per second. `cmd /c ... 2>nul` runs the program and throws away its log lines, so only the data goes into the file.",
+      "watch": [
+        "This takes a few minutes on a built-in GPU. The step has a long time limit and prints when it finishes."
+      ],
+      "checks": [
+        {
+          "q": "What does `-r 2` do?",
+          "choices": [
+            "Repeats each test twice and averages",
+            "Runs the test on two GPUs",
+            "Reads two prompts",
+            "Writes two answers"
+          ],
+          "answer": 0,
+          "why": "Repeating a test and averaging reduces the effect of one slow or fast run."
+        }
+      ],
+      "sourceHash": "caf43d3d0c4c"
+    },
+    "i7-serve-it-to-other-programs": {
+      "predict": {
+        "q": "Why does the Intel server use port 8081 and not 8080?",
+        "expect": "Port 8080 belongs to the NVIDIA server from step 7. Two programs cannot listen on one port, so a second server needs its own."
+      },
+      "explain": "It is the same server program and the same chat format as step 7, only started on the Intel GPU and on its own port. A tool that talks to one can talk to the other by changing the port.",
+      "watch": [
+        "The server stays running and holds the model in memory. Press **Stop** when finished.",
+        "If the NVIDIA server from step 7 is still running, that is fine: they use different ports. Stop it in its own step."
+      ],
+      "checks": [
+        {
+          "q": "Can the NVIDIA server (port 8080) and the Intel server (port 8081) run together?",
+          "choices": [
+            "Yes: they use different ports",
+            "No: only one llama-server can run",
+            "Only if they use the same model file",
+            "Only with two PCs"
+          ],
+          "answer": 0,
+          "why": "Different ports and different GPUs: nothing is shared except the model file on disk."
+        }
+      ],
+      "sourceHash": "b80682752b6b"
+    },
+    "i8-stop-the-server": {
+      "predict": {
+        "q": "After you stop the server, what do you expect the check to say?",
+        "expect": "That no llama-server is running. If the NVIDIA server from step 7 is still up, it is counted too: stop it in step 8."
+      },
+      "explain": "Stopping the server ends the program, so Windows gives the memory back. Unlike NVIDIA, a built-in GPU has no separate memory figure to read, so the check looks for the program itself.",
+      "checks": [
+        {
+          "q": "Why is there no memory number to check, as in NVIDIA step 8?",
+          "choices": [
+            "A built-in GPU uses ordinary system memory",
+            "Intel hides it for security",
+            "The server did not start",
+            "Vulkan has no memory"
+          ],
+          "answer": 0,
+          "why": "The model lives in main memory, which Windows hands back when the program ends."
+        }
+      ],
+      "sourceHash": "48c3c5a25db2"
+    },
+    "4-get-a-model": {
+      "predict": {
+        "q": "Does this step download anything?",
+        "expect": "No. The download is Common step S2. This step points `$Model` at the file and checks its size, so every later command can use it."
+      },
+      "explain": "The model file is the same whichever GPU runs it. Keeping the download in one place (Common) means a PC with only one of the two GPUs does the same work, and a PC with both downloads the file once.",
+      "checks": [
+        {
+          "q": "What does this step print if the model is missing?",
+          "choices": [
+            "An error and a crashed shell",
+            "A message telling you to do Common step S2",
+            "It downloads the file by itself",
+            "Nothing"
+          ],
+          "answer": 1,
+          "why": "The check only looks. The download lives in Common step S2."
+        }
+      ],
+      "sourceHash": "af414721ee4c"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "What decides which llama.cpp CUDA build you can run?",
+        "choices": [
+          "Your RAM",
+          "The CUDA version your driver supports",
+          "The model's size",
+          "Your PowerShell version"
+        ],
+        "answer": 1,
+        "why": "A build needs a driver supporting at least its CUDA version."
+      },
+      {
+        "q": "How do you confirm llama.cpp can use the GPU before loading a model?",
+        "choices": [
+          "--list-devices shows a CUDA0 line",
+          "Check the file size",
+          "Restart the PC",
+          "Run nvidia-smi twice"
+        ],
+        "answer": 0,
+        "why": "No CUDA0 line means it would fall back to the CPU."
+      },
+      {
+        "q": "What does -ngl 99 do?",
+        "choices": [
+          "Sets the answer length",
+          "Puts the model's layers on the GPU",
+          "Limits memory",
+          "Chooses the port"
+        ],
+        "answer": 1,
+        "why": "It offloads up to 99 layers, i.e. all of them."
+      },
+      {
+        "q": "Which two numbers does llama-bench report?",
+        "choices": [
+          "pp512 and tg128",
+          "RAM and disk",
+          "Temperature and power",
+          "Latency and price"
+        ],
+        "answer": 0,
+        "why": "Prompt speed and generation speed, in tokens per second."
+      },
+      {
+        "q": "Why serve the model with llama-server?",
+        "choices": [
+          "It is smaller",
+          "Other programs can call it over HTTP, and the model stays loaded",
+          "It is more accurate",
+          "It needs no GPU"
+        ],
+        "answer": 1,
+        "why": "It loads once and answers requests using a standard chat API."
+      }
+    ],
+    "reflect": "In your own words: what are the three layers between your question and the GPU, and how would you tell which one is the problem?"
+  },
+  "groups": [
+    {
+      "id": "common",
+      "title": "Common",
+      "sections": [
+        "s1-make-the-module-folder",
+        "s2-get-the-model"
+      ],
+      "hint": "Common is done once, whichever GPU you have. A PC with only an NVIDIA GPU or only an Intel GPU does Common, then its own tab."
+    },
+    {
+      "id": "nvidia",
+      "title": "NVIDIA",
+      "vendor": true,
+      "recap": true,
+      "sections": [
+        "1-meet-your-gpu",
+        "2-choose-and-get-the-right-llamacpp-build",
+        "3-check-that-llamacpp-sees-your-gpu",
+        "4-get-a-model",
+        "5-run-it-once",
+        "6-measure-its-speed",
+        "7-serve-it-to-other-programs",
+        "8-stop-the-server",
+        "what-you-learned"
+      ],
+      "hint": "The NVIDIA tab has the same eight steps as the Intel tab. It needs Common (the folder and the model) done first."
+    },
+    {
+      "id": "intel",
+      "title": "Intel",
+      "vendor": true,
+      "sections": [
+        "i1-meet-your-intel-gpu",
+        "i2-choose-and-get-the-right-llamacpp-build",
+        "i3-check-that-llamacpp-sees-your-intel-gpu",
+        "i4-get-a-model",
+        "i5-run-it-once",
+        "i6-measure-its-speed",
+        "i7-serve-it-to-other-programs",
+        "i8-stop-the-server",
+        "what-you-learned-1"
+      ],
+      "hint": "The Intel tab has the same eight steps as the NVIDIA tab. It needs Common (the folder and the model) done first, and nothing from the NVIDIA tab."
+    },
+    {
+      "id": "compare",
+      "title": "Compare",
+      "sections": [
+        "c1-measure-the-nvidia-gpu-the-same-way",
+        "c2-put-the-three-results-side-by-side",
+        "what-you-compared"
+      ],
+      "needs": [
+        {
+          "block": "6-measure-its-speed.c1",
+          "say": "NVIDIA step 6"
+        },
+        {
+          "block": "i6-measure-its-speed.c1",
+          "say": "Intel step I6"
+        }
+      ]
+    }
+  ]
+}
