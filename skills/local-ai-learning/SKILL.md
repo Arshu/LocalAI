@@ -7,12 +7,12 @@ description: Start the Local AI Learning workshop (Module 0, local inference). S
 
 A hands-on, self-paced workshop with one module: **local inference on the learner's own PC**. The lesson pages are served from the learner's own PC by a small local helper (`tools/helper.mjs`); the page asks before it runs anything, and everything a lesson creates stays inside this folder's `lab/` directory. You are the guide next to the learner: you start the pages, answer questions and help when a step fails. **The learner presses Run, never you.**
 
-The workspace is the folder that holds this skill's repository (the folder the launcher was started from). Run every command from there.
+The workspace is the folder the launcher was started from. Run every command from there. The helper is in one of two places: in a clone of the workshop's repository it is `tools/helper.mjs` of the workspace; when the launcher downloaded this skill (`--skill local-ai-learning`), it is `tools/helper.mjs` beside this SKILL.md, in the skill's folder (for example `.claude/skills/local-ai-learning/`), with the lesson pages already built in `site/` beside it. Below, `<helper>` is that path.
 
 ## 0. Ready
 
-1. **Dependencies.** If `node_modules/marked` is missing, run `npm install --omit=dev` and say so. Node.js 20 or newer is needed (`node --version`); if it is older, tell the learner and stop. If `site/module-0.html` is missing, run `npm run build`.
-2. **Start the helper in the background** (Bash tool with `run_in_background: true`; a foreground call hangs the session): `node tools/helper.mjs`. It prints one ready line, `workshop-helper ready: http://127.0.0.1:<port>/start.html`. Read that line once for the port; do not poll its output. If a helper is already running (the port answers), reuse it.
+1. **Dependencies.** Node.js 20 or newer is needed (`node --version`); if it is older, tell the learner and stop. In a clone only: if `node_modules/marked` is missing, run `npm install --omit=dev` and say so, and if `site/module-0.html` is missing, run `npm run build`. A downloaded skill needs neither.
+2. **Start the helper in the background** (Bash tool with `run_in_background: true`; a foreground call hangs the session): `node <helper>`. It prints one ready line, `workshop-helper ready: http://127.0.0.1:<port>/start.html`. Read that line once for the port; do not poll its output. If a helper is already running (the port answers), reuse it.
 3. **Open the pages.** Load the `joint-browser` skill, run `node .claude/skills/joint-browser/browser.mjs status` (wait up to 30 seconds for the browser), start the cost bar (`costbar start`), then `goto http://127.0.0.1:<port>/index.html`.
 4. **Tell the learner what comes next**, in two or three lines: read the Introduction, press **Check my PC** (it only looks), then start **Module 0**.
 

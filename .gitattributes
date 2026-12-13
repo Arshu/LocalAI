@@ -1,0 +1,3 @@
+# The downloadable skill is committed byte for byte: its skill.json lists the SHA-256 of each file as it is on disk, and the launcher
+# checks the bytes GitHub serves against it, so no line-ending conversion may touch these files.
+skills/local-ai-learning/** -text

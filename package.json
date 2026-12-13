@@ -8,6 +8,7 @@
     "build": "node build/build.mjs",
     "verify": "node build/build.mjs --verify",
     "stamp": "node build/build.mjs --stamp",
+    "skill": "node build/skill.mjs",
     "test": "node tools/test-session.mjs"
   },
   "license": "MIT",
