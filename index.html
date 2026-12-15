@@ -49,6 +49,16 @@
   table.results th, table.results td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: right; }
   table.results th:nth-child(-n+2), table.results td:nth-child(-n+2) { text-align: left; }
   table.results tbody tr:last-child td { border-bottom: none; }
+  .spec { color: var(--muted); font-size: 14px; margin: -8px 0 18px; max-width: 60em; }
+  @media (max-width: 600px) {
+    header { padding: 32px 0 20px; }
+    .lead { font-size: 17px; }
+    table.results { font-size: 13px; }
+    table.results th, table.results td { padding: 7px 6px; }
+    details.group > summary { padding: 12px 14px; }
+    details.group figure { margin: 10px; }
+    figcaption { padding: 10px 12px; }
+  }
   details.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 12px; }
   details.group > summary { cursor: pointer; padding: 12px 18px; }
   details.group > summary span { color: var(--muted); }
@@ -61,7 +71,7 @@
 <header class="wrap">
   <p class="kicker">Active Learning &middot; a skill for Arshu Launcher</p>
   <h1>Run a language model on your own GPU</h1>
-  <p class="lead">A learning path for running, benchmarking and serving a language model with <code>llama.cpp</code> on your own NVIDIA (CUDA) or Intel (Vulkan) GPU, step by step. Each step asks you to predict, shows the command, explains why it exists and checks what you learned. With the skill, your AI assistant teaches it beside you: the lesson opens in a browser next to its terminal, each step runs on your PC, and you see the result.</p>
+  <p class="lead">Learn to run a language model with <code>llama.cpp</code> on your own NVIDIA or Intel GPU, measure how fast it is, and serve it to other programs. Each step asks you to guess first, then shows you what really happens. With the skill, your AI assistant teaches it beside you and runs each step on your PC.</p>
   <div class="row">
     <a class="btn" href="site/index.html">Open the lessons</a>
     <a class="btn alt" href="#see-it-run">See it run</a>
@@ -74,9 +84,9 @@
   <section>
     <h2>How to take it</h2>
     <div class="cards">
-      <div class="card"><h3>Read online</h3><p>Open the lessons here in any browser. Read, predict, answer the questions and copy the commands. Nothing runs on your computer.</p></div>
-      <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. The same pages then open from your own PC, check your computer, and add a <strong>Run on this PC</strong> button to each step.</p></div>
-      <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel. With both, a Compare part measures them side by side on the same model file.</p></div>
+      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser and follow along. You copy the commands yourself; nothing runs for you.</p></div>
+      <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. The pages check your PC first, and every step gets a <strong>Run on this PC</strong> button.</p></div>
+      <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel will do. If you have both, the Compare part puts them head to head on the same model.</p></div>
     </div>
   </section>
 
@@ -91,53 +101,55 @@ dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning</co
 
   <section id="see-it-run">
     <h2>See it run</h2>
-    <p class="note">Recorded on 2026-12-16 with the skill running on a laptop with both GPUs: Intel Core i9-14900HX, 32 GB, NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092), Windows 11. Model Qwen2.5-7B-Instruct Q4_K_M (4.7 GB), llama.cpp b12858. Every clip is one step of the lesson: predict, run on this PC, check, done.</p>
-    <h3>Your results: NVIDIA against Intel</h3>
-    <p class="note">Measured by step C2 with <code>llama-bench</code>: tokens per second, the average of two runs; higher is better.</p>
+    <p class="note">I recorded this on my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so you can see all three tabs. Each clip is one step.</p>
+    <p class="spec">Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</p>
+    <h3>What I measured</h3>
+    <p class="note">Tokens per second from llama-bench, averaged over two runs; higher is better. Prompt is how fast it reads what you send, writing is how fast it answers, and vs Intel compares the writing speed.</p>
     <div class="tablewrap"><table class="results">
-      <thead><tr><th>GPU</th><th>Back end</th><th>Read a prompt (pp512)</th><th>Write tokens (tg128)</th><th>Writes vs Intel</th></tr></thead>
+      <thead><tr><th>GPU</th><th>Back end</th><th>Prompt (pp512)</th><th>Writing (tg128)</th><th>vs Intel</th></tr></thead>
       <tbody>
-        <tr><td>NVIDIA GeForce RTX 4070 Laptop</td><td>CUDA</td><td>3418.1</td><td>52.4</td><td>12.5x</td></tr>
-        <tr><td>NVIDIA GeForce RTX 4070 Laptop</td><td>Vulkan</td><td>3039.1</td><td>52.1</td><td>12.4x</td></tr>
-        <tr><td>Intel UHD Graphics (integrated)</td><td>Vulkan</td><td>45.0</td><td>4.2</td><td>1.0x</td></tr>
+        <tr><td>NVIDIA RTX 4070</td><td>CUDA</td><td>3418</td><td>52.4</td><td>12.5x</td></tr>
+        <tr><td>NVIDIA RTX 4070</td><td>Vulkan</td><td>3039</td><td>52.1</td><td>12.4x</td></tr>
+        <tr><td>Intel UHD (built in)</td><td>Vulkan</td><td>45</td><td>4.2</td><td>1x</td></tr>
       </tbody>
     </table></div>
-    <p class="note">The NVIDIA GPU reads a prompt about 76 times and writes about 12 times faster than the Intel integrated GPU. On the same NVIDIA GPU, CUDA and Vulkan write at the same speed; CUDA reads prompts about 12% faster. The GPU matters far more than the back end.</p>
-    <h3>The tutorial, step by step</h3>
-    <p class="note">Open a group to see its clips.</p>
-    <details class="group" open><summary><strong>Start</strong> <span>Open the lessons and check the PC. 1 clip.</span></summary>
-      <figure><img src="media/tutorial/00-introduction-check-my-pc.gif" alt="Introduction and Check my PC: The PC check finds both GPUs and says which tabs can run here." width="960" height="786" loading="lazy"><figcaption><strong>Introduction and Check my PC.</strong> The PC check finds both GPUs and says which tabs can run here.</figcaption></figure>
+    <p class="note">The NVIDIA card reads a prompt about 76 times faster than the built-in Intel graphics, and writes about 12 times faster. On the NVIDIA card, CUDA and Vulkan write at the same speed; CUDA is about 12% quicker at reading. So the GPU you have matters far more than which back end you pick.</p>
+    <p class="note">Your numbers will be different. The Compare tab builds this table from your own runs.</p>
+    <h3>The steps</h3>
+    <p class="note">On a phone, tap a clip to open it full size.</p>
+    <details class="group" open><summary><strong>Start</strong> <span>(1 clip)</span></summary>
+      <figure><a href="media/tutorial/00-introduction-check-my-pc.gif" title="Open the full-size clip"><img src="media/tutorial/00-introduction-check-my-pc.gif" alt="Introduction and Check my PC. The PC check spots both GPUs and tells you which tabs you can do." width="960" height="786" loading="lazy"></a><figcaption><strong>Introduction and Check my PC.</strong> The PC check spots both GPUs and tells you which tabs you can do.</figcaption></figure>
     </details>
-    <details class="group"><summary><strong>Common</strong> <span>Done once; both GPU tabs start from here. 2 clips.</span></summary>
-      <figure><img src="media/tutorial/01-s1-make-the-module-folder.gif" alt="S1. Make the module folder: Predict, then run: the lab folder is made, and running it again is safe." width="960" height="786" loading="lazy"><figcaption><strong>S1. Make the module folder.</strong> Predict, then run: the lab folder is made, and running it again is safe.</figcaption></figure>
-      <figure><img src="media/tutorial/02-s2-get-the-model.gif" alt="S2. Get the model: The 4.7 GB Qwen2.5-7B model file is checked (already downloaded, so nothing is fetched)." width="960" height="786" loading="lazy"><figcaption><strong>S2. Get the model.</strong> The 4.7 GB Qwen2.5-7B model file is checked (already downloaded, so nothing is fetched).</figcaption></figure>
+    <details class="group"><summary><strong>Common steps, done once for both GPUs</strong> <span>(2 clips)</span></summary>
+      <figure><a href="media/tutorial/01-s1-make-the-module-folder.gif" title="Open the full-size clip"><img src="media/tutorial/01-s1-make-the-module-folder.gif" alt="S1. Make the module folder. Makes the lab folder. Running it a second time does no harm." width="960" height="786" loading="lazy"></a><figcaption><strong>S1. Make the module folder.</strong> Makes the lab folder. Running it a second time does no harm.</figcaption></figure>
+      <figure><a href="media/tutorial/02-s2-get-the-model.gif" title="Open the full-size clip"><img src="media/tutorial/02-s2-get-the-model.gif" alt="S2. Get the model. The 4.7 GB model was already on my disk, so this only checks it." width="960" height="786" loading="lazy"></a><figcaption><strong>S2. Get the model.</strong> The 4.7 GB model was already on my disk, so this only checks it.</figcaption></figure>
     </details>
-    <details class="group"><summary><strong>NVIDIA (CUDA)</strong> <span>Eight steps on the NVIDIA GeForce RTX 4070 Laptop GPU. 9 clips.</span></summary>
-      <figure><img src="media/tutorial/03-1-meet-your-gpu.gif" alt="1. Meet your GPU: nvidia-smi shows the GPU, its driver, the CUDA version it supports and the memory in use." width="960" height="786" loading="lazy"><figcaption><strong>1. Meet your GPU.</strong> nvidia-smi shows the GPU, its driver, the CUDA version it supports and the memory in use.</figcaption></figure>
-      <figure><img src="media/tutorial/04-2-choose-and-get-the-right-llamacpp-build.gif" alt="2. Choose and get the right llama.cpp build: The CUDA build that matches the driver is picked and checked." width="960" height="786" loading="lazy"><figcaption><strong>2. Choose and get the right llama.cpp build.</strong> The CUDA build that matches the driver is picked and checked.</figcaption></figure>
-      <figure><img src="media/tutorial/05-3-check-that-llamacpp-sees-your-gpu.gif" alt="3. Check that llama.cpp sees your GPU: llama.cpp lists CUDA0: the NVIDIA GPU." width="960" height="786" loading="lazy"><figcaption><strong>3. Check that llama.cpp sees your GPU.</strong> llama.cpp lists CUDA0: the NVIDIA GPU.</figcaption></figure>
-      <figure><img src="media/tutorial/06-4-get-a-model.gif" alt="4. Get a model: The same model file from S2, found and sized." width="960" height="786" loading="lazy"><figcaption><strong>4. Get a model.</strong> The same model file from S2, found and sized.</figcaption></figure>
-      <figure><img src="media/tutorial/07-5-run-it-once.gif" alt="5. Run it once: The model answers a question while GPU load and memory rise." width="960" height="786" loading="lazy"><figcaption><strong>5. Run it once.</strong> The model answers a question while GPU load and memory rise.</figcaption></figure>
-      <figure><img src="media/tutorial/08-6-measure-its-speed.gif" alt="6. Measure its speed: llama-bench measures reading a prompt (pp512) and writing tokens (tg128)." width="960" height="786" loading="lazy"><figcaption><strong>6. Measure its speed.</strong> llama-bench measures reading a prompt (pp512) and writing tokens (tg128).</figcaption></figure>
-      <figure><img src="media/tutorial/09-7-serve-it-to-other-programs.gif" alt="7. Serve it to other programs: llama-server answers health and chat requests on 127.0.0.1:8080." width="960" height="786" loading="lazy"><figcaption><strong>7. Serve it to other programs.</strong> llama-server answers health and chat requests on 127.0.0.1:8080.</figcaption></figure>
-      <figure><img src="media/tutorial/10-8-stop-the-server.gif" alt="8. Stop the server: The server stops and the GPU memory comes back down." width="960" height="786" loading="lazy"><figcaption><strong>8. Stop the server.</strong> The server stops and the GPU memory comes back down.</figcaption></figure>
-      <figure><img src="media/tutorial/11-nvidia-what-you-learned.gif" alt="What you learned: The summary, filled in with evidence from your own runs." width="960" height="786" loading="lazy"><figcaption><strong>What you learned.</strong> The summary, filled in with evidence from your own runs.</figcaption></figure>
+    <details class="group"><summary><strong>NVIDIA, with CUDA</strong> <span>(9 clips)</span></summary>
+      <figure><a href="media/tutorial/03-1-meet-your-gpu.gif" title="Open the full-size clip"><img src="media/tutorial/03-1-meet-your-gpu.gif" alt="1. Meet your GPU. nvidia-smi shows the card, the driver, and how much memory is in use before we start." width="960" height="786" loading="lazy"></a><figcaption><strong>1. Meet your GPU.</strong> nvidia-smi shows the card, the driver, and how much memory is in use before we start.</figcaption></figure>
+      <figure><a href="media/tutorial/04-2-choose-and-get-the-right-llamacpp-build.gif" title="Open the full-size clip"><img src="media/tutorial/04-2-choose-and-get-the-right-llamacpp-build.gif" alt="2. Choose and get the right llama.cpp build. Picks the CUDA build that suits the driver." width="960" height="786" loading="lazy"></a><figcaption><strong>2. Choose and get the right llama.cpp build.</strong> Picks the CUDA build that suits the driver.</figcaption></figure>
+      <figure><a href="media/tutorial/05-3-check-that-llamacpp-sees-your-gpu.gif" title="Open the full-size clip"><img src="media/tutorial/05-3-check-that-llamacpp-sees-your-gpu.gif" alt="3. Check that llama.cpp sees your GPU. llama.cpp finds the card as CUDA0." width="960" height="786" loading="lazy"></a><figcaption><strong>3. Check that llama.cpp sees your GPU.</strong> llama.cpp finds the card as CUDA0.</figcaption></figure>
+      <figure><a href="media/tutorial/06-4-get-a-model.gif" title="Open the full-size clip"><img src="media/tutorial/06-4-get-a-model.gif" alt="4. Get a model. Points at the model file from S2." width="960" height="786" loading="lazy"></a><figcaption><strong>4. Get a model.</strong> Points at the model file from S2.</figcaption></figure>
+      <figure><a href="media/tutorial/07-5-run-it-once.gif" title="Open the full-size clip"><img src="media/tutorial/07-5-run-it-once.gif" alt="5. Run it once. The first answer from the model. Watch the GPU memory jump." width="960" height="786" loading="lazy"></a><figcaption><strong>5. Run it once.</strong> The first answer from the model. Watch the GPU memory jump.</figcaption></figure>
+      <figure><a href="media/tutorial/08-6-measure-its-speed.gif" title="Open the full-size clip"><img src="media/tutorial/08-6-measure-its-speed.gif" alt="6. Measure its speed. The speed test: how fast it reads a prompt and how fast it writes." width="960" height="786" loading="lazy"></a><figcaption><strong>6. Measure its speed.</strong> The speed test: how fast it reads a prompt and how fast it writes.</figcaption></figure>
+      <figure><a href="media/tutorial/09-7-serve-it-to-other-programs.gif" title="Open the full-size clip"><img src="media/tutorial/09-7-serve-it-to-other-programs.gif" alt="7. Serve it to other programs. llama-server on port 8080, answering a chat request." width="960" height="786" loading="lazy"></a><figcaption><strong>7. Serve it to other programs.</strong> llama-server on port 8080, answering a chat request.</figcaption></figure>
+      <figure><a href="media/tutorial/10-8-stop-the-server.gif" title="Open the full-size clip"><img src="media/tutorial/10-8-stop-the-server.gif" alt="8. Stop the server. Stop it, and the GPU memory frees up again." width="960" height="786" loading="lazy"></a><figcaption><strong>8. Stop the server.</strong> Stop it, and the GPU memory frees up again.</figcaption></figure>
+      <figure><a href="media/tutorial/11-nvidia-what-you-learned.gif" title="Open the full-size clip"><img src="media/tutorial/11-nvidia-what-you-learned.gif" alt="What you learned. The recap, filled in from the runs above." width="960" height="786" loading="lazy"></a><figcaption><strong>What you learned.</strong> The recap, filled in from the runs above.</figcaption></figure>
     </details>
-    <details class="group"><summary><strong>Intel (Vulkan)</strong> <span>The same eight steps on the Intel integrated GPU. 9 clips.</span></summary>
-      <figure><img src="media/tutorial/12-i1-meet-your-intel-gpu.gif" alt="I1. Meet your Intel GPU: Both graphics adapters of the laptop are listed." width="960" height="786" loading="lazy"><figcaption><strong>I1. Meet your Intel GPU.</strong> Both graphics adapters of the laptop are listed.</figcaption></figure>
-      <figure><img src="media/tutorial/13-i2-choose-and-get-the-right-llamacpp-build.gif" alt="I2. Choose and get the right llama.cpp build: The Vulkan build, which needs nothing extra installed on Intel." width="960" height="786" loading="lazy"><figcaption><strong>I2. Choose and get the right llama.cpp build.</strong> The Vulkan build, which needs nothing extra installed on Intel.</figcaption></figure>
-      <figure><img src="media/tutorial/14-i3-check-that-llamacpp-sees-your-intel-gpu.gif" alt="I3. Check that llama.cpp sees your Intel GPU: llama.cpp lists Vulkan0 (Intel) and Vulkan1 (NVIDIA)." width="960" height="786" loading="lazy"><figcaption><strong>I3. Check that llama.cpp sees your Intel GPU.</strong> llama.cpp lists Vulkan0 (Intel) and Vulkan1 (NVIDIA).</figcaption></figure>
-      <figure><img src="media/tutorial/15-i4-get-a-model.gif" alt="I4. Get a model: The same model file, so the only difference is the GPU." width="960" height="786" loading="lazy"><figcaption><strong>I4. Get a model.</strong> The same model file, so the only difference is the GPU.</figcaption></figure>
-      <figure><img src="media/tutorial/16-i5-run-it-once.gif" alt="I5. Run it once: The model answers on the Intel GPU, then on the processor alone." width="960" height="786" loading="lazy"><figcaption><strong>I5. Run it once.</strong> The model answers on the Intel GPU, then on the processor alone.</figcaption></figure>
-      <figure><img src="media/tutorial/17-i6-measure-its-speed.gif" alt="I6. Measure its speed: The Intel pp512 and tg128 numbers." width="960" height="786" loading="lazy"><figcaption><strong>I6. Measure its speed.</strong> The Intel pp512 and tg128 numbers.</figcaption></figure>
-      <figure><img src="media/tutorial/18-i7-serve-it-to-other-programs.gif" alt="I7. Serve it to other programs: A second server on port 8081 answers health and chat requests." width="960" height="786" loading="lazy"><figcaption><strong>I7. Serve it to other programs.</strong> A second server on port 8081 answers health and chat requests.</figcaption></figure>
-      <figure><img src="media/tutorial/19-i8-stop-the-server.gif" alt="I8. Stop the server: No llama-server is left running." width="960" height="786" loading="lazy"><figcaption><strong>I8. Stop the server.</strong> No llama-server is left running.</figcaption></figure>
-      <figure><img src="media/tutorial/20-intel-what-you-learned.gif" alt="What you learned: The summary, with evidence from the Intel runs." width="960" height="786" loading="lazy"><figcaption><strong>What you learned.</strong> The summary, with evidence from the Intel runs.</figcaption></figure>
+    <details class="group"><summary><strong>Intel, with Vulkan</strong> <span>(9 clips)</span></summary>
+      <figure><a href="media/tutorial/12-i1-meet-your-intel-gpu.gif" title="Open the full-size clip"><img src="media/tutorial/12-i1-meet-your-intel-gpu.gif" alt="I1. Meet your Intel GPU. Windows lists both graphics chips in the laptop." width="960" height="786" loading="lazy"></a><figcaption><strong>I1. Meet your Intel GPU.</strong> Windows lists both graphics chips in the laptop.</figcaption></figure>
+      <figure><a href="media/tutorial/13-i2-choose-and-get-the-right-llamacpp-build.gif" title="Open the full-size clip"><img src="media/tutorial/13-i2-choose-and-get-the-right-llamacpp-build.gif" alt="I2. Choose and get the right llama.cpp build. The Vulkan build. Nothing extra to install for Intel." width="960" height="786" loading="lazy"></a><figcaption><strong>I2. Choose and get the right llama.cpp build.</strong> The Vulkan build. Nothing extra to install for Intel.</figcaption></figure>
+      <figure><a href="media/tutorial/14-i3-check-that-llamacpp-sees-your-intel-gpu.gif" title="Open the full-size clip"><img src="media/tutorial/14-i3-check-that-llamacpp-sees-your-intel-gpu.gif" alt="I3. Check that llama.cpp sees your Intel GPU. llama.cpp sees Vulkan0 (Intel) and Vulkan1 (NVIDIA)." width="960" height="786" loading="lazy"></a><figcaption><strong>I3. Check that llama.cpp sees your Intel GPU.</strong> llama.cpp sees Vulkan0 (Intel) and Vulkan1 (NVIDIA).</figcaption></figure>
+      <figure><a href="media/tutorial/15-i4-get-a-model.gif" title="Open the full-size clip"><img src="media/tutorial/15-i4-get-a-model.gif" alt="I4. Get a model. The same model file, so only the GPU changes." width="960" height="786" loading="lazy"></a><figcaption><strong>I4. Get a model.</strong> The same model file, so only the GPU changes.</figcaption></figure>
+      <figure><a href="media/tutorial/16-i5-run-it-once.gif" title="Open the full-size clip"><img src="media/tutorial/16-i5-run-it-once.gif" alt="I5. Run it once. The same question on the Intel GPU, then on the processor alone. Clearly slower." width="960" height="786" loading="lazy"></a><figcaption><strong>I5. Run it once.</strong> The same question on the Intel GPU, then on the processor alone. Clearly slower.</figcaption></figure>
+      <figure><a href="media/tutorial/17-i6-measure-its-speed.gif" title="Open the full-size clip"><img src="media/tutorial/17-i6-measure-its-speed.gif" alt="I6. Measure its speed. The same speed test on Intel." width="960" height="786" loading="lazy"></a><figcaption><strong>I6. Measure its speed.</strong> The same speed test on Intel.</figcaption></figure>
+      <figure><a href="media/tutorial/18-i7-serve-it-to-other-programs.gif" title="Open the full-size clip"><img src="media/tutorial/18-i7-serve-it-to-other-programs.gif" alt="I7. Serve it to other programs. A second server, this time on port 8081." width="960" height="786" loading="lazy"></a><figcaption><strong>I7. Serve it to other programs.</strong> A second server, this time on port 8081.</figcaption></figure>
+      <figure><a href="media/tutorial/19-i8-stop-the-server.gif" title="Open the full-size clip"><img src="media/tutorial/19-i8-stop-the-server.gif" alt="I8. Stop the server. Making sure nothing is left running." width="960" height="786" loading="lazy"></a><figcaption><strong>I8. Stop the server.</strong> Making sure nothing is left running.</figcaption></figure>
+      <figure><a href="media/tutorial/20-intel-what-you-learned.gif" title="Open the full-size clip"><img src="media/tutorial/20-intel-what-you-learned.gif" alt="What you learned. The Intel recap." width="960" height="786" loading="lazy"></a><figcaption><strong>What you learned.</strong> The Intel recap.</figcaption></figure>
     </details>
-    <details class="group"><summary><strong>Compare</strong> <span>NVIDIA against Intel, on the same model file. 3 clips.</span></summary>
-      <figure><img src="media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif" alt="C1. Measure the NVIDIA GPU the same way: The NVIDIA GPU is measured with the Vulkan build too, so the back end and the GPU can be told apart." width="960" height="786" loading="lazy"><figcaption><strong>C1. Measure the NVIDIA GPU the same way.</strong> The NVIDIA GPU is measured with the Vulkan build too, so the back end and the GPU can be told apart.</figcaption></figure>
-      <figure><img src="media/tutorial/22-c2-put-the-three-results-side-by-side.gif" alt="C2. Put the three results side by side: The comparison table above, made from the three result files." width="960" height="786" loading="lazy"><figcaption><strong>C2. Put the three results side by side.</strong> The comparison table above, made from the three result files.</figcaption></figure>
-      <figure><img src="media/tutorial/23-compare-what-you-compared.gif" alt="What you compared: The summary of the comparison." width="960" height="786" loading="lazy"><figcaption><strong>What you compared.</strong> The summary of the comparison.</figcaption></figure>
+    <details class="group"><summary><strong>Compare</strong> <span>(3 clips)</span></summary>
+      <figure><a href="media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif" title="Open the full-size clip"><img src="media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif" alt="C1. Measure the NVIDIA GPU the same way. The NVIDIA card again, this time with Vulkan, so the comparison is fair." width="960" height="786" loading="lazy"></a><figcaption><strong>C1. Measure the NVIDIA GPU the same way.</strong> The NVIDIA card again, this time with Vulkan, so the comparison is fair.</figcaption></figure>
+      <figure><a href="media/tutorial/22-c2-put-the-three-results-side-by-side.gif" title="Open the full-size clip"><img src="media/tutorial/22-c2-put-the-three-results-side-by-side.gif" alt="C2. Put the three results side by side. All three results in one table: the numbers above." width="960" height="786" loading="lazy"></a><figcaption><strong>C2. Put the three results side by side.</strong> All three results in one table: the numbers above.</figcaption></figure>
+      <figure><a href="media/tutorial/23-compare-what-you-compared.gif" title="Open the full-size clip"><img src="media/tutorial/23-compare-what-you-compared.gif" alt="What you compared. Wrapping up the comparison." width="960" height="786" loading="lazy"></a><figcaption><strong>What you compared.</strong> Wrapping up the comparison.</figcaption></figure>
     </details>
   </section>
 

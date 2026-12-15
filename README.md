@@ -1,196 +1,198 @@
-# Local AI Learning — Active Learning with Arshu Launcher
+# Local AI Learning
 
-A hands-on learning path for running, benchmarking and serving a language model on **your own GPU** (NVIDIA with CUDA, or Intel with
-Vulkan), built as a skill for the [Arshu Launcher](https://launcher.arshucs.com). Each step asks you to predict, shows the command,
-explains why it exists, runs it for you on your own machine (inside one workspace folder, never the Desktop) and checks what you learned.
+Learn to run a language model on your own GPU, measure how fast it is, and serve it to other programs. It works with an NVIDIA card
+(CUDA) or Intel graphics (Vulkan), and if you have both, you get to compare them.
 
-This is the **Active Learning** example of [Arshu Launcher](https://github.com/Arshu/ArshuLauncher), which puts your AI assistant's
-terminal and a shared browser side by side: the assistant teaches the lesson in the browser beside it and checks each step on your PC.
-The other examples are **Active Browsing** ([joint-hackernews](https://github.com/Arshu/joint-hackernews)) and **Active Testing**
-(coming soon).
+Each step asks you to guess what will happen, shows the command, explains why it is there, and then checks what you learned. You can
+read it online at <https://localai.arshucs.com>, or let your AI assistant teach it with the [Arshu Launcher](https://launcher.arshucs.com):
+the lesson opens in a browser beside the assistant, and each step runs on your own PC, inside one workspace folder.
 
-> **Status: published.** Website: <https://localai.arshucs.com>. Extracted on 2026-12-10 from `edge-ai-learning` (Module 0 only:
-> local inference, with NVIDIA, Intel and Compare tabs). The server modules (1 to 5: SSH, vLLM, RunPod, WSL) stay in `edge-ai-learning`.
+This is the **Active Learning** example for Arshu Launcher. There is also **Active Browsing**
+([joint-hackernews](https://github.com/Arshu/joint-hackernews)), and **Active Testing** is coming soon.
+
+This is Module 0: running a model locally, on the GPU you already have.
 
 ## See it run
 
-Recorded on 2026-12-16 with the skill running on a laptop with both GPUs: Intel Core i9-14900HX, 32 GB, NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092), Windows 11. Model Qwen2.5-7B-Instruct Q4_K_M (4.7 GB), llama.cpp b12858. Every clip is one step of the lesson: predict, run on this PC, check, done.
+I recorded this on my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so you can see all three tabs. Each clip is one step.
 
-### Your results: NVIDIA against Intel
+<sub>Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</sub>
 
-Measured by step C2 with `llama-bench`: tokens per second, the average of two runs; higher is better.
+### What I measured
 
-| GPU | Back end | Read a prompt (pp512) | Write tokens (tg128) | Writes vs Intel |
+Tokens per second from llama-bench, averaged over two runs; higher is better. Prompt is how fast it reads what you send, writing is how fast it answers, and vs Intel compares the writing speed.
+
+| GPU | Back end | Prompt (pp512) | Writing (tg128) | vs Intel |
 |---|---|--:|--:|--:|
-| NVIDIA GeForce RTX 4070 Laptop | CUDA | 3418.1 | 52.4 | 12.5x |
-| NVIDIA GeForce RTX 4070 Laptop | Vulkan | 3039.1 | 52.1 | 12.4x |
-| Intel UHD Graphics (integrated) | Vulkan | 45.0 | 4.2 | 1.0x |
+| NVIDIA RTX 4070 | CUDA | 3418 | 52.4 | 12.5x |
+| NVIDIA RTX 4070 | Vulkan | 3039 | 52.1 | 12.4x |
+| Intel UHD (built in) | Vulkan | 45 | 4.2 | 1x |
 
-The NVIDIA GPU reads a prompt about 76 times and writes about 12 times faster than the Intel integrated GPU. On the same NVIDIA GPU, CUDA and Vulkan write at the same speed; CUDA reads prompts about 12% faster. The GPU matters far more than the back end.
+The NVIDIA card reads a prompt about 76 times faster than the built-in Intel graphics, and writes about 12 times faster. On the NVIDIA card, CUDA and Vulkan write at the same speed; CUDA is about 12% quicker at reading. So the GPU you have matters far more than which back end you pick.
 
-### The tutorial, step by step
+Your numbers will be different. The Compare tab builds this table from your own runs.
 
-Open a group to see its clips.
+### The steps
 
-<details><summary><strong>Start</strong>: Open the lessons and check the PC. (1 clip)</summary>
+<details><summary><strong>Start</strong> (1 clip)</summary>
 
 #### Introduction and Check my PC
 
-The PC check finds both GPUs and says which tabs can run here.
+The PC check spots both GPUs and tells you which tabs you can do.
 
 ![Introduction and Check my PC](media/tutorial/00-introduction-check-my-pc.gif)
 
 </details>
 
-<details><summary><strong>Common</strong>: Done once; both GPU tabs start from here. (2 clips)</summary>
+<details><summary><strong>Common steps, done once for both GPUs</strong> (2 clips)</summary>
 
 #### S1. Make the module folder
 
-Predict, then run: the lab folder is made, and running it again is safe.
+Makes the lab folder. Running it a second time does no harm.
 
 ![S1. Make the module folder](media/tutorial/01-s1-make-the-module-folder.gif)
 
 #### S2. Get the model
 
-The 4.7 GB Qwen2.5-7B model file is checked (already downloaded, so nothing is fetched).
+The 4.7 GB model was already on my disk, so this only checks it.
 
 ![S2. Get the model](media/tutorial/02-s2-get-the-model.gif)
 
 </details>
 
-<details><summary><strong>NVIDIA (CUDA)</strong>: Eight steps on the NVIDIA GeForce RTX 4070 Laptop GPU. (9 clips)</summary>
+<details><summary><strong>NVIDIA, with CUDA</strong> (9 clips)</summary>
 
 #### 1. Meet your GPU
 
-nvidia-smi shows the GPU, its driver, the CUDA version it supports and the memory in use.
+nvidia-smi shows the card, the driver, and how much memory is in use before we start.
 
 ![1. Meet your GPU](media/tutorial/03-1-meet-your-gpu.gif)
 
 #### 2. Choose and get the right llama.cpp build
 
-The CUDA build that matches the driver is picked and checked.
+Picks the CUDA build that suits the driver.
 
 ![2. Choose and get the right llama.cpp build](media/tutorial/04-2-choose-and-get-the-right-llamacpp-build.gif)
 
 #### 3. Check that llama.cpp sees your GPU
 
-llama.cpp lists CUDA0: the NVIDIA GPU.
+llama.cpp finds the card as CUDA0.
 
 ![3. Check that llama.cpp sees your GPU](media/tutorial/05-3-check-that-llamacpp-sees-your-gpu.gif)
 
 #### 4. Get a model
 
-The same model file from S2, found and sized.
+Points at the model file from S2.
 
 ![4. Get a model](media/tutorial/06-4-get-a-model.gif)
 
 #### 5. Run it once
 
-The model answers a question while GPU load and memory rise.
+The first answer from the model. Watch the GPU memory jump.
 
 ![5. Run it once](media/tutorial/07-5-run-it-once.gif)
 
 #### 6. Measure its speed
 
-llama-bench measures reading a prompt (pp512) and writing tokens (tg128).
+The speed test: how fast it reads a prompt and how fast it writes.
 
 ![6. Measure its speed](media/tutorial/08-6-measure-its-speed.gif)
 
 #### 7. Serve it to other programs
 
-llama-server answers health and chat requests on 127.0.0.1:8080.
+llama-server on port 8080, answering a chat request.
 
 ![7. Serve it to other programs](media/tutorial/09-7-serve-it-to-other-programs.gif)
 
 #### 8. Stop the server
 
-The server stops and the GPU memory comes back down.
+Stop it, and the GPU memory frees up again.
 
 ![8. Stop the server](media/tutorial/10-8-stop-the-server.gif)
 
 #### What you learned
 
-The summary, filled in with evidence from your own runs.
+The recap, filled in from the runs above.
 
 ![What you learned](media/tutorial/11-nvidia-what-you-learned.gif)
 
 </details>
 
-<details><summary><strong>Intel (Vulkan)</strong>: The same eight steps on the Intel integrated GPU. (9 clips)</summary>
+<details><summary><strong>Intel, with Vulkan</strong> (9 clips)</summary>
 
 #### I1. Meet your Intel GPU
 
-Both graphics adapters of the laptop are listed.
+Windows lists both graphics chips in the laptop.
 
 ![I1. Meet your Intel GPU](media/tutorial/12-i1-meet-your-intel-gpu.gif)
 
 #### I2. Choose and get the right llama.cpp build
 
-The Vulkan build, which needs nothing extra installed on Intel.
+The Vulkan build. Nothing extra to install for Intel.
 
 ![I2. Choose and get the right llama.cpp build](media/tutorial/13-i2-choose-and-get-the-right-llamacpp-build.gif)
 
 #### I3. Check that llama.cpp sees your Intel GPU
 
-llama.cpp lists Vulkan0 (Intel) and Vulkan1 (NVIDIA).
+llama.cpp sees Vulkan0 (Intel) and Vulkan1 (NVIDIA).
 
 ![I3. Check that llama.cpp sees your Intel GPU](media/tutorial/14-i3-check-that-llamacpp-sees-your-intel-gpu.gif)
 
 #### I4. Get a model
 
-The same model file, so the only difference is the GPU.
+The same model file, so only the GPU changes.
 
 ![I4. Get a model](media/tutorial/15-i4-get-a-model.gif)
 
 #### I5. Run it once
 
-The model answers on the Intel GPU, then on the processor alone.
+The same question on the Intel GPU, then on the processor alone. Clearly slower.
 
 ![I5. Run it once](media/tutorial/16-i5-run-it-once.gif)
 
 #### I6. Measure its speed
 
-The Intel pp512 and tg128 numbers.
+The same speed test on Intel.
 
 ![I6. Measure its speed](media/tutorial/17-i6-measure-its-speed.gif)
 
 #### I7. Serve it to other programs
 
-A second server on port 8081 answers health and chat requests.
+A second server, this time on port 8081.
 
 ![I7. Serve it to other programs](media/tutorial/18-i7-serve-it-to-other-programs.gif)
 
 #### I8. Stop the server
 
-No llama-server is left running.
+Making sure nothing is left running.
 
 ![I8. Stop the server](media/tutorial/19-i8-stop-the-server.gif)
 
 #### What you learned
 
-The summary, with evidence from the Intel runs.
+The Intel recap.
 
 ![What you learned](media/tutorial/20-intel-what-you-learned.gif)
 
 </details>
 
-<details><summary><strong>Compare</strong>: NVIDIA against Intel, on the same model file. (3 clips)</summary>
+<details><summary><strong>Compare</strong> (3 clips)</summary>
 
 #### C1. Measure the NVIDIA GPU the same way
 
-The NVIDIA GPU is measured with the Vulkan build too, so the back end and the GPU can be told apart.
+The NVIDIA card again, this time with Vulkan, so the comparison is fair.
 
 ![C1. Measure the NVIDIA GPU the same way](media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif)
 
 #### C2. Put the three results side by side
 
-The comparison table above, made from the three result files.
+All three results in one table: the numbers above.
 
 ![C2. Put the three results side by side](media/tutorial/22-c2-put-the-three-results-side-by-side.gif)
 
 #### What you compared
 
-The summary of the comparison.
+Wrapping up the comparison.
 
 ![What you compared](media/tutorial/23-compare-what-you-compared.gif)
 
