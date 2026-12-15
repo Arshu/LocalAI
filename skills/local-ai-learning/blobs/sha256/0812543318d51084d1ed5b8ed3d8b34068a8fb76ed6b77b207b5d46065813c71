@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lessons | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Get set up | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -18,6 +18,7 @@ main{padding:28px 32px 80px;min-width:0}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3em 0;color:var(--muted);font-size:14px}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px 20px;margin:22px 0;scroll-margin-top:calc(var(--stick,49px) + 14px)}
 .sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sec-f{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .done{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
 .sec.is-done{border-color:var(--ok)}
@@ -131,13 +132,35 @@ figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-siz
 .side .grp-h::before{content:"\25B8";display:inline-block;width:1em}.side li.grp.open>.grp-h::before{content:"\25BE"}
 .side .grp-l{display:none;margin:4px 0 0;padding-left:0;list-style:none}.side li.grp.open>.grp-l{display:block}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="start.html">Check my PC</a><a href="lessons.html" class="on">Lessons</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
-<main class="wrap"><p class="eyebrow">Local AI Learning</p><h1>Lessons</h1>
-<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs only your own PC and one NVIDIA or Intel GPU. Do <a href="start.html">Check my PC</a> first.</p>
-<div class="cards"><a class="card" href="module-0.html"><h2>Module 0: Local inference on your GPU (NVIDIA and Intel)</h2><p>You can run a language model on your own GPU (NVIDIA or Intel), read what the GPU and driver report, and compare the two if you have both.</p>
-<p class="meta"><span>Runs on: your computer with an NVIDIA or Intel GPU</span><span>About 30 minutes (mostly downloading)</span></p><p class="prog" data-prog="module-0">Not started</p></a></div></main>
+<main class="wrap">
+<p class="eyebrow">Local AI Learning</p><h1>Get set up</h1>
+<p class="lead">Follow this once to run the lessons on your own PC. You do not need it just to read them.</p>
+
+<h2>1. Check your preparation</h2>
+<ul><li><strong>One supported GPU for Module 0: NVIDIA or Intel.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. If you have both, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+<p>The workshop skill checks most of this for you in step 4 and tells you what to fix.</p>
+
+<h2>2. Get the launcher</h2>
+<p>The <a href="https://launcher.arshucs.com" target="_blank" rel="noopener noreferrer">Arshu Launcher</a> opens a browser beside your AI assistant, downloads the skill files it needs and shows the AI cost bar. Its source file runs with .NET: <strong>install the .NET SDK, version 10 or later, first</strong> (<code>winget install --id Microsoft.DotNet.SDK.10 -e</code>; check with <code>dotnet --version</code>). Put it in a new folder that will be your workshop workspace, for example <code>LocalAI</code> in your home folder.</p>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
+iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runJointLauncher.cs -OutFile runJointLauncher.cs
+dotnet run runJointLauncher.cs -- --doctor</code></pre></figure>
+<p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
+<h3>Or use the ready-made program (no .NET)</h3>
+<table class="plain"><thead><tr><th>Your computer</th><th>File</th></tr></thead><tbody><tr><td>Windows 11 (x64)</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-win-x64.exe"><code>runJointLauncher-win-x64.exe</code></a></td></tr><tr><td>Windows 11 on ARM</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-win-arm64.exe"><code>runJointLauncher-win-arm64.exe</code></a></td></tr><tr><td>Mac (Apple silicon)</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-osx-arm64"><code>runJointLauncher-osx-arm64</code></a></td></tr><tr><td>Mac (Intel)</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-osx-x64"><code>runJointLauncher-osx-x64</code></a></td></tr><tr><td>Linux (x64)</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-linux-x64"><code>runJointLauncher-linux-x64</code></a></td></tr><tr><td>Linux (ARM)</td><td><a href="https://github.com/Arshu/ArshuLauncher/releases/latest/download/runJointLauncher-linux-arm64"><code>runJointLauncher-linux-arm64</code></a></td></tr></tbody></table>
+<p>Wherever the steps below say <code>dotnet run runJointLauncher.cs --</code>, use <code>.\runJointLauncher.exe</code> instead.</p>
+
+<h2>3. Start the workshop skill</h2>
+<p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning</code></pre></figure>
+<p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="https://github.com/Arshu/LocalAI" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
+
+<h2>4. What changes when the skill is running</h2>
+<ul><li><strong>Check my PC</strong> looks at your Windows, your GPU (NVIDIA, Intel or both) and its driver, memory, disk, internet and tools, says which Module 0 parts your PC can run, and says what to do about any problem. It changes nothing.</li><li><strong>Run buttons</strong> appear on the steps that can run, after the PC check passed. They run inside your workspace folder, in one PowerShell window that keeps its variables from step to step, as the lessons assume.</li></ul>
+<div class="row"><a class="btn" href="start.html">Check my PC</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return;
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
 window.addEventListener("resize", setStick); setStick();
@@ -191,17 +214,4 @@ pollBg(); setInterval(pollBg, 3000);
     refresh();
   }
 })();
-</script><script>(async () => { const H = window.__HELPER; if (!H) return;
-const hd = { 'x-helper-token': H.token };
-try {
-  const s = await (await fetch('/api/state', { headers: hd })).json(); const d = s.doctor;
-  for (const a of document.querySelectorAll('a.card')) {
-    const id = a.getAttribute('href').replace('.html', ''); const b = document.createElement('span');
-    if (!d) { b.className = 'badge'; b.textContent = 'check your PC first'; }
-    else if (d.lessons[id] && !d.lessons[id].ok) { b.className = 'badge bad'; b.textContent = 'blocked: see the PC check'; }
-    else if (id === 'module-0') { b.className = 'badge ok'; b.textContent = 'ready'; }
-    a.querySelector('h2').appendChild(b);
-  }
-} catch (e) { /* the list still works */ }
-})();
-for (const el of document.querySelectorAll('[data-prog]')) { try { const s = JSON.parse(localStorage.getItem('nvl:' + el.dataset.prog) || '{}'); const n = Object.values(s.done || {}).filter(Boolean).length; if (n) { el.textContent = 'In progress: ' + n + ' section(s) done'; el.classList.add('on'); } } catch (e) { /* not started */ } }</script></body></html>
+</script></body></html>

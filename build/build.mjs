@@ -253,6 +253,8 @@ function sectionHtml(sec, index, total, enh, lesson, src, enhFile, runs) {
   if (enh?.explain) parts.push(`<div class="box explain"><div class="box-h">In plain words</div>${renderMd(enh.explain, ectx)}</div>`);
   if (enh?.evidence) parts.push(evidenceHtml(enh.evidence, lesson, runs, sec.id));
   if (enh?.checks?.length) parts.push(checksHtml(enh.checks, sec.id, 'Check yourself'));
+  // The same tick again where the section ends, so finishing a step needs no scroll back to its top; both stay in step (client.js paints every input[data-done]).
+  parts.push(`<footer class="sec-f"><label class="done"><input type="checkbox" data-done="${esc(sec.id)}"> I have done this</label></footer>`);
   return `<section class="sec" id="${esc(sec.id)}" data-sec="${esc(sec.id)}"${lesson.groupInfo && lesson.groupInfo[sec.id] ? ` data-group="${esc(lesson.groupInfo[sec.id].id)}"` : ''}>\n${parts.join('\n')}\n</section>`;
 }
 

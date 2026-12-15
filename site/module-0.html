@@ -20,6 +20,7 @@ main{padding:28px 32px 80px;min-width:0}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3em 0;color:var(--muted);font-size:14px}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px 20px;margin:22px 0;scroll-margin-top:calc(var(--stick,49px) + 14px)}
 .sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sec-f{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .done{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
 .sec.is-done{border-color:var(--ok)}
@@ -189,6 +190,7 @@ The lesson is shown as tabs. **Common** holds the two jobs every GPU shares: the
 <div class="box explain"><div class="box-h">In plain words</div><p>A model is just a big file of numbers. Running it means doing a lot of arithmetic on those numbers, and a GPU does that arithmetic in parallel far faster than a CPU. Every GPU vendor puts the same kind of stack between your question and the hardware: <code>llama.cpp</code>, a library that talks to the GPU (CUDA on NVIDIA, Vulkan on Intel), the driver, then the GPU. Each vendor tab draws its own version in step 1. When something fails, it is almost always one layer, and this module teaches you to tell which.</p>
 <p>Do the <strong>Common</strong> tab once, then the tab for your GPU. The two vendor tabs have the same eight steps, so nothing is lost if you only have one of the GPUs.</p>
 </div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="module-0-local-inference-on-your-gpu"> I have done this</label></footer>
 </section>
 <section class="sec" id="s1-make-the-module-folder" data-sec="s1-make-the-module-folder" data-group="common">
 <header class="sec-h"><span class="kicker">Step 1 of 2</span><label class="done"><input type="checkbox" data-done="s1-make-the-module-folder"> I have done this</label></header>
@@ -232,6 +234,7 @@ You do this part once. The NVIDIA and Intel tabs both start from this folder.
 <label class="choice"><input type="radio" name="s1-make-the-module-folder.q1" value="2"> <span>To delete the old folder</span></label>
 <label class="choice"><input type="radio" name="s1-make-the-module-folder.q1" value="3"> <span>To make it faster</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>With `-Force`, an existing folder is accepted instead of causing an error.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="s1-make-the-module-folder"> I have done this</label></footer>
 </section>
 <section class="sec" id="s2-get-the-model" data-sec="s2-get-the-model" data-group="common">
 <header class="sec-h"><span class="kicker">Step 2 of 2</span><label class="done"><input type="checkbox" data-done="s2-get-the-model"> I have done this</label></header>
@@ -297,6 +300,7 @@ Both GPUs read this same file, which is what makes a comparison between them fai
 <label class="choice"><input type="radio" name="s2-get-the-model.q2" value="2"> <span>It deletes the file</span></label>
 <label class="choice"><input type="radio" name="s2-get-the-model.q2" value="3"> <span>It skips the download</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The file is smaller than a finished model, so the command downloads again, and curl continues from the bytes already saved.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="s2-get-the-model"> I have done this</label></footer>
 </section>
 <section class="sec" id="1-meet-your-gpu" data-sec="1-meet-your-gpu" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 1 of 8</span><label class="done"><input type="checkbox" data-done="1-meet-your-gpu"> I have done this</label></header>
@@ -374,6 +378,7 @@ your NVIDIA GPU   does the work in parallel
 <label class="choice"><input type="radio" name="1-meet-your-gpu.q1" value="2"> <span>Your GPU has 13.3 GB</span></label>
 <label class="choice"><input type="radio" name="1-meet-your-gpu.q1" value="3"> <span>You must install CUDA first</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>It is the highest CUDA version the driver supports, not what is installed.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="1-meet-your-gpu"> I have done this</label></footer>
 </section>
 <section class="sec" id="2-choose-and-get-the-right-llamacpp-build" data-sec="2-choose-and-get-the-right-llamacpp-build" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 2 of 8</span><label class="done"><input type="checkbox" data-done="2-choose-and-get-the-right-llamacpp-build"> I have done this</label></header>
@@ -485,6 +490,7 @@ Get-ChildItem &quot;$Module\llama-cuda\llama-cli.exe&quot;
 <label class="choice"><input type="radio" name="2-choose-and-get-the-right-llamacpp-build.q1" value="2"> <span>It is the driver</span></label>
 <label class="choice"><input type="radio" name="2-choose-and-get-the-right-llamacpp-build.q1" value="3"> <span>It is optional documentation</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The runtime libraries sit next to the program, so only the driver is needed on your PC.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="2-choose-and-get-the-right-llamacpp-build"> I have done this</label></footer>
 </section>
 <section class="sec" id="3-check-that-llamacpp-sees-your-gpu" data-sec="3-check-that-llamacpp-sees-your-gpu" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 3 of 8</span><label class="done"><input type="checkbox" data-done="3-check-that-llamacpp-sees-your-gpu"> I have done this</label></header>
@@ -536,6 +542,7 @@ You should see a line that starts with `CUDA0:` followed by your GPU&#39;s name 
 <label class="choice"><input type="radio" name="3-check-that-llamacpp-sees-your-gpu.q1" value="2"> <span>The prompt text</span></label>
 <label class="choice"><input type="radio" name="3-check-that-llamacpp-sees-your-gpu.q1" value="3"> <span>The internet connection</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>No device means the program cannot reach the GPU: driver missing or too old for the build.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="3-check-that-llamacpp-sees-your-gpu"> I have done this</label></footer>
 </section>
 <section class="sec" id="4-get-a-model" data-sec="4-get-a-model" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 4 of 8</span><label class="done"><input type="checkbox" data-done="4-get-a-model"> I have done this</label></header>
@@ -573,6 +580,7 @@ if (Test-Path $Model) { &quot;{0:N2} GB&quot; -f ((Get-Item $Model).Length / 1GB
 <label class="choice"><input type="radio" name="4-get-a-model.q1" value="2"> <span>It downloads the file by itself</span></label>
 <label class="choice"><input type="radio" name="4-get-a-model.q1" value="3"> <span>Nothing</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The check only looks. The download lives in Common step S2.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="4-get-a-model"> I have done this</label></footer>
 </section>
 <section class="sec" id="5-run-it-once" data-sec="5-run-it-once" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 5 of 8</span><label class="done"><input type="checkbox" data-done="5-run-it-once"> I have done this</label></header>
@@ -671,6 +679,7 @@ $Model = &quot;{{LAB}}\module-0\Qwen2.5-7B-Instruct-Q4_K_M.gguf&quot;
 <label class="choice"><input type="radio" name="5-run-it-once.q1" value="2"> <span>They are always equal</span></label>
 <label class="choice"><input type="radio" name="5-run-it-once.q1" value="3"> <span>It depends on the file name</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The prompt is processed in parallel; generation produces one token at a time.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="5-run-it-once"> I have done this</label></footer>
 </section>
 <section class="sec" id="6-measure-its-speed" data-sec="6-measure-its-speed" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 6 of 8</span><label class="done"><input type="checkbox" data-done="6-measure-its-speed"> I have done this</label></header>
@@ -720,6 +729,7 @@ Show the two numbers from the saved file:
 <label class="choice"><input type="radio" name="6-measure-its-speed.q1" value="2"> <span>About 1 minute</span></label>
 <label class="choice"><input type="radio" name="6-measure-its-speed.q1" value="3"> <span>About 10 minutes</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>600 tokens divided by 60 tokens per second is 10 seconds.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="6-measure-its-speed"> I have done this</label></footer>
 </section>
 <section class="sec" id="7-serve-it-to-other-programs" data-sec="7-serve-it-to-other-programs" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 7 of 8</span><label class="done"><input type="checkbox" data-done="7-serve-it-to-other-programs"> I have done this</label></header>
@@ -790,6 +800,7 @@ $Body = @{ model = &quot;local&quot;; messages = @(@{ role = &quot;user&quot;; c
 <label class="choice"><input type="radio" name="7-serve-it-to-other-programs.q1" value="2"> <span>The model file</span></label>
 <label class="choice"><input type="radio" name="7-serve-it-to-other-programs.q1" value="3"> <span>Your driver</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The format is the same; only the address differs.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="7-serve-it-to-other-programs"> I have done this</label></footer>
 </section>
 <section class="sec" id="8-stop-the-server" data-sec="8-stop-the-server" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Step 8 of 8</span><label class="done"><input type="checkbox" data-done="8-stop-the-server"> I have done this</label></header>
@@ -825,6 +836,7 @@ nvidia-smi --query-gpu=memory.used --format=csv
 <label class="choice"><input type="radio" name="8-stop-the-server.q1" value="2"> <span>It makes the model faster</span></label>
 <label class="choice"><input type="radio" name="8-stop-the-server.q1" value="3"> <span>Windows requires it</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The model stays loaded until the program ends, so the memory is not available to anything else.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="8-stop-the-server"> I have done this</label></footer>
 </section>
 <section class="sec" id="what-you-learned" data-sec="what-you-learned" data-group="nvidia">
 <header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-learned"> I have done this</label></header>
@@ -852,6 +864,7 @@ nvidia-smi --query-gpu=memory.used --format=csv
 </div>
 <div class="box evidence" data-evidence="module-0"><div class="box-h">Check what you have done</div>
 <p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you read your GPU and driver</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">llama.cpp downloaded and unpacked</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">llama.cpp can see your GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model is on disk</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the GPU did the work</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you measured pp512 and tg128</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="6" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you called the server like a hosted API</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="what-you-learned"> I have done this</label></footer>
 </section>
 <section class="sec" id="i1-meet-your-intel-gpu" data-sec="i1-meet-your-intel-gpu" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 1 of 8</span><label class="done"><input type="checkbox" data-done="i1-meet-your-intel-gpu"> I have done this</label></header>
@@ -929,6 +942,7 @@ your Intel GPU    does the work in parallel
 <label class="choice"><input type="radio" name="i1-meet-your-intel-gpu.q1" value="2"> <span>It uses the NVIDIA GPU&#39;s memory</span></label>
 <label class="choice"><input type="radio" name="i1-meet-your-intel-gpu.q1" value="3"> <span>It cannot: the model would not load</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>A built-in GPU borrows main memory, so the limit is the computer&#39;s RAM, not a small private amount.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i1-meet-your-intel-gpu"> I have done this</label></footer>
 </section>
 <section class="sec" id="i2-choose-and-get-the-right-llamacpp-build" data-sec="i2-choose-and-get-the-right-llamacpp-build" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 2 of 8</span><label class="done"><input type="checkbox" data-done="i2-choose-and-get-the-right-llamacpp-build"> I have done this</label></header>
@@ -1015,6 +1029,7 @@ Get-ChildItem &quot;$Module\llama-vulkan\llama-cli.exe&quot;
 <label class="choice"><input type="radio" name="i2-choose-and-get-the-right-llamacpp-build.q1" value="2"> <span>CUDA works on Intel after a driver update</span></label>
 <label class="choice"><input type="radio" name="i2-choose-and-get-the-right-llamacpp-build.q1" value="3"> <span>It needs no graphics driver</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>Vulkan is supported by the ordinary graphics driver, so the same download works on Intel, NVIDIA and AMD.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i2-choose-and-get-the-right-llamacpp-build"> I have done this</label></footer>
 </section>
 <section class="sec" id="i3-check-that-llamacpp-sees-your-intel-gpu" data-sec="i3-check-that-llamacpp-sees-your-intel-gpu" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 3 of 8</span><label class="done"><input type="checkbox" data-done="i3-check-that-llamacpp-sees-your-intel-gpu"> I have done this</label></header>
@@ -1076,6 +1091,7 @@ Each GPU gets a name such as `Vulkan0`, with the memory it can offer. Which numb
 <label class="choice"><input type="radio" name="i3-check-that-llamacpp-sees-your-intel-gpu.q1" value="2"> <span>The NVIDIA GPU is busy</span></label>
 <label class="choice"><input type="radio" name="i3-check-that-llamacpp-sees-your-intel-gpu.q1" value="3"> <span>The answer was empty</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The name is found by searching the device list. An empty name means no Intel entry was in it.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i3-check-that-llamacpp-sees-your-intel-gpu"> I have done this</label></footer>
 </section>
 <section class="sec" id="i4-get-a-model" data-sec="i4-get-a-model" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 4 of 8</span><label class="done"><input type="checkbox" data-done="i4-get-a-model"> I have done this</label></header>
@@ -1113,6 +1129,7 @@ if (Test-Path $Model) { &quot;{0:N2} GB&quot; -f ((Get-Item $Model).Length / 1GB
 <label class="choice"><input type="radio" name="i4-get-a-model.q1" value="2"> <span>To save disk space only</span></label>
 <label class="choice"><input type="radio" name="i4-get-a-model.q1" value="3"> <span>Vulkan requires it</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>Same model, same prompt, same settings: then the speed difference comes from the hardware.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i4-get-a-model"> I have done this</label></footer>
 </section>
 <section class="sec" id="i5-run-it-once" data-sec="i5-run-it-once" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 5 of 8</span><label class="done"><input type="checkbox" data-done="i5-run-it-once"> I have done this</label></header>
@@ -1191,6 +1208,7 @@ Finally, run the same question on the processor alone (`-ngl 0` keeps every laye
 <label class="choice"><input type="radio" name="i5-run-it-once.q1" value="2"> <span>Loads zero tokens</span></label>
 <label class="choice"><input type="radio" name="i5-run-it-once.q1" value="3"> <span>Chooses the first GPU</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>`-ngl` is the number of layers placed on the GPU. Zero means none.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i5-run-it-once"> I have done this</label></footer>
 </section>
 <section class="sec" id="i6-measure-its-speed" data-sec="i6-measure-its-speed" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 6 of 8</span><label class="done"><input type="checkbox" data-done="i6-measure-its-speed"> I have done this</label></header>
@@ -1247,6 +1265,7 @@ Keep these two numbers. The Compare tab sets them beside the NVIDIA GPU&#39;s.
 <label class="choice"><input type="radio" name="i6-measure-its-speed.q1" value="2"> <span>Reads two prompts</span></label>
 <label class="choice"><input type="radio" name="i6-measure-its-speed.q1" value="3"> <span>Writes two answers</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>Repeating a test and averaging reduces the effect of one slow or fast run.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i6-measure-its-speed"> I have done this</label></footer>
 </section>
 <section class="sec" id="i7-serve-it-to-other-programs" data-sec="i7-serve-it-to-other-programs" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 7 of 8</span><label class="done"><input type="checkbox" data-done="i7-serve-it-to-other-programs"> I have done this</label></header>
@@ -1319,6 +1338,7 @@ $Body = @{ model = &quot;local&quot;; messages = @(@{ role = &quot;user&quot;; c
 <label class="choice"><input type="radio" name="i7-serve-it-to-other-programs.q1" value="2"> <span>Only if they use the same model file</span></label>
 <label class="choice"><input type="radio" name="i7-serve-it-to-other-programs.q1" value="3"> <span>Only with two PCs</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>Different ports and different GPUs: nothing is shared except the model file on disk.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i7-serve-it-to-other-programs"> I have done this</label></footer>
 </section>
 <section class="sec" id="i8-stop-the-server" data-sec="i8-stop-the-server" data-group="intel">
 <header class="sec-h"><span class="kicker">Step 8 of 8</span><label class="done"><input type="checkbox" data-done="i8-stop-the-server"> I have done this</label></header>
@@ -1357,6 +1377,7 @@ if (Get-Process -Name llama-server -ErrorAction Ignore) { &quot;A llama-server i
 <label class="choice"><input type="radio" name="i8-stop-the-server.q1" value="2"> <span>The server did not start</span></label>
 <label class="choice"><input type="radio" name="i8-stop-the-server.q1" value="3"> <span>Vulkan has no memory</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>The model lives in main memory, which Windows hands back when the program ends.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="i8-stop-the-server"> I have done this</label></footer>
 </section>
 <section class="sec" id="what-you-learned-1" data-sec="what-you-learned-1" data-group="intel">
 <header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-learned-1"> I have done this</label></header>
@@ -1384,6 +1405,7 @@ if (Get-Process -Name llama-server -ErrorAction Ignore) { &quot;A llama-server i
 </div>
 <div class="box evidence" data-evidence="module-0:what-you-learned-1"><div class="box-h">Check what you have done</div>
 <p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">llama.cpp sees the Intel GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model ran on the Intel GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model is on disk</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the Intel GPU did the work</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you measured pp512 and tg128 on the Intel GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you called the Intel server like a hosted API</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="what-you-learned-1"> I have done this</label></footer>
 </section>
 <section class="sec" id="c1-measure-the-nvidia-gpu-the-same-way" data-sec="c1-measure-the-nvidia-gpu-the-same-way" data-group="compare">
 <header class="sec-h"><span class="kicker">Step 1 of 2</span><label class="done"><input type="checkbox" data-done="c1-measure-the-nvidia-gpu-the-same-way"> I have done this</label></header>
@@ -1436,6 +1458,7 @@ Three result files should now exist: one for Intel and two for NVIDIA.
 <label class="choice"><input type="radio" name="c1-measure-the-nvidia-gpu-the-same-way.q1" value="2"> <span>To warm up the Intel GPU</span></label>
 <label class="choice"><input type="radio" name="c1-measure-the-nvidia-gpu-the-same-way.q1" value="3"> <span>Vulkan cannot run alone</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>With Vulkan on both GPUs the back end is the same, so the gap is the GPU. CUDA against Vulkan on NVIDIA shows the back end.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="c1-measure-the-nvidia-gpu-the-same-way"> I have done this</label></footer>
 </section>
 <section class="sec" id="c2-put-the-three-results-side-by-side" data-sec="c2-put-the-three-results-side-by-side" data-group="compare">
 <header class="sec-h"><span class="kicker">Step 2 of 2</span><label class="done"><input type="checkbox" data-done="c2-put-the-three-results-side-by-side"> I have done this</label></header>
@@ -1491,6 +1514,7 @@ $Rows | Select-Object *, @{ n = &#39;WriteVsIntel&#39;; e = { &#39;{0:N1}x&#39; 
 <label class="choice"><input type="radio" name="c2-put-the-three-results-side-by-side.q1" value="2"> <span>The model size</span></label>
 <label class="choice"><input type="radio" name="c2-put-the-three-results-side-by-side.q1" value="3"> <span>The power use</span></label>
 <button type="button" class="btn check">Check</button><div class="why" hidden>It is each row&#39;s tokens per second for writing, divided by the Intel row&#39;s.</div></div></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="c2-put-the-three-results-side-by-side"> I have done this</label></footer>
 </section>
 <section class="sec" id="what-you-compared" data-sec="what-you-compared" data-group="compare">
 <header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-compared"> I have done this</label></header>
@@ -1513,6 +1537,7 @@ $Rows | Select-Object *, @{ n = &#39;WriteVsIntel&#39;; e = { &#39;{0:N1}x&#39; 
 </div>
 <div class="box evidence" data-evidence="module-0:what-you-compared"><div class="box-h">Check what you have done</div>
 <p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you measured the NVIDIA GPU with the same settings</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you compared Intel and NVIDIA side by side</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<footer class="sec-f"><label class="done"><input type="checkbox" data-done="what-you-compared"> I have done this</label></footer>
 </section>
 <section class="sec recap" id="recap" data-group="nvidia"><header class="sec-h"><span class="kicker">Wrap-up</span></header>
 <div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="1"><p class="qt">What decides which llama.cpp CUDA build you can run?</p>

@@ -66,10 +66,12 @@ export class PsSession {
     const b = this.buf;
     b[stream] += chunk;
     let m;
-    // A line ends at \r\n or \n; a lone \r is a program redrawing its progress line (curl does), passed on as "replace the last line".
-    while ((m = /\r\n|\n|\r(?!$)/.exec(b[stream]))) {
+    // A line ends at \n, with any \r before it (\r\r\n too: a script that split text on `n alone prints each piece with its \r kept);
+    // \r followed by more text is a program redrawing its progress line (curl does), passed on as "replace the last line".
+    // \r at the end of what has arrived waits for the next chunk, which says which of the two it is.
+    while ((m = /\r*\n|\r+(?=[^\r\n])/.exec(b[stream]))) {
       const line = b[stream].slice(0, m.index);
-      const replace = m[0] === '\r';
+      const replace = !m[0].endsWith('\n');
       b[stream] = b[stream].slice(m.index + m[0].length);
       const cur = this.current;
       if (!cur) continue;

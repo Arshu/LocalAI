@@ -35,7 +35,8 @@ attaches to the open window and never launches or closes a browser.
    "AI cost  session $x | group G $y" (the current session, i.e. the folder's newest, and its session group's
    total over every launch in it; `*` = an estimate at a default price). It re-reads the cost every 60 s (`JOINT_COST_REFRESH_SECONDS`, a positive whole number,
    sets another interval when the daemon starts; any other value is an error) with
-   `ArshuCostAST.cs` (found from the project folder; `JOINT_COST_READER` names it elsewhere; it needs .NET). The strip
+   the cost reader, found by itself above the project folder: `ArshuCostAST.cs` in an ArshuTools checkout (it needs .NET), else the
+   shipped binary `Tools/csharp/ArshuCost/<win64|osxarm64|linux64>/ArshuCostAST[.exe]`; nothing needs setting. The strip
    ignores the pointer, so it never blocks a click, but it is in screenshots. "AI cost: unavailable (...)" is an error:
    tell the user the message; never state a number the bar does not show. `costbar status` says whether it runs and the
    last cost; `costbar stop` removes it. The strip is on every page, the joint-hackernews pages too (its own bar sits above it),
@@ -54,7 +55,8 @@ Do what the user asks, at human pace, in the shared window: they watch every ste
 | Command | Does |
 |---|---|
 | `pages` | the open tabs; `--page <index>` picks one for any command (default: the newest tab) |
-| `goto <url>` / `back` / `forward` / `reload` | navigate |
+| `open <url>` | show a page: its tab is brought to the front and reloaded, else it opens in a new tab; how a skill opens its page |
+| `goto <url>` / `back` / `forward` / `reload` | navigate the chosen tab (`goto` is refused on the first page) |
 | `click`, `dblclick`, `hover`, `check`, `uncheck <selector>` | act on an element |
 | `fill <selector> <text>` / `type <selector> <text>` / `press <key> [selector]` / `select <selector> <value>` / `upload <selector> <file>` | input |
 | `snapshot [selector]` | url, title and the ARIA tree: roles, names, states; read it before choosing a selector |
@@ -62,6 +64,13 @@ Do what the user asks, at human pace, in the shared window: they watch every ste
 | `screenshot <file> [selector]` (`--full`) | a PNG to look at; save it outside the project (a temp or scratch folder) |
 | `wait <selector> [state]` / `console` | wait for an element / listen for console output |
 | `newtab [url]` / `closetab` | tabs (the last tab, the shared window, is never closed) |
+
+**The first page stays in its tab.** The session's browser opens on its first page (`desk.html` under `.joint/`): what the
+session is, and the skills at hand in four groups, embedded, folder, local and remote, each with its kind and how to get it. Never
+navigate that tab away and never close it: open what a task needs with `open <url>` (it reuses and reloads the tab that already
+shows that page, or a tab of this machine whose server is gone, else opens a new tab) and work there (`goto` only in a tab you
+opened; `goto` on the first page is refused). When the first page's tab is gone, the launcher that started the session opens it again in a new tab,
+with the skills as they are now: `<launcher> --status-page`.
 
 Selectors are Playwright's: prefer role and text (`"role=button[name='Sign in']"`, `"text=Forgot password"`) over
 CSS, as a user names things; take the names from `snapshot`. Quote each argument for your shell.

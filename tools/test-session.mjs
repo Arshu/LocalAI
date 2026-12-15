@@ -13,6 +13,9 @@ r = await go('stderr streams', 'cmd /c "echo to-stderr 1>&2 & echo to-stdout"');
 expect(!out.join('').includes('NativeCommandError'), 'no NativeCommandError noise');
 r = await go('exit code', 'cmd /c exit 3'); expect(r.code === 3, 'native exit code 3 is reported');
 r = await go('error in block', 'Get-Item C:\definitely-not-here'); expect(r.code !== 0, 'a failing command reports a non-zero code'); 
+{ const seen = []; await s.run('("first`r`nsecond`r`n" -split "`n") | Where-Object { $_ } | ForEach-Object { $_ }', (l, st, rep) => seen.push({ l, rep: !!rep }));
+  console.log(`CR kept by -split: ${JSON.stringify(seen)}`);
+  expect(seen.some((x) => x.l === 'first' && !x.rep) && seen.some((x) => x.l === 'second' && !x.rep), 'a line ending in \\r\\r\\n is a whole line, not a redraw (evidence keeps it)'); }
 r = await go('multi-line with backticks', 'Write-Output `\n  -InputObject "joined"'); expect(out.join('').includes('joined'), 'backtick continuation lines work');
 r = await go('after error still alive', '$x'); expect(out.join('').includes('5'), 'the session is still alive after an error');
 s.kill();

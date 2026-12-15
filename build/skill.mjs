@@ -27,7 +27,8 @@ function filesOf(dir, prefix = '') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? filesOf(path.join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]);
 }
-const files = filesOf(SKILL).filter((f) => f !== 'skill.json').sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+// skill.json itself and the OCI image layout beside it (manifest.json + blobs/, ArshuBuildAST --skill-oci) are not files of the skill.
+const files = filesOf(SKILL).filter((f) => f !== 'skill.json' && f !== 'manifest.json' && !f.startsWith('blobs/')).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 let bytes = 0;
 const lines = files.map((f) => {
   const data = fs.readFileSync(path.join(SKILL, f));
