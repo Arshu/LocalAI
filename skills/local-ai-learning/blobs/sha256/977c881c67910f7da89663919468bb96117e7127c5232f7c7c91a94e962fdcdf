@@ -1,0 +1,547 @@
+{
+  "s1-make-the-module-folder.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\n$Module = if ((Split-Path $PWD -Leaf) -eq \"module-0\") { \"$PWD\" } else { \"$PWD\\module-0\" }\nNew-Item -ItemType Directory -Force -Path $Module | Out-Null\nSet-Location $Module",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "s2-get-the-model.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"$PWD\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nif ((Test-Path $Model) -and ((Get-Item $Model).Length -gt 4.3GB)) { \"The model is already here: nothing to download.\" }\nelse { curl.exe -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o $Model \"https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf\" }",
+    "requires": [],
+    "timeoutSec": 3600,
+    "long": true
+  },
+  "s2-get-the-model.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n\"{0:N2} GB\" -f ((Get-Item $Model).Length / 1GB)",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "1-meet-your-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\nnvidia-smi",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "1-meet-your-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\nnvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "2-choose-and-get-the-right-llamacpp-build.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\n$Module = if ((Split-Path $PWD -Leaf) -eq \"module-0\") { \"$PWD\" } else { \"$PWD\\module-0\" }\nNew-Item -ItemType Directory -Force -Path $Module | Out-Null\nSet-Location $Module",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "2-choose-and-get-the-right-llamacpp-build.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\n$Cuda = (nvidia-smi | Select-String 'CUDA (UMD )?Version: ([0-9.]+)').Matches[0].Groups[2].Value\n\"Your driver supports CUDA up to $Cuda\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "2-choose-and-get-the-right-llamacpp-build.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Module = \"{{LAB}}\\module-0\"\n$Release = \"https://github.com/ggml-org/llama.cpp/releases/download/b12858\"\nforeach ($Zip in \"llama-b12858-bin-win-cuda-12.4-x64.zip\", \"cudart-llama-bin-win-cuda-12.4-x64.zip\") {\n    curl.exe -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o $Zip \"$Release/$Zip\"\n    Expand-Archive -Path $Zip -DestinationPath \"$Module\\llama-cuda\" -Force\n}\nGet-ChildItem \"$Module\\llama-cuda\\llama-cli.exe\"",
+    "requires": [],
+    "timeoutSec": 1800,
+    "long": true
+  },
+  "3-check-that-llamacpp-sees-your-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n.\\llama-cuda\\llama-cli.exe --version",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "3-check-that-llamacpp-sees-your-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n.\\llama-cuda\\llama-cli.exe --list-devices",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false
+  },
+  "4-get-a-model.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"$PWD\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nif (Test-Path $Model) { \"{0:N2} GB\" -f ((Get-Item $Model).Length / 1GB) } else { \"The model is not here yet: do Common step S2 first.\" }",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "5-run-it-once.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n.\\llama-cuda\\llama-cli.exe -m $Model -ngl 99 -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": false
+  },
+  "5-run-it-once.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Watch = Start-Job { nvidia-smi \"--query-gpu=utilization.gpu,memory.used\" \"--format=csv,noheader,nounits\" -l 1 }\n.\\llama-cuda\\llama-cli.exe -m $Model -ngl 99 -st -n 120 -p \"In two sentences, what does a GPU do?\" | Out-Null\nStart-Sleep -Seconds 1\n$Rows = Receive-Job $Watch | Where-Object { $_ -match '^\\d+, *\\d+$' } | ForEach-Object { $F = $_ -split ','; [pscustomobject]@{ Load = [int]$F[0]; Memory = [int]$F[1] } }\nStop-Job $Watch; Remove-Job $Watch\n\"Peak GPU load: $(($Rows | Measure-Object Load -Maximum).Maximum) %, peak GPU memory: $(($Rows | Measure-Object Memory -Maximum).Maximum) MiB\"",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": false
+  },
+  "5-run-it-once.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n.\\llama-cuda\\llama-cli.exe -m $Model -ngl 0 -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": false
+  },
+  "5-run-it-once.a1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nif (-not (Test-Path question.txt)) { Set-Content -Path question.txt -Value \"Explain in two sentences why a GPU is good at graphics.\" }\n\"Question: \" + (Get-Content question.txt -Raw).Trim()\n.\\llama-cuda\\llama-cli.exe -m $Model -ngl 99 -st -n 120 -sys \"You are a concise assistant.\" -f question.txt",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": false
+  },
+  "6-measure-its-speed.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\ncmd /c \".\\llama-cuda\\llama-bench.exe -m `\"$Model`\" -ngl 99 -p 512 -n 128 -r 2 -o json 2>nul\" | Set-Content results-nvidia-cuda.json -Encoding utf8",
+    "requires": [],
+    "timeoutSec": 600,
+    "long": true
+  },
+  "6-measure-its-speed.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n(Get-Content results-nvidia-cuda.json -Raw | ConvertFrom-Json) | Select-Object @{ n = 'test'; e = { if ($_.n_gen) { \"tg$($_.n_gen)\" } else { \"pp$($_.n_prompt)\" } } }, @{ n = 'tokens_per_second'; e = { [math]::Round($_.avg_ts, 1) } } | Format-Table -AutoSize",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "7-serve-it-to-other-programs.c1": {
+    "lesson": "module-0",
+    "background": true,
+    "name": "llama-server",
+    "readyPort": 0,
+    "readyUrl": "http://127.0.0.1:8080/health",
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n.\\llama-cuda\\llama-server.exe -m $Model -ngl 99 -c 8192 --host 127.0.0.1 --port 8080",
+    "requires": []
+  },
+  "7-serve-it-to-other-programs.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\nInvoke-RestMethod -Uri \"http://127.0.0.1:8080/health\"",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8080/health",
+        "say": "The server is not running yet. Start the previous step and wait until it says ready."
+      }
+    ],
+    "timeoutSec": 30,
+    "long": false
+  },
+  "7-serve-it-to-other-programs.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Body = @{ model = \"local\"; messages = @(@{ role = \"user\"; content = \"Say hello in five words.\" }); max_tokens = 40 } | ConvertTo-Json -Depth 5\n(Invoke-RestMethod -Uri \"http://127.0.0.1:8080/v1/chat/completions\" -Method Post -ContentType \"application/json\" -Body $Body).choices[0].message.content",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8080/health",
+        "say": "The server is not running yet. Start the step above first."
+      }
+    ],
+    "timeoutSec": 120,
+    "long": false
+  },
+  "8-stop-the-server.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\nnvidia-smi --query-gpu=memory.used --format=csv",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "__evidence:module-0": [
+    {
+      "label": "you read your GPU and driver",
+      "block": "1-meet-your-gpu.c2",
+      "contains": [
+        "driver_version"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "llama.cpp downloaded and unpacked",
+      "block": "2-choose-and-get-the-right-llamacpp-build.c3",
+      "contains": [
+        "llama-cli.exe"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "llama.cpp can see your GPU",
+      "block": "3-check-that-llamacpp-sees-your-gpu.c2",
+      "contains": [
+        "CUDA0"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model is on disk",
+      "block": "4-get-a-model.c1",
+      "contains": [
+        "GB"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the GPU did the work",
+      "block": "5-run-it-once.c2",
+      "contains": [
+        "Peak GPU load"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you measured pp512 and tg128",
+      "block": "6-measure-its-speed.c2",
+      "contains": [
+        "pp512",
+        "tg128"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you called the server like a hosted API",
+      "block": "7-serve-it-to-other-programs.c3",
+      "contains": [],
+      "codeZero": true
+    }
+  ],
+  "i1-meet-your-intel-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\nGet-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table -AutoSize",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i1-meet-your-intel-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\nGet-CimInstance Win32_VideoController | Where-Object Name -match 'Intel' | Select-Object Name, DriverVersion, DriverDate | Format-List",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i2-choose-and-get-the-right-llamacpp-build.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\n$Module = if ((Split-Path $PWD -Leaf) -eq \"module-0\") { \"$PWD\" } else { \"$PWD\\module-0\" }\nNew-Item -ItemType Directory -Force -Path $Module | Out-Null\nSet-Location $Module",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i2-choose-and-get-the-right-llamacpp-build.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\"\n$Vulkan = \"$env:windir\\System32\\vulkan-1.dll\"\n\"Vulkan is available on this PC: $(Test-Path $Vulkan)\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i2-choose-and-get-the-right-llamacpp-build.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Module = \"{{LAB}}\\module-0\"\n$Release = \"https://github.com/ggml-org/llama.cpp/releases/download/b12858\"\n$Zip = \"llama-b12858-bin-win-vulkan-x64.zip\"\ncurl.exe -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o $Zip \"$Release/$Zip\"\nExpand-Archive -Path $Zip -DestinationPath \"$Module\\llama-vulkan\" -Force\nGet-ChildItem \"$Module\\llama-vulkan\\llama-cli.exe\"",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": true
+  },
+  "i3-check-that-llamacpp-sees-your-intel-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n.\\llama-vulkan\\llama-cli.exe --version",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      }
+    ],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i3-check-that-llamacpp-sees-your-intel-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n($Devices -split \"`n\") | Where-Object { $_ -match '^\\s+Vulkan\\d+:' }\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\n\"The Intel GPU is $IntelDev\"",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      }
+    ],
+    "timeoutSec": 120,
+    "long": false
+  },
+  "i4-get-a-model.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"$PWD\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nif (Test-Path $Model) { \"{0:N2} GB\" -f ((Get-Item $Model).Length / 1GB) } else { \"The model is not here yet: do Common step S2 first.\" }",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i5-run-it-once.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\n.\\llama-vulkan\\llama-cli.exe -m $Model -dev $IntelDev -ngl 99 -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "say": "The model is not here yet. Do Common step S2 first."
+      }
+    ],
+    "timeoutSec": 600,
+    "long": false
+  },
+  "i5-run-it-once.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\n$Log = cmd /c \".\\llama-vulkan\\llama-cli.exe -m `\"$Model`\" -dev $IntelDev -ngl 99 -st -n 8 -p hi -v 2>&1\" | Out-String\n($Log -split \"`n\") | Where-Object { $_ -match 'using device|offloaded' } | Select-Object -First 2",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "say": "The model is not here yet. Do Common step S2 first."
+      }
+    ],
+    "timeoutSec": 600,
+    "long": false
+  },
+  "i5-run-it-once.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\n.\\llama-vulkan\\llama-cli.exe -m $Model -ngl 0 -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "say": "The model is not here yet. Do Common step S2 first."
+      }
+    ],
+    "timeoutSec": 600,
+    "long": false
+  },
+  "i6-measure-its-speed.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\ncmd /c \".\\llama-vulkan\\llama-bench.exe -m `\"$Model`\" -dev $IntelDev -ngl 99 -p 512 -n 128 -r 2 -o json 2>nul\" | Set-Content results-intel.json -Encoding utf8",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "say": "The model is not here yet. Do Common step S2 first."
+      }
+    ],
+    "timeoutSec": 900,
+    "long": true
+  },
+  "i6-measure-its-speed.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n(Get-Content results-intel.json -Raw | ConvertFrom-Json) | Select-Object @{ n = 'test'; e = { if ($_.n_gen) { \"tg$($_.n_gen)\" } else { \"pp$($_.n_prompt)\" } } }, @{ n = 'tokens_per_second'; e = { [math]::Round($_.avg_ts, 1) } } | Format-Table -AutoSize",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "i7-serve-it-to-other-programs.c1": {
+    "lesson": "module-0",
+    "background": true,
+    "name": "llama-server-intel",
+    "readyPort": 8081,
+    "readyUrl": "http://127.0.0.1:8081/health",
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$IntelDev = [regex]::Match($Devices, '(Vulkan\\d+): Intel').Groups[1].Value\n.\\llama-vulkan\\llama-server.exe -m $Model -dev $IntelDev -ngl 99 -c 8192 --host 127.0.0.1 --port 8081",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "say": "The model is not here yet. Do Common step S2 first."
+      }
+    ]
+  },
+  "i7-serve-it-to-other-programs.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\nInvoke-RestMethod -Uri \"http://127.0.0.1:8081/health\"",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8081/health",
+        "say": "The Intel server is not running yet. Start the previous step and wait until it says ready."
+      }
+    ],
+    "timeoutSec": 30,
+    "long": false
+  },
+  "i7-serve-it-to-other-programs.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Body = @{ model = \"local\"; messages = @(@{ role = \"user\"; content = \"Say hello in five words.\" }); max_tokens = 40 } | ConvertTo-Json -Depth 5\n(Invoke-RestMethod -Uri \"http://127.0.0.1:8081/v1/chat/completions\" -Method Post -ContentType \"application/json\" -Body $Body).choices[0].message.content",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8081/health",
+        "say": "The Intel server is not running yet. Start the step above first."
+      }
+    ],
+    "timeoutSec": 120,
+    "long": false
+  },
+  "i8-stop-the-server.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\nStart-Sleep -Seconds 2\nif (Get-Process -Name llama-server -ErrorAction Ignore) { \"A llama-server is still running.\" } else { \"No llama-server is running: the memory is free.\" }",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "__evidence:module-0:what-you-learned-1": [
+    {
+      "label": "llama.cpp sees the Intel GPU",
+      "block": "i3-check-that-llamacpp-sees-your-intel-gpu.c2",
+      "contains": [
+        "The Intel GPU is Vulkan"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model ran on the Intel GPU",
+      "block": "i5-run-it-once.c1",
+      "contains": [
+        "Generation"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model is on disk",
+      "block": "i4-get-a-model.c1",
+      "contains": [
+        "GB"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the Intel GPU did the work",
+      "block": "i5-run-it-once.c2",
+      "contains": [
+        "offloaded"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you measured pp512 and tg128 on the Intel GPU",
+      "block": "i6-measure-its-speed.c2",
+      "contains": [
+        "pp512",
+        "tg128"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you called the Intel server like a hosted API",
+      "block": "i7-serve-it-to-other-programs.c3",
+      "contains": [],
+      "codeZero": true
+    }
+  ],
+  "c1-measure-the-nvidia-gpu-the-same-way.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Model = \"{{LAB}}\\module-0\\Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\n$Devices = cmd /c \".\\llama-vulkan\\llama-bench.exe --list-devices 2>&1\" | Out-String\n$NvDev = [regex]::Match($Devices, '(Vulkan\\d+): NVIDIA').Groups[1].Value\ncmd /c \".\\llama-cuda\\llama-bench.exe -m `\"$Model`\" -ngl 99 -p 512 -n 128 -r 2 -o json 2>nul\" | Set-Content results-nvidia-cuda.json -Encoding utf8\ncmd /c \".\\llama-vulkan\\llama-bench.exe -m `\"$Model`\" -dev $NvDev -ngl 99 -p 512 -n 128 -r 2 -o json 2>nul\" | Set-Content results-nvidia-vulkan.json -Encoding utf8\nGet-ChildItem results-*.json | Select-Object Name, Length",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\llama-vulkan\\llama-cli.exe",
+        "say": "The Vulkan build is not here yet. Do Intel step I2 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\results-intel.json",
+        "say": "Do Intel step I6 first, so both are measured with the same settings."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\llama-cuda\\llama-cli.exe",
+        "say": "The CUDA build is not here yet. Do NVIDIA step 2 first."
+      }
+    ],
+    "timeoutSec": 900,
+    "long": true
+  },
+  "c2-put-the-three-results-side-by-side.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "Set-Location -LiteralPath \"{{LAB}}\\module-0\"\n$Rows = foreach ($F in 'results-intel.json', 'results-nvidia-vulkan.json', 'results-nvidia-cuda.json') {\n    $R = Get-Content $F -Raw | ConvertFrom-Json\n    $Pp = ($R | Where-Object { $_.n_prompt -gt 0 -and -not $_.n_gen }).avg_ts\n    $Tg = ($R | Where-Object { $_.n_gen -gt 0 }).avg_ts\n    [pscustomobject]@{ Result = $F -replace '^results-|\\.json$', ''; Backend = $R[0].backends; ReadPrompt = [math]::Round($Pp, 1); WriteTokens = [math]::Round($Tg, 1) }\n}\n$Base = ($Rows | Where-Object { $_.Result -eq 'intel' }).WriteTokens\n$Rows | Select-Object *, @{ n = 'WriteVsIntel'; e = { '{0:N1}x' -f ($_.WriteTokens / $Base) } } | Format-Table -AutoSize",
+    "requires": [
+      {
+        "file": "{{LAB}}\\module-0\\results-intel.json",
+        "say": "The Intel result is missing. Do Intel step I6 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\results-nvidia-cuda.json",
+        "say": "The NVIDIA results are missing. Do step C1 first."
+      },
+      {
+        "file": "{{LAB}}\\module-0\\results-nvidia-vulkan.json",
+        "say": "The NVIDIA results are missing. Do step C1 first."
+      }
+    ],
+    "timeoutSec": 60,
+    "long": false
+  },
+  "__evidence:module-0:what-you-compared": [
+    {
+      "label": "you measured the NVIDIA GPU with the same settings",
+      "block": "c1-measure-the-nvidia-gpu-the-same-way.c1",
+      "contains": [],
+      "codeZero": true
+    },
+    {
+      "label": "you compared Intel and NVIDIA side by side",
+      "block": "c2-put-the-three-results-side-by-side.c1",
+      "contains": [
+        "WriteVsIntel"
+      ],
+      "codeZero": true
+    }
+  ]
+}
