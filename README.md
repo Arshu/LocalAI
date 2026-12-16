@@ -1,5 +1,13 @@
 # Local AI Learning
 
+> [!WARNING]
+> **Fully vibe coded and verified.** This software was written entirely with an AI coding assistant, Claude. It has been
+> deterministically verified with screen recordings using the [C# Launcher](https://launcher.arshucs.com), with a backing Lean4
+> implementation for proof and shape verification. It comes with no warranty (see the [MIT License](LICENSE)): use it at your
+> own risk.
+>
+> **Verification index:** [Verification/README.md](Verification/README.md) lists the screen recording of each step of the course.
+
 Learn to run a language model on your own GPU, measure how fast it is, and serve it to other programs. It works with an NVIDIA card
 (CUDA) or Intel graphics (Vulkan), and if you have both, you get to compare them.
 
