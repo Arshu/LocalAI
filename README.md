@@ -1,12 +1,13 @@
 # Local AI Learning
 
+<!-- disclaimer:start v=1 ai -->
 > [!WARNING]
-> **Fully vibe coded and verified.** This software was written entirely with an AI coding assistant, Claude. It has been
-> deterministically verified with screen recordings using the [C# Launcher](https://launcher.arshucs.com), with a backing Lean4
-> implementation for proof and shape verification. It comes with no warranty (see the [MIT License](LICENSE)): use it at your
-> own risk.
+> **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://github.com/Arshu/ArshuLauncher/blob/main/Verification/METHODS.md#behaviour-verification) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://github.com/Arshu/ArshuLauncher/blob/main/Verification/METHODS.md#structure-verification) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [MIT License](LICENSE)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists the screen recording of each step of the course.
+> **Verification index:** [Verification/README.md](Verification/README.md) lists what was verified and its screen recordings.
+>
+> **Contributing:** code contributions are not accepted; see [Contributing](#contributing).
+<!-- disclaimer:end -->
 
 Learn to run a language model on your own GPU, measure how fast it is, and serve it to other programs. It works with an NVIDIA card
 (CUDA) or Intel graphics (Vulkan), and if you have both, you get to compare them.
@@ -256,6 +257,23 @@ node tools/helper.mjs   # serve the pages yourself, then open the printed URL
 The outline follows the **Intel SG AI Workshop 2026** by Chan, Malcolm Hao Xian:
 <https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026>. It stays an acknowledged, linked reference; all lesson text here is
 original. See `NOTICE.md`.
+
+<!-- contributing:start v=1 ai -->
+## Contributing
+
+This is a free and open source project under the [MIT License](LICENSE). You are free to use, share and change it, even in a paid service.
+
+**Code contributions are not accepted.** Only the maintainer changes this repository.
+
+If you want to change something:
+
+1. **Fork** the repository and make the change in your fork.
+2. Open an issue in this repository with a link to your fork, so others can find it. You can also use an issue to suggest a feature or report a problem.
+
+Your fork may be used as a reference when the maintainer works on the issue (you will be credited in the release notes), but it will not be merged as it is. Contributions written by an LLM without your own review are not welcome.
+
+Issues for bug fixes and fine-tuning are handled when time is available, so please be patient.
+<!-- contributing:end -->
 
 ## License
 

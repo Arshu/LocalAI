@@ -68,7 +68,11 @@
 </style>
 </head>
 <body>
-<div role="note" style="max-width:52rem;margin:16px auto;padding:12px 16px;border:1px solid #d9a400;border-left-width:6px;border-radius:8px"><b>Fully vibe coded and verified.</b> This software was written entirely with an AI coding assistant, Claude. It has been deterministically verified with screen recordings using the <a href="https://launcher.arshucs.com">C# Launcher</a>, with a backing Lean4 implementation for proof and shape verification. It comes with no warranty (MIT License): use it at your own risk. See the <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">verification index</a> with a screen recording of each step.</div>
+<div role="note" style="max-width:52rem;margin:16px auto;padding:12px 16px;border:1px solid #d9a400;border-left-width:6px;border-radius:8px"><!-- disclaimer:start v=1 base=https://github.com/Arshu/LocalAI/blob/main/ -->
+<p><strong>Fully vibe engineered and verified.</strong> This software was written entirely with an AI coding assistant, Claude, and verified in two ways. <a href="https://github.com/Arshu/ArshuLauncher/blob/main/Verification/METHODS.md#behaviour-verification">Behaviour Verification</a> is the screen recordings made with the <a href="https://launcher.arshucs.com">C# Launcher</a>, listed in the Verification Index, and the tests that apply. <a href="https://github.com/Arshu/ArshuLauncher/blob/main/Verification/METHODS.md#structure-verification">Structure Verification</a> is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the <a href="https://github.com/Arshu/LocalAI/blob/main/LICENSE">MIT License</a>): use it at your own risk.</p>
+<p><strong>Verification index:</strong> <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">Verification/README.md</a> lists what was verified and its screen recordings.</p>
+<p><strong>Contributing:</strong> code contributions are not accepted; see <a href="#contributing">Contributing</a>.</p>
+<!-- disclaimer:end --></div>
 <header class="wrap">
   <p class="kicker">Active Learning &middot; a skill for Arshu Launcher</p>
   <h1>Run a language model on your own GPU</h1>
@@ -165,6 +169,20 @@ dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning</co
   </section>
 </main>
 
+<section id="contributing" class="wrap">
+<!-- contributing:start v=1 base=https://github.com/Arshu/LocalAI/blob/main/ -->
+<h2>Contributing</h2>
+<p>This is a free and open source project under the <a href="https://github.com/Arshu/LocalAI/blob/main/LICENSE">MIT License</a>. You are free to use, share and change it, even in a paid service.</p>
+<p><strong>Code contributions are not accepted.</strong> Only the maintainer changes this repository.</p>
+<p>If you want to change something:</p>
+<ol>
+<li><strong>Fork</strong> the repository and make the change in your fork.</li>
+<li>Open an issue in this repository with a link to your fork, so others can find it. You can also use an issue to suggest a feature or report a problem.</li>
+</ol>
+<p>Your fork may be used as a reference when the maintainer works on the issue (you will be credited in the release notes), but it will not be merged as it is. Contributions written by an LLM without your own review are not welcome.</p>
+<p>Issues for bug fixes and fine-tuning are handled when time is available, so please be patient.</p>
+<!-- contributing:end -->
+</section>
 <footer class="wrap">
   <p>By Sridharan Srinivasan. MIT licensed. The outline follows the <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026">Intel SG AI Workshop 2026</a> by Chan, Malcolm Hao Xian; all lesson text is original (see <a href="https://github.com/Arshu/LocalAI/blob/main/NOTICE.md">NOTICE.md</a>).</p>
   <p>An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation.</p>
