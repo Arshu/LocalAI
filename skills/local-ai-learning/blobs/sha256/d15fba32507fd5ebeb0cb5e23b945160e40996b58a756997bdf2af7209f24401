@@ -13,7 +13,7 @@ The workspace is the folder the launcher was started from. Run every command fro
 
 1. **Dependencies.** Node.js 20 or newer is needed (`node --version`); if it is older, tell the learner and stop. In a clone only: if `node_modules/marked` is missing, run `npm install --omit=dev` and say so, and if `site/module-0.html` is missing, run `npm run build`. A downloaded skill needs neither.
 2. **Start the helper in the background** (Bash tool with `run_in_background: true`; a foreground call hangs the session): `node <helper>`. It prints one ready line, `workshop-helper ready: http://127.0.0.1:<port>/start.html`. Read that line once for the port; do not poll its output. If a helper is already running (the port answers), reuse it.
-3. **Open the pages.** Load the `joint-browser` skill, run `node .claude/skills/joint-browser/browser.mjs status` (wait up to 30 seconds for the browser), start the cost bar (`costbar start`), then `goto http://127.0.0.1:<port>/index.html`.
+3. **Open the pages.** Load the `joint-browser` skill, run `node <joint-browser skill folder>/browser.mjs status` (wait up to 30 seconds for the browser), start the cost bar (`costbar start`), then `goto http://127.0.0.1:<port>/index.html`.
 4. **Tell the learner what comes next**, in two or three lines: read the Introduction, press **Check my PC** (it only looks), then start **Module 0**.
 
 ## The workshop in one paragraph

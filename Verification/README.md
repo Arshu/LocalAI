@@ -4,6 +4,7 @@ The screen recordings of the course, one per step, in order. They show each step
 
 The launcher that runs the course has its own [verification index](https://github.com/Arshu/ArshuLauncher/blob/main/Verification/README.md).
 
+<!-- recordings:start -->
 | # | Task being verified | Recording | Result | Date |
 |---|---|---|---|---|
 | 00 | Introduction and Check my PC | [GIF](../media/tutorial/00-introduction-check-my-pc.gif) | recorded | 2026-12-16 |
@@ -30,3 +31,4 @@ The launcher that runs the course has its own [verification index](https://githu
 | 21 | C1. Measure the NVIDIA GPU the same way | [GIF](../media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif) | recorded | 2026-12-16 |
 | 22 | C2. Put the three results side by side | [GIF](../media/tutorial/22-c2-put-the-three-results-side-by-side.gif) | recorded | 2026-12-16 |
 | 23 | What you compared | [GIF](../media/tutorial/23-compare-what-you-compared.gif) | recorded | 2026-12-16 |
+<!-- recordings:end -->
