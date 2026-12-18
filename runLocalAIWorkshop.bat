@@ -34,9 +34,9 @@ if not exist "site\module-0.html" (
   call npm run build
 )
 
-if not exist "runJointLauncher.cs" (
+if not exist "runArshuLauncher.cs" (
   echo Downloading the launcher source file ^(one time^)...
-  powershell -NoProfile -Command "iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runJointLauncher.cs -OutFile runJointLauncher.cs"
+  powershell -NoProfile -Command "iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs"
   if errorlevel 1 (
     echo The launcher could not be downloaded. Check your internet connection and run this file again.
     pause
@@ -45,7 +45,7 @@ if not exist "runJointLauncher.cs" (
 )
 
 rem --newterminal: a double-clicked window cannot be moved, so the launcher opens a terminal of its own and places it beside the browser.
-dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning --newterminal --position left:right --ratio 1:2 %*
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal --position left:right --ratio 1:2 %*
 set "rc=%errorlevel%"
 popd
 rem A double-clicked window closes when the launcher exits: on a failure, keep it open so the message can be read.

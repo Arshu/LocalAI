@@ -419,16 +419,16 @@ ${list(about.preparation.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.t
 <h2>2. Get the launcher</h2>
 <p>The <a href="https://launcher.arshucs.com" target="_blank" rel="noopener noreferrer">Arshu Launcher</a> opens a browser beside your AI assistant, downloads the skill files it needs and shows the AI cost bar. Its source file runs with .NET: <strong>install the .NET SDK, version 10 or later, first</strong> (<code>winget install --id Microsoft.DotNet.SDK.10 -e</code>; check with <code>dotnet --version</code>). Put it in a new folder that will be your workshop workspace, for example <code>LocalAI</code> in your home folder.</p>
 <figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>mkdir $HOME\\LocalAI -Force; cd $HOME\\LocalAI
-iwr ${esc(L.source)} -OutFile runJointLauncher.cs
-dotnet run runJointLauncher.cs -- --doctor</code></pre></figure>
+iwr ${esc(L.source)} -OutFile runArshuLauncher.cs
+dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
 <p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
 <h3>Or use the ready-made program (no .NET)</h3>
 <table class="plain"><thead><tr><th>Your computer</th><th>File</th></tr></thead><tbody>${rows}</tbody></table>
-<p>Wherever the steps below say <code>dotnet run runJointLauncher.cs --</code>, use <code>.\\runJointLauncher.exe</code> instead.</p>
+<p>Wherever the steps below say <code>dotnet run runArshuLauncher.cs --</code>, use <code>.\\runArshuLauncher.exe</code> instead.</p>
 
 <h2>3. Start the workshop skill</h2>
 <p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
-<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runJointLauncher.cs -- --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
 <p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 
 <h2>4. What changes when the skill is running</h2>

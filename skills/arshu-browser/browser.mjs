@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// joint-browser: one Playwright action per call on the joint session's shared browser (CDP, default
+// arshu-browser: one Playwright action per call on the Arshu session's shared browser (CDP, default
 // http://127.0.0.1:9222). It attaches to the open window and never launches or closes a browser. Playwright comes from
-// the project (node_modules/playwright or playwright-core under the current folder), else from ~/.joint-browser/node,
+// the project (node_modules/playwright or playwright-core under the current folder), else from ~/.arshu-browser/node,
 // where `node browser.mjs setup` installs playwright-core with npm. Every action prints a JSON report: what it did, the
 // URL before and after, and every console error, page error, dialog and failed request it raised; --expect-* asserts
 // the action's effect. Exit 0 = ok and clean, 2 = ok but something unexpected was raised, 1 = failed.
@@ -15,10 +15,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // A launcher that starts this detached without a working directory of its own names the session's folder here.
-if (process.env.JOINT_FOLDER) { try { process.chdir(process.env.JOINT_FOLDER); } catch { /* keep the current folder */ } }
+if (process.env.ARSHU_FOLDER) { try { process.chdir(process.env.ARSHU_FOLDER); } catch { /* keep the current folder */ } }
 
 const PLAYWRIGHT_VERSION = '1.64.0';
-const NODE_DIR = path.join(os.homedir(), '.joint-browser', 'node');
+const NODE_DIR = path.join(os.homedir(), '.arshu-browser', 'node');
 const MIN_NODE = 20;   // what Playwright requires
 const NODE_INSTALL = 'nodejs.org; winget install --id OpenJS.NodeJS.LTS -e; brew install node; on Debian/Ubuntu ' +
   'curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt install -y nodejs (the distro\'s own nodejs can be older)';
@@ -51,7 +51,7 @@ Reading:
   eval <expression>             evaluate JavaScript in the page and print the result
   screenshot <file> [selector]  save a PNG of the viewport (--full: whole page) or an element
   console                       console lines and page errors raised while waiting --settle ms
-AI cost bar (a strip at the bottom of every page, for the whole joint session):
+AI cost bar (a strip at the bottom of every page, for the whole Arshu session):
   costbar start                 start the background daemon: the bar shows this session's cost and its session group's total (every 60 s)
   costbar stop | status         remove the bar and stop the daemon / is it running, and the last cost it read
   costbar group                 the folder's session groups with their sessions and cost (a launch joins one with --group)
@@ -59,7 +59,7 @@ AI cost bar (a strip at the bottom of every page, for the whole joint session):
 Selectors are Playwright selectors: CSS ("#email", "button.primary"), text ("text=Sign in"), role
 ("role=button[name='Sign in']"), label ("internal:label=\\"Email\\"i") or XPath ("xpath=//h1").
 Options:
-  --cdp <url>                   the browser's DevTools endpoint (default: $JOINT_CDP, else http://127.0.0.1:$JOINT_CDP_PORT or 9222)
+  --cdp <url>                   the browser's DevTools endpoint (default: $ARSHU_CDP, else http://127.0.0.1:$ARSHU_CDP_PORT or 9222)
   --page <index>                the tab (from 'pages'); default: the tab open showed last, else the newest that is not
                                 the session's first page
   --timeout <ms>                how long an action may wait for its element (default 10000)
@@ -74,7 +74,7 @@ Options:
 
 function parse(argv) {
   const positional = [];
-  const options = { cdp: process.env.JOINT_CDP || `http://127.0.0.1:${process.env.JOINT_CDP_PORT || 9222}`, page: null, timeout: 10000, settle: 700, expect: [], acceptDialog: null, allow: null, full: false };
+  const options = { cdp: process.env.ARSHU_CDP || `http://127.0.0.1:${process.env.ARSHU_CDP_PORT || 9222}`, page: null, timeout: 10000, settle: 700, expect: [], acceptDialog: null, allow: null, full: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -98,10 +98,10 @@ function parse(argv) {
   return { command: positional[0], args: positional.slice(1), options };
 }
 
-/** Playwright from the project first (its own install), then from ~/.joint-browser/node; null when neither has it. */
+/** Playwright from the project first (its own install), then from ~/.arshu-browser/node; null when neither has it. */
 function loadPlaywright() {
   for (const base of [process.cwd(), NODE_DIR]) {
-    const require = createRequire(path.join(base, 'joint-browser.cjs'));
+    const require = createRequire(path.join(base, 'arshu-browser.cjs'));
     for (const name of ['playwright', 'playwright-core']) {
       let file;
       try { file = require.resolve(name); } catch { continue; }
@@ -145,7 +145,7 @@ async function isDeadLocal(url) {
 
 /** The last page open showed, per DevTools port: the tab later commands take by default (CDP lists tabs in no fixed order). */
 function lastOpenFile(cdp) {
-  return path.join(os.homedir(), '.joint-browser', `open-${new URL(cdp).port || '9222'}.json`);
+  return path.join(os.homedir(), '.arshu-browser', `open-${new URL(cdp).port || '9222'}.json`);
 }
 
 /** The default tab: the one open showed last, else the newest that is not the session's first page, else the newest. */
@@ -199,7 +199,7 @@ async function main() {
     return loaded && browserInfo ? 0 : 1;
   }
   if (!loaded) throw new Error(`no Playwright: run "node browser.mjs setup" (installs playwright-core into ${NODE_DIR}), or "npm install -D playwright" in the project`);
-  if (!browserInfo) throw new Error(`no browser answers on ${options.cdp}: open the joint session first (it starts the shared browser with --remote-debugging-port=9222)`);
+  if (!browserInfo) throw new Error(`no browser answers on ${options.cdp}: open the Arshu session first (it starts the shared browser with --remote-debugging-port=9222)`);
 
   const browser = await loaded.playwright.chromium.connectOverCDP(options.cdp);
   const context = browser.contexts()[0];
@@ -308,14 +308,14 @@ async function main() {
 }
 
 // ---- costbar: the AI cost of this folder's harness session as a strip at the bottom of every page of the shared
-// browser, so a joint session always shows what it spends (a skill that draws a bar of its own, like joint-hackernews,
+// browser, so an Arshu session always shows what it spends (a skill that draws a bar of its own, like arshu-hackernews,
 // puts it above this one: the strip stays on every page). `costbar start` runs a daemon that stays attached to the browser, injects the strip into
 // every document (it survives navigation, including the user's own clicks) and re-reads the cost with the repository's
 // cost reader (ArshuCostAST.cs). An error is shown as "unavailable", never as a number. The strip ignores the pointer, so
 // it never intercepts a click.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const COSTBAR_DIR = path.join(os.homedir(), '.joint-browser');
-// One daemon per DevTools port: the default browser (9222) keeps costbar.json and costbar.log; another port (JOINT_CDP_PORT: a test run beside a joint
+const COSTBAR_DIR = path.join(os.homedir(), '.arshu-browser');
+// One daemon per DevTools port: the default browser (9222) keeps costbar.json and costbar.log; another port (ARSHU_CDP_PORT: a test run beside an arshu
 // session) has a pair of its own, and the standalone panel reads the one of its session's port. A daemon of one browser never answers "already running" for another, and `costbar stop` only ends the daemon of the browser it is pointed at.
 const cdpPortOf = (cdp) => { try { return new URL(cdp).port || '9222'; } catch { return '9222'; } };
 const costbarFileFor = (cdp) => path.join(COSTBAR_DIR, cdpPortOf(cdp) === '9222' ? 'costbar.json' : `costbar-${cdpPortOf(cdp)}.json`);
@@ -353,8 +353,8 @@ const COSTBAR_INJECT = `(() => {
       document.documentElement.append(host);
       new ResizeObserver(() => gap(Math.ceil(host.__bar.getBoundingClientRect().height))).observe(host.__bar);
     }
-    host.__n.textContent = (s.tool || 'joint session') + (s.cdpPort ? ' · CDP ' + s.cdpPort : '') + (s.folder ? ' : ' + s.folder : '');   // the tool that started the session (JOINT_TOOL), its DevTools port and the folder it runs in, so its browser tells it apart
-    // The session panel sits over the bottom-right corner of the window: the text keeps clear of it (s.right px, from JOINT_PANEL_RIGHT).
+    host.__n.textContent = (s.tool || 'Arshu session') + (s.cdpPort ? ' · CDP ' + s.cdpPort : '') + (s.folder ? ' : ' + s.folder : '');   // the tool that started the session (ARSHU_TOOL), its DevTools port and the folder it runs in, so its browser tells it apart
+    // The session panel sits over the bottom-right corner of the window: the text keeps clear of it (s.right px, from ARSHU_PANEL_RIGHT).
     host.__bar.style.paddingRight = (14 + (s.right || 0)) + 'px';
     // Only text nodes: the group name is the user's own text.
     const part = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
@@ -383,17 +383,17 @@ function costbarRunning(cdp) {
 
 /** How far the bar's text keeps from the right edge so the session panel does not cover it. The panel tells the daemon itself: when it opens or
  *  moves, and when it quits (0), it POSTs /offset?right=<px> to the daemon (the port and token are in costbar.json, header
- *  X-Joint-Capture-Token). Until the panel has said anything, JOINT_PANEL_RIGHT when a tool sets it, else 0. */
+ *  X-Arshu-Capture-Token). Until the panel has said anything, ARSHU_PANEL_RIGHT when a tool sets it, else 0. */
 let pushedRight = null;
 const capRight = (n) => Math.max(0, Math.min(400, n));
 function panelRight() {
   if (pushedRight !== null) return pushedRight;
-  return process.env.JOINT_PANEL_RIGHT ? capRight(parseInt(process.env.JOINT_PANEL_RIGHT, 10) || 0) : 0;
+  return process.env.ARSHU_PANEL_RIGHT ? capRight(parseInt(process.env.ARSHU_PANEL_RIGHT, 10) || 0) : 0;
 }
 
 // The cost reader's places under a folder: the script in an ArshuTools checkout, then the NativeAOT binary a repository that ships
 // the tools as binaries holds (Tools/csharp/ArshuCost/<platform>/, refreshFromArshuTools), or one beside it. A bar started by hand
-// (not by the launcher, which sets JOINT_COST_READER for its own bar) finds the reader here too.
+// (not by the launcher, which sets ARSHU_COST_READER for its own bar) finds the reader here too.
 const COST_PLATFORM = process.platform === 'win32' ? 'win64' : process.platform === 'darwin' ? 'osxarm64' : 'linux64';
 const COST_BINARY = process.platform === 'win32' ? 'ArshuCostAST.exe' : 'ArshuCostAST';
 const COST_READER_PLACES = [
@@ -402,8 +402,8 @@ const COST_READER_PLACES = [
 ];
 
 function findCostReader() {
-  if (process.env.JOINT_COST_READER) return process.env.JOINT_COST_READER;
-  for (let dir of [process.env.JOINT_FOLDER || process.cwd(), process.cwd(), HERE]) {
+  if (process.env.ARSHU_COST_READER) return process.env.ARSHU_COST_READER;
+  for (let dir of [process.env.ARSHU_FOLDER || process.cwd(), process.cwd(), HERE]) {
     for (let i = 0; i < 8; i++, dir = path.dirname(dir)) {
       for (const rel of COST_READER_PLACES) {
         const file = path.join(dir, rel);
@@ -417,12 +417,12 @@ function findCostReader() {
 /** This skill's own harness (the folder it lives in), so another harness's old sessions cannot break the number. */
 function skillHarness() {
   // the launcher that started the session names the harness (it runs this from its own skills folder, not the harness's)
-  if (['claude', 'codex', 'pi'].includes(process.env.JOINT_HARNESS)) return process.env.JOINT_HARNESS;
+  if (['claude', 'codex', 'pi'].includes(process.env.ARSHU_HARNESS)) return process.env.ARSHU_HARNESS;
   return HERE.includes(`${path.sep}.agents${path.sep}`) ? 'codex' : HERE.includes(`${path.sep}.pi${path.sep}`) ? 'pi' : 'claude';
 }
 
 /** How to run the cost reader: `dotnet run ArshuCostAST.cs -- args` for the script, `<binary> --cost args` for a tool's NativeAOT
- *  binary, which carries the reader (the launcher puts either path in JOINT_COST_READER). The two ways to ship stay independent. */
+ *  binary, which carries the reader (the launcher puts either path in ARSHU_COST_READER). The two ways to ship stay independent. */
 function costCommand(reader, args) {
   // The standalone cost reader binary (ArshuCostAST[.exe]) takes the arguments directly; only a tool binary carries it behind --cost.
   if (/^ArshuCostAST(\.exe)?$/i.test(path.basename(reader))) return { file: reader, args };
@@ -430,7 +430,7 @@ function costCommand(reader, args) {
   // The tool's cost watcher runs this same script and holds its build output (dotnet's run cache is keyed by the script's
   // path; on Windows the running exe cannot be replaced), so every `dotnet run` of it fails while the watcher lives. The bar
   // reads from a copy of its own: another path, another build output.
-  // One copy per reader (keyed by the reader's own path): two cost bars of two sessions (a test's tool beside the joint session, each with its own reader) shared
+  // One copy per reader (keyed by the reader's own path): two cost bars of two sessions (a test's tool beside the Arshu session, each with its own reader) shared
   // one copy, so each overwrote the other's source and rebuilt it while the other's reader ran from the same build output in the temp folder; the build then
   // failed with 'Access to the path ...\\dotnet\\runfile\\ArshuCostAST-...\\ArshuCostAST.exe is denied' and the bar showed "unavailable" until the next read (seen 2026-12-08).
   const key = crypto.createHash('sha256').update(path.resolve(reader).toLowerCase()).digest('hex').slice(0, 12);
@@ -452,7 +452,7 @@ function costCommand(reader, args) {
 function readCost() {
   return new Promise((resolve) => {
     const reader = findCostReader();
-    if (!reader) return resolve({ error: 'the cost reader is not found: no ArshuCostAST.cs and no Tools/csharp/ArshuCost/' + COST_PLATFORM + '/' + COST_BINARY + ' above ' + (process.env.JOINT_FOLDER || process.cwd()) + ' (or set JOINT_COST_READER)' });
+    if (!reader) return resolve({ error: 'the cost reader is not found: no ArshuCostAST.cs and no Tools/csharp/ArshuCost/' + COST_PLATFORM + '/' + COST_BINARY + ' above ' + (process.env.ARSHU_FOLDER || process.cwd()) + ' (or set ARSHU_COST_READER)' });
     // this skill's own harness (the folder it lives in), so another harness's old sessions cannot break the number
     const harness = skillHarness();
     const cmd = costCommand(reader, ['--folder', process.cwd(), '--harness', harness, '--json', '--no-snapshot']);
@@ -477,12 +477,12 @@ function readCost() {
   });
 }
 
-/** Seconds between two cost reads: JOINT_COST_REFRESH_SECONDS (the desktop tests set 10), 60 when it is unset. */
+/** Seconds between two cost reads: ARSHU_COST_REFRESH_SECONDS (the desktop tests set 10), 60 when it is unset. */
 function costRefreshSeconds() {
-  const given = process.env.JOINT_COST_REFRESH_SECONDS;
+  const given = process.env.ARSHU_COST_REFRESH_SECONDS;
   if (given === undefined) return 60;
   if (!/^[0-9]+$/.test(given) || Number(given) < 1 || Number(given) > 2147483)
-    throw new Error(`JOINT_COST_REFRESH_SECONDS '${given}' is not a positive whole number of seconds`);
+    throw new Error(`ARSHU_COST_REFRESH_SECONDS '${given}' is not a positive whole number of seconds`);
   return Number(given);
 }
 
@@ -498,7 +498,7 @@ async function costbarServe(options, loaded) {
   const token = crypto.randomBytes(16).toString('hex');
   let port = 0;
   const write = () => fs.writeFileSync(costbarFileFor(options.cdp), JSON.stringify({ pid: process.pid, cdp: options.cdp, folder: process.cwd(), port, token, cost, at: new Date().toISOString() }, null, 2));
-  const apply = (page) => page.evaluate(COSTBAR_INJECT).then(() => page.evaluate((s) => window.__jcCostApply && window.__jcCostApply(s), cost && { ...cost, right: panelRight(), tool: process.env.JOINT_TOOL || '', cdpPort: cdpPortOf(options.cdp), folder: process.cwd() })).catch(() => {});
+  const apply = (page) => page.evaluate(COSTBAR_INJECT).then(() => page.evaluate((s) => window.__jcCostApply && window.__jcCostApply(s), cost && { ...cost, right: panelRight(), tool: process.env.ARSHU_TOOL || '', cdpPort: cdpPortOf(options.cdp), folder: process.cwd() })).catch(() => {});
   const applyAll = () => Promise.all(context.pages().map(apply));
   await context.addInitScript({ content: COSTBAR_INJECT });   // later documents; the daemon pushes the state when they load
   const watch = (page) => page.on('domcontentloaded', () => apply(page));
@@ -519,7 +519,7 @@ async function costbarServe(options, loaded) {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const answer = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
     req.resume();
-    if (req.headers['x-joint-capture-token'] !== token) return answer(403, { ok: false, message: 'wrong token' });
+    if (req.headers['x-arshu-capture-token'] !== token) return answer(403, { ok: false, message: 'wrong token' });
     if (req.method !== 'POST' || url.pathname !== '/offset') return answer(404, { ok: false, message: 'unknown command' });
     const right = Number(url.searchParams.get('right'));
     if (!Number.isInteger(right)) return answer(400, { ok: false, message: 'right must be an integer' });
@@ -550,7 +550,7 @@ async function costbarCommand(sub, args, options, loaded) {
   if (sub === 'start') {
     if (running) { print({ running: true, pid: running.pid, note: 'already running' }); return 0; }
     if (!loaded) throw new Error('no Playwright: run "node browser.mjs setup" first');
-    if (!(await cdpVersion(options.cdp))) throw new Error(`no browser answers on ${options.cdp}: open the joint session first`);
+    if (!(await cdpVersion(options.cdp))) throw new Error(`no browser answers on ${options.cdp}: open the Arshu session first`);
     fs.mkdirSync(COSTBAR_DIR, { recursive: true });
     try { fs.unlinkSync(costbarFileFor(options.cdp)); } catch { /* none */ }
     const log = fs.openSync(costbarLogFor(options.cdp), 'w');
@@ -576,7 +576,7 @@ async function costbarCommand(sub, args, options, loaded) {
   }
   if (sub === 'group') {   // the folder's session groups (a launch is put in one with the launcher's --group)
     const reader = findCostReader();
-    if (!reader) throw new Error('the cost reader is not found: no ArshuCostAST.cs and no Tools/csharp/ArshuCost/' + COST_PLATFORM + '/' + COST_BINARY + ' (or set JOINT_COST_READER)');
+    if (!reader) throw new Error('the cost reader is not found: no ArshuCostAST.cs and no Tools/csharp/ArshuCost/' + COST_PLATFORM + '/' + COST_BINARY + ' (or set ARSHU_COST_READER)');
     const cmd = costCommand(reader, ['--folder', process.cwd(), '--groups', '--harness', skillHarness()]);
     const run = spawnSync(cmd.file, cmd.args, { encoding: 'utf8', windowsHide: true });
     process.stdout.write(run.stdout ?? '');

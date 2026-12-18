@@ -47,31 +47,31 @@
   "launcher": {
     "repo": "https://github.com/Arshu/ArshuLauncher",
     "release": "https://github.com/Arshu/ArshuLauncher/releases/latest",
-    "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runJointLauncher.cs",
+    "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs",
     "downloads": [
       {
         "os": "Windows 11 (x64)",
-        "file": "runJointLauncher-win-x64.exe"
+        "file": "runArshuLauncher-win-x64.exe"
       },
       {
         "os": "Windows 11 on ARM",
-        "file": "runJointLauncher-win-arm64.exe"
+        "file": "runArshuLauncher-win-arm64.exe"
       },
       {
         "os": "Mac (Apple silicon)",
-        "file": "runJointLauncher-osx-arm64"
+        "file": "runArshuLauncher-osx-arm64"
       },
       {
         "os": "Mac (Intel)",
-        "file": "runJointLauncher-osx-x64"
+        "file": "runArshuLauncher-osx-x64"
       },
       {
         "os": "Linux (x64)",
-        "file": "runJointLauncher-linux-x64"
+        "file": "runArshuLauncher-linux-x64"
       },
       {
         "os": "Linux (ARM)",
-        "file": "runJointLauncher-linux-arm64"
+        "file": "runArshuLauncher-linux-arm64"
       }
     ],
     "site": "https://launcher.arshucs.com"

@@ -1,20 +1,20 @@
 ---
-name: joint-browser
-description: Drive the joint session's shared browser (Chromium on DevTools port 127.0.0.1:9222) with Playwright together with the user - open pages, click, fill, read and check what changed - for any web app in any project, including a joint review of a flow (walk it step by step, validate every action, discuss, fix the code, re-run). Use for "drive the browser", "joint browser", "review this page/flow with me", "joint review" when no project-specific review skill applies.
+name: arshu-browser
+description: Drive the Arshu session's shared browser (Chromium on DevTools port 127.0.0.1:9222) with Playwright together with the user - open pages, click, fill, read and check what changed - for any web app in any project, including an Arshu review of a flow (walk it step by step, validate every action, discuss, fix the code, re-run). Use for "drive the browser", "Arshu browser", "review this page/flow with me", "Arshu review" when no project-specific review skill applies.
 ---
 
-# joint-browser
+# arshu-browser
 
 **First output.** Before anything else, print one line, so the user can tell which browser this terminal belongs to:
-`Joint session browser: CDP 127.0.0.1:<port>`, the port taken from `cdp` in the session's file,
-`<working folder>/.joint/joint-launcher/session.json` (a web session: `.joint/joint-launcher-web/session.json`; a
-launcher started with `--folder`: under that folder; no such file: `Joint session browser: no session file`).
+`Arshu session browser: CDP 127.0.0.1:<port>`, the port taken from `cdp` in the session's file,
+`<working folder>/.arshu/arshu-launcher/session.json` (a web session: `.arshu/arshu-launcher-web/session.json`; a
+launcher started with `--folder`: under that folder; no such file: `Arshu session browser: no session file`).
 Skip it when this conversation already shows that line.
 
-A joint session (started by `runJointLauncher.cs` or `runJointLauncherWeb.cs`) is this terminal plus a shared
+An Arshu session (started by `runArshuLauncher.cs` or `runArshuLauncherWeb.cs`) is this terminal plus a shared
 Chromium-based browser the user watches, with its DevTools protocol on http://127.0.0.1:9222. You drive that window
-with Playwright through `browser.mjs`, the helper beside this SKILL.md (in `.claude/skills/joint-browser/`,
-or `.agents/skills/joint-browser/` (codex and pi)): one action per call, each printing a JSON report. It
+with Playwright through `browser.mjs`, the helper beside this SKILL.md (in `.claude/skills/arshu-browser/`,
+or `.agents/skills/arshu-browser/` (codex and pi)): one action per call, each printing a JSON report. It
 attaches to the open window and never launches or closes a browser.
 
 ## 0. Ready
@@ -25,26 +25,26 @@ attaches to the open window and never launches or closes a browser.
    nodejs`; the distro's own `nodejs` can be older, e.g. 18 on Ubuntu 24.04). Ask before installing.
 2. `"playwright": null`: the helper uses the project's own Playwright when the project has one (`playwright` or
    `playwright-core` in its `node_modules`); otherwise ask the user, then run `node <this folder>/browser.mjs setup`
-   (installs `playwright-core` with npm into `~/.joint-browser/node`; no browser download, the shared one is used).
+   (installs `playwright-core` with npm into `~/.arshu-browser/node`; no browser download, the shared one is used).
 3. `"browser": null`: the launcher opens the browser and starts the harness at the same moment, so the browser can still be
    starting (up to about 30 s on a slow or loaded machine): run `status` again every 5 s for up to 30 s first. Only when it is still null,
-   no joint session browser is open: ask the user to start the launcher (or to close whatever else holds port 9222).
+   no Arshu session browser is open: ask the user to start the launcher (or to close whatever else holds port 9222).
 4. Show the AI cost of the session at the bottom of every page: `node <this folder>/browser.mjs costbar start`. It
    starts a background daemon that injects a thin strip into every page, including the user's own navigation:
    on the left the tool, the browser's DevTools port ("CDP 9222", which tells two sessions apart) and the folder; on the right
    "AI cost  session $x | group G $y" (the current session, i.e. the folder's newest, and its session group's
-   total over every launch in it; `*` = an estimate at a default price). It re-reads the cost every 60 s (`JOINT_COST_REFRESH_SECONDS`, a positive whole number,
+   total over every launch in it; `*` = an estimate at a default price). It re-reads the cost every 60 s (`ARSHU_COST_REFRESH_SECONDS`, a positive whole number,
    sets another interval when the daemon starts; any other value is an error) with
    the cost reader, found by itself above the project folder: `ArshuCostAST.cs` in an ArshuTools checkout (it needs .NET), else the
    shipped binary `Tools/csharp/ArshuCost/<win64|osxarm64|linux64>/ArshuCostAST[.exe]`; nothing needs setting. The strip
    ignores the pointer, so it never blocks a click, but it is in screenshots. "AI cost: unavailable (...)" is an error:
    tell the user the message; never state a number the bar does not show. `costbar status` says whether it runs and the
-   last cost; `costbar stop` removes it. The strip is on every page, the joint-hackernews pages too (its own bar sits above it),
+   last cost; `costbar stop` removes it. The strip is on every page, the arshu-hackernews pages too (its own bar sits above it),
    and it leaves a gap of its own height under each page's content, so the last line is never behind it.
    **Session groups**: a launch is tracked in a session group, named with the launcher's `--group <name>` ("Default" when
    none is given). The bar's group total adds up every session of the current session's group, whatever launch started it,
    so several launches of one piece of work add up. `node <this folder>/browser.mjs costbar group` lists the groups with
-   their sessions and cost. Groups are made by the launch (`runJointLauncher.cs --group "Sprint 42"`), not from here.
+   their sessions and cost. Groups are made by the launch (`runArshuLauncher.cs --group "Sprint 42"`), not from here.
 5. Tell the user it is ready and ask what to do, unless the arguments already say it.
 
 ## 1. Drive
@@ -65,7 +65,7 @@ Do what the user asks, at human pace, in the shared window: they watch every ste
 | `wait <selector> [state]` / `console` | wait for an element / listen for console output |
 | `newtab [url]` / `closetab` | tabs (the last tab, the shared window, is never closed) |
 
-**The first page stays in its tab.** The session's browser opens on its first page (`desk.html` under `.joint/`): what the
+**The first page stays in its tab.** The session's browser opens on its first page (`desk.html` under `.arshu/`): what the
 session is, and the skills at hand in four groups, embedded, folder, local and remote, each with its kind and how to get it. Never
 navigate that tab away and never close it: open what a task needs with `open <url>` (it reuses and reloads the tab that already
 shows that page, or a tab of this machine whose server is gone, else opens a new tab) and work there (`goto` only in a tab you
@@ -86,7 +86,7 @@ CSS, as a user names things; take the names from `snapshot`. Quote each argument
   accepted with `--accept-dialog [text]`, reported as `dialogs_accepted`, and fails the action when none appears. Each is a finding to show the user, unless the
   user agreed it is expected (`--allow <regex>` then stops counting it).
 
-## 2. Joint review
+## 2. Arshu review
 
 When the user wants to review a page or a flow with you (a sign-up, a checkout, a settings page):
 

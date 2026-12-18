@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [MIT License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists what was verified and its screen recordings.
+> **Verification index:** [Verification/README.md](Verification/README.md) lists what was verified; its screen recordings are being re-made.
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -19,7 +19,7 @@ read it online at <https://localai.arshucs.com>, or let your AI assistant teach 
 the lesson opens in a browser beside the assistant, and each step runs on your own PC, inside one workspace folder.
 
 This is the **Active Learning** example for Arshu Launcher. There is also **Active Browsing**
-([joint-hackernews](https://github.com/Arshu/joint-hackernews)), and **Active Testing** is coming soon.
+([arshu-hackernews](https://github.com/Arshu/arshu-hackernews)), and **Active Testing** is coming soon.
 
 This is Module 0: running a model locally, on the GPU you already have.
 
@@ -51,7 +51,6 @@ Your numbers will be different. The Compare tab builds this table from your own 
 
 The PC check spots both GPUs and tells you which tabs you can do.
 
-![Introduction and Check my PC](media/tutorial/00-introduction-check-my-pc.gif)
 
 </details>
 
@@ -61,13 +60,11 @@ The PC check spots both GPUs and tells you which tabs you can do.
 
 Makes the lab folder. Running it a second time does no harm.
 
-![S1. Make the module folder](media/tutorial/01-s1-make-the-module-folder.gif)
 
 #### S2. Get the model
 
 The 4.7 GB model was already on my disk, so this only checks it.
 
-![S2. Get the model](media/tutorial/02-s2-get-the-model.gif)
 
 </details>
 
@@ -77,55 +74,46 @@ The 4.7 GB model was already on my disk, so this only checks it.
 
 nvidia-smi shows the card, the driver, and how much memory is in use before we start.
 
-![1. Meet your GPU](media/tutorial/03-1-meet-your-gpu.gif)
 
 #### 2. Choose and get the right llama.cpp build
 
 Picks the CUDA build that suits the driver.
 
-![2. Choose and get the right llama.cpp build](media/tutorial/04-2-choose-and-get-the-right-llamacpp-build.gif)
 
 #### 3. Check that llama.cpp sees your GPU
 
 llama.cpp finds the card as CUDA0.
 
-![3. Check that llama.cpp sees your GPU](media/tutorial/05-3-check-that-llamacpp-sees-your-gpu.gif)
 
 #### 4. Get a model
 
 Points at the model file from S2.
 
-![4. Get a model](media/tutorial/06-4-get-a-model.gif)
 
 #### 5. Run it once
 
 The first answer from the model. Watch the GPU memory jump.
 
-![5. Run it once](media/tutorial/07-5-run-it-once.gif)
 
 #### 6. Measure its speed
 
 The speed test: how fast it reads a prompt and how fast it writes.
 
-![6. Measure its speed](media/tutorial/08-6-measure-its-speed.gif)
 
 #### 7. Serve it to other programs
 
 llama-server on port 8080, answering a chat request.
 
-![7. Serve it to other programs](media/tutorial/09-7-serve-it-to-other-programs.gif)
 
 #### 8. Stop the server
 
 Stop it, and the GPU memory frees up again.
 
-![8. Stop the server](media/tutorial/10-8-stop-the-server.gif)
 
 #### What you learned
 
 The recap, filled in from the runs above.
 
-![What you learned](media/tutorial/11-nvidia-what-you-learned.gif)
 
 </details>
 
@@ -135,55 +123,46 @@ The recap, filled in from the runs above.
 
 Windows lists both graphics chips in the laptop.
 
-![I1. Meet your Intel GPU](media/tutorial/12-i1-meet-your-intel-gpu.gif)
 
 #### I2. Choose and get the right llama.cpp build
 
 The Vulkan build. Nothing extra to install for Intel.
 
-![I2. Choose and get the right llama.cpp build](media/tutorial/13-i2-choose-and-get-the-right-llamacpp-build.gif)
 
 #### I3. Check that llama.cpp sees your Intel GPU
 
 llama.cpp sees Vulkan0 (Intel) and Vulkan1 (NVIDIA).
 
-![I3. Check that llama.cpp sees your Intel GPU](media/tutorial/14-i3-check-that-llamacpp-sees-your-intel-gpu.gif)
 
 #### I4. Get a model
 
 The same model file, so only the GPU changes.
 
-![I4. Get a model](media/tutorial/15-i4-get-a-model.gif)
 
 #### I5. Run it once
 
 The same question on the Intel GPU, then on the processor alone. Clearly slower.
 
-![I5. Run it once](media/tutorial/16-i5-run-it-once.gif)
 
 #### I6. Measure its speed
 
 The same speed test on Intel.
 
-![I6. Measure its speed](media/tutorial/17-i6-measure-its-speed.gif)
 
 #### I7. Serve it to other programs
 
 A second server, this time on port 8081.
 
-![I7. Serve it to other programs](media/tutorial/18-i7-serve-it-to-other-programs.gif)
 
 #### I8. Stop the server
 
 Making sure nothing is left running.
 
-![I8. Stop the server](media/tutorial/19-i8-stop-the-server.gif)
 
 #### What you learned
 
 The Intel recap.
 
-![What you learned](media/tutorial/20-intel-what-you-learned.gif)
 
 </details>
 
@@ -193,19 +172,16 @@ The Intel recap.
 
 The NVIDIA card again, this time with Vulkan, so the comparison is fair.
 
-![C1. Measure the NVIDIA GPU the same way](media/tutorial/21-c1-measure-the-nvidia-gpu-the-same-way.gif)
 
 #### C2. Put the three results side by side
 
 All three results in one table: the numbers above.
 
-![C2. Put the three results side by side](media/tutorial/22-c2-put-the-three-results-side-by-side.gif)
 
 #### What you compared
 
 Wrapping up the comparison.
 
-![What you compared](media/tutorial/23-compare-what-you-compared.gif)
 
 </details>
 
@@ -221,7 +197,6 @@ Wrapping up the comparison.
 | `runLocalAIWorkshop.bat` | the startup script: checks Node and .NET, gets the launcher source file once, starts it on the skill |
 | `site/` | the generated pages |
 | `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://localai.arshucs.com>) |
-| `media/tutorial/` | one GIF per step, recorded from a run of the workshop on 2026-12-16 |
 
 ## Use
 
@@ -231,18 +206,18 @@ Needs Windows 11 with an NVIDIA or Intel GPU, and Claude Code installed and sign
 
 ```
 mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
-iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runJointLauncher.cs -OutFile runJointLauncher.cs
-dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning
+iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
 ```
 
-Already have the launcher? Pick **local-ai-learning** on its first page. No .NET? Use the single-file program; see
+Already have the launcher? Pick **local-ai-learning** on its first page. See
 [Get set up](https://localai.arshucs.com/site/setup.html).
 
 **From a clone of this repository:** double-click `runLocalAIWorkshop.bat`. It needs the .NET SDK 10+ (`winget install --id Microsoft.DotNet.SDK.10 -e`) and Node.js 20+
-(`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runJointLauncher.cs` from the launcher's repository once, then runs:
+(`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` from the launcher's repository once, then runs:
 
 ```
-dotnet run runJointLauncher.cs -- --harness claude --skill local-ai-learning
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
 ```
 
 For development:

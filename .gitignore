@@ -30,22 +30,22 @@ id_*
 *.secrets.json
 
 # the launcher and what it creates in this folder (downloaded by runLocalAIWorkshop.bat, never committed)
-runJointLauncher.exe
-runJointLauncher.cs
-runJointLauncher.json
+runArshuLauncher.exe
+runArshuLauncher.cs
+runArshuLauncher.json
 .claude/
-.joint/
+.arshu/
 
 # the AST launcher, host, panel and cost reader (staged from ArshuTools, never committed), and what they create here
 csharp/
-runJoint*AST*
+runArshu*AST*
 runLocalAIWorkshopAST.bat
 .agents/
-.joint-cost/
-skills/joint-session/
-skills/joint-hackernews/
+.arshu-cost/
+skills/arshu-session/
+skills/arshu-hackernews/
 # raw recordings: only the GIFs made from them (media/) are committed
-JointCaptures/
+ArshuCaptures/
 *.mp4
 *.webm
 *.mkv
