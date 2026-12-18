@@ -107,7 +107,7 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning</co
 
   <section id="see-it-run">
     <h2>See it run</h2>
-    <p class="note">I recorded this on my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so you can see all three tabs. Each clip is one step.</p>
+    <p class="note">The measurements below are from my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so there are all three tabs. The recordings of the steps are being re-made in Claude Desktop, one section at a time; the first, Start, is below.</p>
     <p class="spec">Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</p>
     <h3>What I measured</h3>
     <p class="note">Tokens per second from llama-bench, averaged over two runs; higher is better. Prompt is how fast it reads what you send, writing is how fast it answers, and vs Intel compares the writing speed.</p>
@@ -122,7 +122,9 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning</co
     <p class="note">The NVIDIA card reads a prompt about 76 times faster than the built-in Intel graphics, and writes about 12 times faster. On the NVIDIA card, CUDA and Vulkan write at the same speed; CUDA is about 12% quicker at reading. So the GPU you have matters far more than which back end you pick.</p>
     <p class="note">Your numbers will be different. The Compare tab builds this table from your own runs.</p>
     <h3>The steps</h3>
-    <p class="note">The step-by-step recordings are being re-made with the current Arshu launcher, in Claude Desktop. They will be back here when they are done; the lessons themselves are in the pages above.</p>
+    <p class="note">In Claude Desktop with the launcher open, the assistant starts the workshop from the skill, opens the lesson pages in the shared browser on the right and reads the Check my PC result: 13 checks passed, so this PC can run Module 0.</p>
+    <p><img src="assets/localai-start.gif" width="1200" height="716" alt="A recording in Claude Desktop: the assistant starts the workshop, opens the Check my PC page in the shared browser and reports that the PC is ready for Module 0" style="display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)" loading="lazy"></p>
+    <p class="note">Recordings of the later steps (download the model, run the benchmark, serve it) will be added here; the lessons themselves are in the pages above.</p>
   </section>
 
   <section>

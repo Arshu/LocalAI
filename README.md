@@ -25,7 +25,7 @@ This is Module 0: running a model locally, on the GPU you already have.
 
 ## See it run
 
-I recorded this on my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so you can see all three tabs. Each clip is one step.
+The measurements below are from my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so there are all three tabs. The recordings of the steps are being re-made in Claude Desktop, one section at a time; the first, Start, is below.
 
 <sub>Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</sub>
 
@@ -45,16 +45,20 @@ Your numbers will be different. The Compare tab builds this table from your own 
 
 ### The steps
 
-<details><summary><strong>Start</strong> (1 clip)</summary>
+<details><summary><strong>Start</strong> (1 recording)</summary>
 
 #### Introduction and Check my PC
 
 The PC check spots both GPUs and tells you which tabs you can do.
 
+![A recording in Claude Desktop: the assistant starts the workshop, opens the Check my PC page in the shared browser and reports that the PC is ready for Module 0](assets/localai-start.gif)
+
+In Claude Desktop with the launcher open, the assistant starts the workshop from the skill, opens the lesson pages in the shared browser on the right and reads the Check my PC result: 13 checks passed, so this PC can run Module 0.
+
 
 </details>
 
-<details><summary><strong>Common steps, done once for both GPUs</strong> (2 clips)</summary>
+<details><summary><strong>Common steps, done once for both GPUs</strong> (recording to follow)</summary>
 
 #### S1. Make the module folder
 
@@ -68,7 +72,7 @@ The 4.7 GB model was already on my disk, so this only checks it.
 
 </details>
 
-<details><summary><strong>NVIDIA, with CUDA</strong> (9 clips)</summary>
+<details><summary><strong>NVIDIA, with CUDA</strong> (recording to follow)</summary>
 
 #### 1. Meet your GPU
 
@@ -117,7 +121,7 @@ The recap, filled in from the runs above.
 
 </details>
 
-<details><summary><strong>Intel, with Vulkan</strong> (9 clips)</summary>
+<details><summary><strong>Intel, with Vulkan</strong> (recording to follow)</summary>
 
 #### I1. Meet your Intel GPU
 
@@ -166,7 +170,7 @@ The Intel recap.
 
 </details>
 
-<details><summary><strong>Compare</strong> (3 clips)</summary>
+<details><summary><strong>Compare</strong> (recording to follow)</summary>
 
 #### C1. Measure the NVIDIA GPU the same way
 
