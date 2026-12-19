@@ -1,6 +1,6 @@
 # Notice
 
-## What the MIT license in `LICENSE` covers
+## What the 0BSD license in `LICENSE` covers
 
 Everything in this repository: the build, the local helper, the PC check, the page templates and styles, the lesson text in `content/`
 and the enhancements in `enhance/`. All of it was written for this project.

@@ -11,7 +11,7 @@
     "skill": "node build/skill.mjs",
     "test": "node tools/test-session.mjs"
   },
-  "license": "MIT",
+  "license": "0BSD",
   "dependencies": {
     "marked": "18.3.0"
   }

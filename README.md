@@ -2,7 +2,7 @@
 
 <!-- disclaimer:start v=2 ai -->
 > [!WARNING]
-> **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [MIT License](https://launcher.arshucs.com/license.html)): use it at your own risk.
+> **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
 > **Verification index:** [Verification/README.md](Verification/README.md) lists what was verified; its screen recordings are being re-made.
 >
@@ -242,7 +242,7 @@ original. See `NOTICE.md`.
 <!-- contributing:start v=1 ai -->
 ## Contributing
 
-This is a free and open source project under the [MIT License](LICENSE). You are free to use, share and change it, even in a paid service.
+This is a free and open source project under the [0BSD License](LICENSE). You are free to use, share and change it, even in a paid service.
 
 **Code contributions are not accepted.** Only the maintainer changes this repository.
 
@@ -258,4 +258,4 @@ Issues for bug fixes and fine-tuning are handled when time is available, so plea
 
 ## License
 
-MIT, see `LICENSE`.
+0BSD, see `LICENSE`.
