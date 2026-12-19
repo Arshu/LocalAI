@@ -11,6 +11,16 @@ Each row is a scenario that ran in the Claude desktop app (`claudeapp`) and pass
 | # | Task | Document | Media | Result | Date |
 |---|------|----------|-------|--------|------|
 | 01 | In the Claude desktop app the person asks to start the Local AI workshop and press Check my PC. | [01 win64](win64/01-local-ai-start.md) | [media](#media-01) | win64: recorded (claudeapp); asserted by runToolsLocal | win64: 2026-12-19 |
+| 02 | The workshop pages come from a helper that listens on this PC's own address. | [02 win64](win64/02-the-helper-answers-on-this-pc-only.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 03 | A call to the helper without the page's token is refused; with the token it is answered. | [03 win64](win64/03-every-helper-call-needs-the-page-s-token.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 04 | Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness. | [04 win64](win64/04-check-my-pc-reports-the-machine.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 05 | The page cannot read the commands of the lessons: the file that holds them is never served. | [05 win64](win64/05-the-lesson-commands-stay-on-the-helper-s-side.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 06 | The helper runs only steps that the lesson text defines. | [06 win64](win64/06-a-step-that-is-not-in-the-lesson-cannot-be-run.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 07 | The helper serves only the workshop's own pages. | [07 win64](win64/07-a-path-outside-the-workshop-is-refused.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 08 | The lessons' commands run in a lab folder inside the workspace. | [08 win64](win64/08-the-lab-folder-is-inside-the-workspace.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 09 | The first lesson page offers Check my PC. | [09 win64](win64/09-the-check-my-pc-button-is-on-the-first-page.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 10 | When the assistant pressed Check my PC, the helper kept the result. | [10 win64](win64/10-the-assistant-s-check-of-the-pc-was-kept-by-the-he.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
+| 11 | Ending the session frees the port and closes the browser. | [11 win64](win64/11-end-the-session-closes-and-nothing-is-left.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-19 |
 
 ## Media
 
@@ -32,8 +42,18 @@ Seconds each scenario took (the sum of its steps), per platform and harness; wri
 
 | Scenario | win64 claudeapp |
 |---|---|
-| LA | 172.9 s |
-| **total** | 2.9 min (1 of 1) |
+| LA | 148.8 s |
+| LA02 | 0.2 s |
+| LA03 | 0.0 s |
+| LA04 | 3.5 s |
+| LA05 | 0.0 s |
+| LA06 | 0.0 s |
+| LA07 | 0.0 s |
+| LA08 | 0.1 s |
+| LA09 | 0.1 s |
+| LA10 | 0.0 s |
+| LA11 | 1.0 s |
+| **total** | 2.6 min (11 of 11) |
 | measured | 2026-12-19 I9PC |
 
 <!-- timings:end -->
