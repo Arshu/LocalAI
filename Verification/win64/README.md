@@ -11,20 +11,20 @@ Each row is a scenario that ran in the Claude desktop app (`claudeapp`) and pass
 | # | Task | Document | Media | Result | Date |
 |---|------|----------|-------|--------|------|
 | 01 | In the Claude desktop app the person asks to start the Local AI workshop and press Check my PC. | [01](01-local-ai-start.md) | [media](#media-01) | recorded (claudeapp); asserted by runToolsLocal | 2026-12-19 |
-| 02 | The workshop pages come from a helper that listens on this PC's own address. | [02](02-the-helper-answers-on-this-pc-only.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 03 | A call to the helper without the page's token is refused; with the token it is answered. | [03](03-every-helper-call-needs-the-page-s-token.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 04 | Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness. | [04](04-check-my-pc-reports-the-machine.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 05 | The page cannot read the commands of the lessons: the file that holds them is never served. | [05](05-the-lesson-commands-stay-on-the-helper-s-side.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 06 | The helper runs only steps that the lesson text defines. | [06](06-a-step-that-is-not-in-the-lesson-cannot-be-run.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 07 | The helper serves only the workshop's own pages. | [07](07-a-path-outside-the-workshop-is-refused.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 08 | The lessons' commands run in a lab folder inside the workspace. | [08](08-the-lab-folder-is-inside-the-workspace.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 09 | The first lesson page offers Check my PC. | [09](09-the-check-my-pc-step-is-on-the-first-page.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 10 | When the assistant pressed Check my PC, the helper kept the result. | [10](10-the-assistant-s-check-of-the-pc-was-kept-by-the-he.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 11 | Ending the session frees the port and closes the browser. | [11](11-end-the-session-closes-and-nothing-is-left.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 12 | The first lesson step makes the module folder in the lab and finishes cleanly. | [12](12-lesson-s1-make-the-module-folder.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 13 | Step 1 of the NVIDIA lesson shows the GPU with the vendor's own tool. | [13](13-lesson-nvidia-1-meet-your-gpu.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 14 | The second command of step 1 reads the GPU's name, driver and memory. | [14](14-lesson-nvidia-1-the-gpu-s-name-driver-and-memory.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
-| 15 | Step 2 reads which CUDA version the driver supports, to pick the right build. | [15](15-lesson-nvidia-2-the-driver-s-cuda-level.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-19 |
+| 02 | The workshop pages come from a helper that listens on this PC's own address. | [02](02-the-helper-answers-on-this-pc-only.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 03 | A call to the helper without the page's token is refused; with the token it is answered. | [03](03-every-helper-call-needs-the-page-s-token.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 04 | Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness. | [04](04-check-my-pc-reports-the-machine.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 05 | The page cannot read the commands of the lessons: the file that holds them is never served. | [05](05-the-lesson-commands-stay-on-the-helper-s-side.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 06 | The helper runs only steps that the lesson text defines. | [06](06-a-step-that-is-not-in-the-lesson-cannot-be-run.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 07 | The helper serves only the workshop's own pages. | [07](07-a-path-outside-the-workshop-is-refused.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 08 | The lessons' commands run in a lab folder inside the workspace. | [08](08-the-lab-folder-is-inside-the-workspace.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 09 | The first lesson page offers Check my PC. | [09](09-the-check-my-pc-step-is-on-the-first-page.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 10 | When the assistant pressed Check my PC, the helper kept the result. | [10](10-the-assistant-s-check-of-the-pc-was-kept-by-the-he.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 11 | Ending the session frees the port and closes the browser. | [11](11-end-the-session-closes-and-nothing-is-left.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 12 | The first lesson step makes the module folder in the lab and finishes cleanly. | [12](12-lesson-s1-make-the-module-folder.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 13 | Step 1 of the NVIDIA lesson shows the GPU with the vendor's own tool. | [13](13-lesson-nvidia-1-meet-your-gpu.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 14 | The second command of step 1 reads the GPU's name, driver and memory. | [14](14-lesson-nvidia-1-the-gpu-s-name-driver-and-memory.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
+| 15 | Step 2 reads which CUDA version the driver supports, to pick the right build. | [15](15-lesson-nvidia-2-the-driver-s-cuda-level.md) |  | checked on the open page; asserted by runToolsLocal | 2026-12-20 |
 
 ## Media
 
@@ -44,24 +44,24 @@ Seconds each scenario took (the sum of its steps), per platform and harness; wri
 
 <!-- timings:start -->
 
-| Scenario | win64 claudeapp |
-|---|---|
-| LA | 118.7 s |
-| LA02 | 0.3 s |
-| LA03 | 0.0 s |
-| LA04 | 3.0 s |
-| LA05 | 0.0 s |
-| LA06 | 0.2 s |
-| LA07 | 0.0 s |
-| LA08 | 0.0 s |
-| LA09 | 0.0 s |
-| LA10 | 0.0 s |
-| LA11 | 1.0 s |
-| LA12 | 0.5 s |
-| LA13 | 0.9 s |
-| LA14 | 0.1 s |
-| LA15 | 0.5 s |
-| **total** | 2.1 min (15 of 15) |
-| measured | 2026-12-19 I9PC |
+| Scenario | win64 claude | win64 claudeapp |
+|---|---|---|
+| LA | 114.5 s FAIL | 118.7 s |
+| LA02 | 6.1 s | 0.3 s |
+| LA03 | 0.0 s | 0.0 s |
+| LA04 | 2.6 s | 3.0 s |
+| LA05 | 0.0 s | 0.0 s |
+| LA06 | 0.0 s | 0.2 s |
+| LA07 | 0.0 s | 0.0 s |
+| LA08 | 0.0 s | 0.0 s |
+| LA09 | 0.0 s | 0.0 s |
+| LA10 | 0.0 s | 0.0 s |
+| LA11 | 4.4 s | 1.0 s |
+| LA12 | 0.3 s | 0.5 s |
+| LA13 | 0.7 s | 0.9 s |
+| LA14 | 0.1 s | 0.1 s |
+| LA15 | 0.2 s | 0.5 s |
+| **total** | 2.1 min (15 of 15) | 2.1 min (15 of 15) |
+| measured | 2026-12-20 I9PC | 2026-12-19 I9PC |
 
 <!-- timings:end -->

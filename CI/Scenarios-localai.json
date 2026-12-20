@@ -1,0 +1,593 @@
+{
+  "_": "The scenarios of the localai skill, driven only by this repository's verifyLocalAI.bat (it runs ArshuTools' runToolsLocal with ARSHU_CATALOG pointing here). The Launcher's own scenarios stay in ArshuTools CI/Scenarios.json; the launcher-verify page never runs these. Recorder scripts are under CI/Verification/<skill>/; the report is written to this repository's Verification/.",
+  "tools": [
+    "launcher"
+  ],
+  "skills": {
+    "localai": {
+      "groups": [
+        "localai"
+      ],
+      "variants": [
+        "published"
+      ],
+      "tools": [
+        "launcher"
+      ]
+    }
+  },
+  "requiredGroups": [],
+  "groups": {
+    "localai": "localai"
+  },
+  "runs": {
+    "launcher/published": {
+      "localai": "scenarios"
+    }
+  },
+  "gaps": [],
+  "unverified": {
+    "localai": [
+      "LA02",
+      "LA03",
+      "LA04",
+      "LA05",
+      "LA06",
+      "LA07",
+      "LA08",
+      "LA09",
+      "LA10",
+      "LA11",
+      "LA12",
+      "LA13",
+      "LA14",
+      "LA15"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "LA",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "01",
+        "media": "01",
+        "page": "01-local-ai-start.md",
+        "title": "The Local AI workshop page opens and Check my PC runs",
+        "task": "The launcher session opens beside a terminal, the workshop helper is started, and the first page opens in the shared browser; Check my PC is pressed.",
+        "what": "The local-ai-learning skill's page in the shared browser: the helper serves the workshop and Check my PC reads this PC.",
+        "who": "Anyone who learns to run a model on their own PC with an assistant beside them in a terminal.",
+        "cost": "The assistant's own usage; the AI cost bar at the bottom of the page shows it.",
+        "verify": [
+          "the launcher opened its browser beside the app",
+          "the workshop page is open and shows Check my PC"
+        ],
+        "mustNot": "The launcher must not open a terminal of its own, and nothing is downloaded: Check my PC only reads the machine.",
+        "automated": "CI/Verification/localai/01-start.json (UI Automation, the page read through its DevTools port)",
+        "appScript": "CI/Verification/localai/01-start.json",
+        "steps": [],
+        "gifs": [
+          {
+            "name": "page",
+            "from": "v_start",
+            "to": "v_end",
+            "pad": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "LA02",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "02",
+        "kind": "check",
+        "media": "02",
+        "page": "02-the-helper-answers-on-this-pc-only.md",
+        "title": "The helper answers on this PC only",
+        "task": "The workshop pages come from a helper that listens on this PC's own address.",
+        "what": "The lesson pages are served from 127.0.0.1, an address no other machine can reach.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "the page address is 127.0.0.1"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the workshop page is served from 127.0.0.1",
+            "text": "location.hostname==='127.0.0.1'",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA03",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "03",
+        "kind": "check",
+        "media": "03",
+        "page": "03-every-helper-call-needs-the-page-s-token.md",
+        "title": "Every helper call needs the page's token",
+        "task": "A call to the helper without the page's token is refused; with the token it is answered.",
+        "what": "The page's own token opens the helper; a call without it gets 401.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "refused without the token",
+          "answered with it"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "a call without the token was refused with 401",
+            "text": "fetch('/api/state').then(r=>r.status===401)",
+            "seconds": 30
+          },
+          {
+            "do": "pageEval",
+            "name": "a call with the page's token was answered",
+            "text": "fetch('/api/state',{headers:{'x-helper-token':window.__HELPER.token}}).then(r=>r.json()).then(s=>s.helper===true)",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA04",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "04",
+        "kind": "check",
+        "media": "04",
+        "page": "04-check-my-pc-reports-the-machine.md",
+        "title": "Check my PC reports the machine",
+        "task": "Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness.",
+        "what": "The doctor answers with a list of checks, a summary of ok/warn/fail counts and one entry per lesson; it only looks.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "checks listed",
+          "summary counts",
+          "lessons listed"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the PC check answered with checks, a summary and the lessons",
+            "text": "fetch('/api/doctor',{method:'POST',headers:{'x-helper-token':window.__HELPER.token},body:'{}'}).then(r=>r.json()).then(d=>Array.isArray(d.checks)&&d.checks.length>3&&typeof d.summary.ok==='number'&&typeof d.summary.fail==='number'&&Object.keys(d.lessons).length>=1)",
+            "seconds": 90
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA05",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "05",
+        "kind": "check",
+        "media": "05",
+        "page": "05-the-lesson-commands-stay-on-the-helper-s-side.md",
+        "title": "The lesson commands stay on the helper's side",
+        "task": "The page cannot read the commands of the lessons: the file that holds them is never served.",
+        "what": "A request for runs.json gets 404; the page only ever sends a step's id.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "runs.json is not served"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "runs.json is not served to the page",
+            "text": "fetch('/runs.json').then(r=>r.status===404)",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA06",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "06",
+        "kind": "check",
+        "media": "06",
+        "page": "06-a-step-that-is-not-in-the-lesson-cannot-be-run.md",
+        "title": "A step that is not in the lesson cannot be run",
+        "task": "The helper runs only steps that the lesson text defines.",
+        "what": "A step id that is not in the lesson file is refused with a message to copy the command instead; nothing runs.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "unknown step refused"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "an unknown step was refused with 404 and the copy-it message",
+            "text": "fetch('/api/run',{method:'POST',headers:Object.assign({'content-type':'application/json'},{'x-helper-token':window.__HELPER.token}),body:JSON.stringify({block:'no-such-step'})}).then(async r=>r.status===404&&/cannot be run from here/.test((await r.json()).error))",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA07",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "07",
+        "kind": "check",
+        "media": "07",
+        "page": "07-a-path-outside-the-workshop-is-refused.md",
+        "title": "A path outside the workshop is refused",
+        "task": "The helper serves only the workshop's own pages.",
+        "what": "A request that climbs out of the pages folder is refused; the file outside is not returned.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "climbing path refused"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "a path that climbs out of the pages folder was not served",
+            "text": "fetch('/%2e%2e/%2e%2e/package.json').then(async r=>r.status!==200||!/\"name\"/.test(await r.text()))",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA08",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "08",
+        "kind": "check",
+        "media": "08",
+        "page": "08-the-lab-folder-is-inside-the-workspace.md",
+        "title": "The lab folder is inside the workspace",
+        "task": "The lessons' commands run in a lab folder inside the workspace.",
+        "what": "The helper reports a lab folder under the workspace folder it was started in.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "lab under workspace"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the lab folder is inside the workspace",
+            "text": "fetch('/api/state',{headers:{'x-helper-token':window.__HELPER.token}}).then(r=>r.json()).then(s=>s.lab.toLowerCase().startsWith(s.workspace.toLowerCase())&&/lab$/i.test(s.lab))",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA09",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "09",
+        "kind": "check",
+        "media": "09",
+        "page": "09-the-check-my-pc-step-is-on-the-first-page.md",
+        "title": "The Check my PC step is on the first page",
+        "task": "The first lesson page offers Check my PC.",
+        "what": "The page's text names the Check my PC step.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "Check my PC is on the page"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the page offers Check my PC",
+            "text": "document.body.innerText.includes('Check my PC')",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA10",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "10",
+        "kind": "check",
+        "media": "10",
+        "page": "10-the-assistant-s-check-of-the-pc-was-kept-by-the-he.md",
+        "title": "The assistant's check of the PC was kept by the helper",
+        "task": "When the assistant pressed Check my PC, the helper kept the result.",
+        "what": "The helper's state holds a PC check result.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "result kept"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the helper holds a PC check result",
+            "text": "fetch('/api/state',{headers:{'x-helper-token':window.__HELPER.token}}).then(r=>r.json()).then(s=>!!s.doctor)",
+            "seconds": 30
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA12",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "12",
+        "kind": "check",
+        "media": "12",
+        "page": "12-lesson-s1-make-the-module-folder.md",
+        "title": "Lesson S1: make the module folder",
+        "task": "The first lesson step makes the module folder in the lab and finishes cleanly.",
+        "what": "Running step S1 from the page ends with exit code 0.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "the step ran",
+          "exit code 0"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "step S1 ran from the page and ended with exit code 0",
+            "text": "(async()=>{const r=await fetch('/api/run',{method:'POST',headers:Object.assign({'content-type':'application/json'},{'x-helper-token':window.__HELPER.token}),body:JSON.stringify({block:'s1-make-the-module-folder.c1'})});const ev=(await r.text()).trim().split('\\n').map(l=>JSON.parse(l));const end=ev.find(e=>e.t==='end');const out=ev.filter(e=>e.t==='out').map(e=>e.s).join('\\n');return r.status===200&&!!end&&end.code===0&&true})()",
+            "seconds": 60
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA13",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "13",
+        "kind": "check",
+        "media": "13",
+        "page": "13-lesson-nvidia-1-meet-your-gpu.md",
+        "title": "Lesson NVIDIA 1: meet your GPU",
+        "task": "Step 1 of the NVIDIA lesson shows the GPU with the vendor's own tool.",
+        "what": "Running the step prints the nvidia-smi table and ends with exit code 0.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "the step ran",
+          "the GPU table printed"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "step 1 ran and printed the nvidia-smi table",
+            "text": "(async()=>{const r=await fetch('/api/run',{method:'POST',headers:Object.assign({'content-type':'application/json'},{'x-helper-token':window.__HELPER.token}),body:JSON.stringify({block:'1-meet-your-gpu.c1'})});const ev=(await r.text()).trim().split('\\n').map(l=>JSON.parse(l));const end=ev.find(e=>e.t==='end');const out=ev.filter(e=>e.t==='out').map(e=>e.s).join('\\n');return r.status===200&&!!end&&end.code===0&&/NVIDIA-SMI/.test(out)})()",
+            "seconds": 60
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA14",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "14",
+        "kind": "check",
+        "media": "14",
+        "page": "14-lesson-nvidia-1-the-gpu-s-name-driver-and-memory.md",
+        "title": "Lesson NVIDIA 1: the GPU's name, driver and memory",
+        "task": "The second command of step 1 reads the GPU's name, driver and memory.",
+        "what": "The CSV query prints its header and one line per GPU.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "the step ran",
+          "name, driver and memory listed"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the query listed name, driver_version and memory",
+            "text": "(async()=>{const r=await fetch('/api/run',{method:'POST',headers:Object.assign({'content-type':'application/json'},{'x-helper-token':window.__HELPER.token}),body:JSON.stringify({block:'1-meet-your-gpu.c2'})});const ev=(await r.text()).trim().split('\\n').map(l=>JSON.parse(l));const end=ev.find(e=>e.t==='end');const out=ev.filter(e=>e.t==='out').map(e=>e.s).join('\\n');return r.status===200&&!!end&&end.code===0&&/name,\\s*driver_version/.test(out)})()",
+            "seconds": 60
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA15",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "15",
+        "kind": "check",
+        "media": "15",
+        "page": "15-lesson-nvidia-2-the-driver-s-cuda-level.md",
+        "title": "Lesson NVIDIA 2: the driver's CUDA level",
+        "task": "Step 2 reads which CUDA version the driver supports, to pick the right build.",
+        "what": "The step prints the CUDA level of the driver.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "the step ran",
+          "a CUDA level printed"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "pageUse",
+            "text": "127.0.0.1",
+            "seconds": 60
+          },
+          {
+            "do": "pageEval",
+            "name": "the step printed the CUDA level the driver supports",
+            "text": "(async()=>{const r=await fetch('/api/run',{method:'POST',headers:Object.assign({'content-type':'application/json'},{'x-helper-token':window.__HELPER.token}),body:JSON.stringify({block:'2-choose-and-get-the-right-llamacpp-build.c2'})});const ev=(await r.text()).trim().split('\\n').map(l=>JSON.parse(l));const end=ev.find(e=>e.t==='end');const out=ev.filter(e=>e.t==='out').map(e=>e.s).join('\\n');return r.status===200&&!!end&&end.code===0&&/CUDA up to \\d+\\.\\d+/.test(out)})()",
+            "seconds": 60
+          }
+        ],
+        "gifs": []
+      }
+    },
+    {
+      "id": "LA11",
+      "group": "localai",
+      "from": "localai",
+      "base": {
+        "row": "11",
+        "kind": "check",
+        "media": "11",
+        "page": "11-end-the-session-closes-and-nothing-is-left.md",
+        "title": "End: the session closes and nothing is left",
+        "task": "Ending the session frees the port and closes the browser.",
+        "what": "The launcher ends the session: the port is freed and no Arshu browser window is left.",
+        "who": "Anyone learning to run a language model on their own PC with an assistant beside them.",
+        "cost": "No assistant request is needed: the check reads the open workshop and its local helper.",
+        "verify": [
+          "port freed",
+          "window closed"
+        ],
+        "mustNot": "Anything leaving this PC, or a command the lesson does not define being run.",
+        "automated": "checked on the open session's page and its local helper through the page's DevTools port",
+        "onSession": true,
+        "steps": [
+          {
+            "do": "endSession"
+          }
+        ],
+        "gifs": []
+      }
+    }
+  ],
+  "outside": [],
+  "outsideTools": {},
+  "variantOnly": {}
+}

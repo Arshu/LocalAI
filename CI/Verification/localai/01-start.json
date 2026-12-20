@@ -1,0 +1,36 @@
+{
+  // FOR VERIFICATION (not the website clip: that is CI/Recordings/localai/01-start.json, recordLocalAI.bat). The Local AI skill in the Claude desktop app (claudeapp only):
+  // the person asks to start the workshop and press Check my PC, and the page is read through its DevTools port: the workshop page is open and shows the check.
+  // Needs: the published launcher in C:\\AIWork with the skill installed there (runArshuLauncher.cs --install-skill <manifest url>@sha256:<hex> --yes), nothing else on port 9222, hands off keyboard and mouse.
+  // Run by the catalog scenario LA (runToolsLocal --skills localai --group localai --harness claudeapp, or verifyLocalAI.bat).
+  "Name": "verify-localai-start",
+  "Fps": 6,
+  "StallGuard": false,
+  "Panes": [
+    { "Name": "screen", "Kind": "screen", "Rect": "0,0,2560,1528", "Height": 900 },
+    { "Name": "browser", "Kind": "cdp", "Cdp": "http://127.0.0.1:9222", "UrlMatch": "127.0.0.1", "Height": 900 }
+  ],
+  "Steps": [
+    { "Do": "closebrowser", "Dwell": 1 },
+    { "Do": "mark", "Name": "v_setup" },
+    { "Do": "run", "Command": "dotnet run runArshuLauncher.cs -- --harness claude --newterminal", "Cwd": "${RUNFOLDER}", "Dwell": 1 },
+    { "Do": "waitpage", "Text": "Arshu Launcher", "Seconds": 120, "Dwell": 0 },
+    { "Do": "hide", "Keep": ["Arshu Launcher", "rect:0,0,1280,1528"] },
+    { "Do": "wait", "Seconds": 3 },
+    { "Do": "mark", "Name": "v_start" },
+    { "Do": "run", "Command": "node \"${SKILLREPO}\\CI\\Verification\\localai\\startworkshop.mjs\" \"${RUNFOLDER}\"", "Cwd": "${RUNFOLDER}", "Dwell": 1 },
+    { "Do": "mark", "Name": "v_run" },
+    { "Do": "waitpage", "Text": "Check my PC", "Seconds": 60, "Dwell": 0 },
+    { "Do": "waitjs", "Pane": "browser", "Expression": "document.body.innerText.includes('Check my PC')", "Seconds": 60 },
+    { "Do": "mark", "Name": "v_page" },
+    { "Do": "wait", "Seconds": 5 },
+    { "Do": "mark", "Name": "v_shown" },
+    { "Do": "waitjs", "Pane": "browser", "Expression": "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Check my PC/i.test(x.textContent));if(b&&!window.__vc){window.__vc=1;b.click()}return fetch('/api/state',{headers:{'x-helper-token':window.__HELPER.token}}).then(r=>r.json()).then(s=>!!s.doctor)})()", "Seconds": 150 },
+    { "Do": "mark", "Name": "v_idle" },
+    { "Do": "wait", "Seconds": 5 },
+    { "Do": "mark", "Name": "v_end" }   // the session stays open for the scenarios that follow (LA02 on); LA11 ends it
+  ],
+  "Gifs": [
+    { "Name": "verify-localai-start", "From": "v_start", "To": "v_end", "Width": 1200, "Fps": 6, "Skip": [["v_run", "v_page"], ["v_shown", "v_idle"]] }
+  ]
+}
