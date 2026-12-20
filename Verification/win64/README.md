@@ -47,21 +47,21 @@ Seconds each scenario took (the sum of its steps), per platform and harness; wri
 | Scenario | win64 claude | win64 claudeapp |
 |---|---|---|
 | LA | 114.5 s FAIL | 118.7 s |
-| LA02 | 6.1 s | 0.3 s |
+| LA02 | 4.7 s | 0.3 s |
 | LA03 | 0.0 s | 0.0 s |
-| LA04 | 2.6 s | 3.0 s |
+| LA04 | 2.7 s | 3.0 s |
 | LA05 | 0.0 s | 0.0 s |
 | LA06 | 0.0 s | 0.2 s |
 | LA07 | 0.0 s | 0.0 s |
 | LA08 | 0.0 s | 0.0 s |
 | LA09 | 0.0 s | 0.0 s |
 | LA10 | 0.0 s | 0.0 s |
-| LA11 | 4.4 s | 1.0 s |
+| LA11 | 7.7 s | 1.0 s |
 | LA12 | 0.3 s | 0.5 s |
 | LA13 | 0.7 s | 0.9 s |
 | LA14 | 0.1 s | 0.1 s |
 | LA15 | 0.2 s | 0.5 s |
-| **total** | 2.1 min (15 of 15) | 2.1 min (15 of 15) |
+| **total** | 2.2 min (15 of 15) | 2.1 min (15 of 15) |
 | measured | 2026-12-20 I9PC | 2026-12-19 I9PC |
 
 <!-- timings:end -->
