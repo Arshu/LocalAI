@@ -407,7 +407,6 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 
 function setupPage(about, index, css) {
   const L = about.launcher;
-  const rows = L.downloads.map((d) => `<tr><td>${esc(d.os)}</td><td><a href="${esc(L.release)}/download/${esc(d.file)}"><code>${esc(d.file)}</code></a></td></tr>`).join('');
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p><h1>Get set up</h1>
 <p class="lead">Follow this once to run the lessons on your own PC. You do not need it just to read them.</p>
@@ -422,9 +421,6 @@ ${list(about.preparation.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.t
 iwr ${esc(L.source)} -OutFile runArshuLauncher.cs
 dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
 <p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
-<h3>Or use the ready-made program (no .NET)</h3>
-<table class="plain"><thead><tr><th>Your computer</th><th>File</th></tr></thead><tbody>${rows}</tbody></table>
-<p>Wherever the steps below say <code>dotnet run runArshuLauncher.cs --</code>, use <code>.\\runArshuLauncher.exe</code> instead.</p>
 
 <h2>3. Start the workshop skill</h2>
 <p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>

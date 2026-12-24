@@ -46,34 +46,7 @@
   "legal": "An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses; see NOTICE.md.",
   "launcher": {
     "repo": "https://github.com/Arshu/ArshuLauncher",
-    "release": "https://github.com/Arshu/ArshuLauncher/releases/latest",
     "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs",
-    "downloads": [
-      {
-        "os": "Windows 11 (x64)",
-        "file": "runArshuLauncher-win-x64.exe"
-      },
-      {
-        "os": "Windows 11 on ARM",
-        "file": "runArshuLauncher-win-arm64.exe"
-      },
-      {
-        "os": "Mac (Apple silicon)",
-        "file": "runArshuLauncher-osx-arm64"
-      },
-      {
-        "os": "Mac (Intel)",
-        "file": "runArshuLauncher-osx-x64"
-      },
-      {
-        "os": "Linux (x64)",
-        "file": "runArshuLauncher-linux-x64"
-      },
-      {
-        "os": "Linux (ARM)",
-        "file": "runArshuLauncher-linux-arm64"
-      }
-    ],
     "site": "https://launcher.arshucs.com"
   }
 }

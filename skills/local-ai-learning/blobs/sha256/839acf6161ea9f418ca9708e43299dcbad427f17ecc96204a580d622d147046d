@@ -14,6 +14,8 @@ const ALL = [...LOCAL_LESSONS];
 
 const isWindows = process.platform === 'win32';
 
+delete process.env.PSModulePath;   // or Windows PowerShell loads PowerShell 7's modules (see session.mjs)
+
 function run(file, args, opts = {}) {
   try {
     const r = spawnSync(file, args, { encoding: 'utf8', timeout: opts.timeout ?? 15000, shell: opts.shell ?? false, windowsHide: true });

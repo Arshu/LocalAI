@@ -45,7 +45,11 @@
   document.addEventListener('change', (e) => {
     const c = e.target.closest('input[data-done]');
     if (!c) return;
-    state.done[c.dataset.done] = c.checked; save(); paint();
+    state.done[c.dataset.done] = c.checked;
+    // The introduction is counted in every part's "N of M sections done": a learner who finishes a step has passed it, so it is ticked
+    // too (unless they unticked it themselves), and a finished part reads M of M.
+    if (c.checked) for (const s of sections) if (!s.dataset.group && state.done[s.dataset.sec] === undefined) state.done[s.dataset.sec] = true;
+    save(); paint();
   });
 
   // ---- predict: the guess is kept, the expectation revealed on request ----

@@ -30,7 +30,6 @@ id_*
 *.secrets.json
 
 # the launcher and what it creates in this folder (downloaded by runLocalAIWorkshop.bat, never committed)
-runArshuLauncher.exe
 runArshuLauncher.cs
 runArshuLauncher.json
 .claude/

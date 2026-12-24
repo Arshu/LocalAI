@@ -11,6 +11,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// PowerShell 7 passes its own module path on to every program it starts. Windows PowerShell 5.1 (powershell.exe, used here) would then
+// load PowerShell 7's modules, and Expand-Archive fails. Without the variable it builds its own path.
+delete process.env.PSModulePath;
+
 const BOOT = String.raw`
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 [Console]::InputEncoding = [Text.Encoding]::UTF8

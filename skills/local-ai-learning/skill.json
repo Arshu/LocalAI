@@ -1,15 +1,15 @@
 {
   "kind": "node",
   "files": {
-    "SKILL.md": "d15fba32507fd5ebeb0cb5e23b945160e40996b58a756997bdf2af7209f24401",
+    "SKILL.md": "528a4ad67db21516c34aa04f56651f790c30bed9c60ea49fc67e01fe2ad0a8ee",
     "site/index.html": "52a5061f4a114f146c1c1806832e9870d089c53ea5e9d79328749aff926d8d25",
     "site/lessons.html": "32475f91f35db00903e429bcdfc13739198f1fba973a4b11d8bca3603de43725",
-    "site/module-0.html": "a8854dc434b82f2f886552549c886f72fdd99e6aac032693cbb53468f7a9ec6d",
+    "site/module-0.html": "78baf52258ad58352d4ff8f921f0c516c05361cbe22eeb1afef5026bf098e45e",
     "site/runs.json": "977c881c67910f7da89663919468bb96117e7127c5232f7c7c91a94e962fdcdf",
-    "site/setup.html": "4499cd8a5dd92e9dda205fcddbd5e6eb15f92e6defc1676b5bb1ec654f340d51",
+    "site/setup.html": "929511c1fa4d6e27d691275f82ba46fbc7adbae7685031bcdfe2bfbefb94f39b",
     "site/start.html": "1156c46f556a6a1b48aac75eed342e16c9b8aa9241629a99bd68856cb759b19b",
-    "tools/doctor.mjs": "afb3da18c16e43c78f272fd8e1900f2c2d0ac626219241858254d41e82d2639f",
+    "tools/doctor.mjs": "839acf6161ea9f418ca9708e43299dcbad427f17ecc96204a580d622d147046d",
     "tools/helper.mjs": "6da043363d538caf6c0d0016215a48b188e4545b1e4103ab03770ece692fecab",
-    "tools/session.mjs": "c0129ebacb04392ddafcf4d7fd5a9643ce0a4cf3e480c0e445520977ee36a485"
+    "tools/session.mjs": "a7e8fb8a8ff46e56217acdf81bf28e6c10c8f581e33b6316a5036ae1a72c8414"
   }
 }
