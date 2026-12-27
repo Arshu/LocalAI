@@ -1,6 +1,6 @@
 ---
 name: local-ai-learning
-description: Start the Local AI Learning workshop (Module 0, local inference). Starts its local helper, opens the lesson pages in the shared browser, and guides the learner through running, benchmarking and serving a language model with llama.cpp on their own NVIDIA (CUDA) or Intel (Vulkan) GPU, with a Compare part when the PC has both.
+description: Start the Local AI Learning workshop (Module 0, local inference). Starts its local helper, opens the lesson pages in the shared browser, and guides the learner through running, benchmarking and serving a language model with llama.cpp on their own NVIDIA (CUDA) or Intel (Vulkan) GPU, on a Linux NVIDIA machine over SSH or a rented RunPod pod, or on a Mac with an Apple chip (Metal; this Mac or one over SSH), with a Compare part when the PC has both NVIDIA and Intel.
 ---
 
 # Local AI Learning
@@ -20,13 +20,18 @@ The workspace is the folder the launcher was started from. Run every command fro
 
 Module 0 runs a language model on the learner's own GPU with llama.cpp. It has four tabs: **Common** (make the module folder, download the model once), **NVIDIA** (CUDA build) and **Intel** (Vulkan build), each with the same eight steps (meet your GPU, choose and get the right llama.cpp build, check it sees the GPU, point at the model, run it once, measure pp/tg speed, serve it with `llama-server` on port 8080, stop the server), and **Compare**, which sets the two benchmarks side by side when the PC has both GPUs. Only one supported GPU is needed.
 
-## Record the verification
+The **NVIDIA (Local, SSH or RunPod)** tab has a box to choose where it runs. **Local** on Windows uses the PowerShell steps 1 to 8. **SSH** (a saved Linux computer with an NVIDIA GPU, Ubuntu 24.04 or newer; a Windows computer works through its WSL) and **RunPod** use the Linux steps L1 to L8, which keep everything in `~/local-ai-learning` there and need neither Common nor the PC check. RunPod needs a key (the `RUNPOD_API_KEY` variable or one the learner adds on **Get set up**) and **costs money while a pod exists**. **Never press Start a pod, never enter or read a key, and remind the learner to press Remove the pod when they finish.**
 
-The Introduction page has **Record Verification** (press it twice) and a link to the results. It plays every lesson step on the learner's GPU
+**Mac (Local or SSH)** is one more tab with the same eight steps, for a Mac with an Apple chip. For a Mac over SSH the learner first saves that computer on **Get set up** (a generic list of computers over SSH, for any tab that runs elsewhere) (an SSH config alias, a key file, or a password that is used once to add a key and not kept); **Check my PC** then shows a row for each saved computer, and at the top of the tab they choose **Local** (only when the helper runs on a Mac) or **SSH** and the computer. Everything on that Mac stays in `~/local-ai-learning`. The Mac tab needs neither Common nor the PC check. **Never type the learner's connection details or password, and never press Save or Trust for them**, and never put a host name in a lesson file.
+
+## Record the walkthrough and the verification
+
+The **Walkthrough** page has two recording buttons, each pressed twice. **Record Walkthrough** records the introduction and Check my PC
+(about a minute) in `ArshuCaptures/la-walkthrough/`: the website's picture comes from it. **Record Verification** has a link to the results. It plays every lesson step on the learner's GPU
 (`tools/record.mjs`, parts in `verification.json`), checks each one and records it in `ArshuCaptures/la-verify/`. It takes about 15 minutes,
 needs `ffmpeg` for the recordings, and uses no assistant tokens: do nothing while it runs, and do not use the lesson pages meanwhile.
 
-Two buttons free disk space, each pressed twice: **Clear Recordings** (Introduction page) removes `ArshuCaptures/la-verify/`, and **Reset Cache**
+Two buttons free disk space, each pressed twice: **Clear Recordings** (Walkthrough page) removes `ArshuCaptures/la-verify/` and `la-walkthrough/`, and **Reset Cache**
 (under Reset my progress in a lesson) removes the downloaded model and llama.cpp builds from `lab/`; the next run downloads them again, about
 5 GB. Results, ticks and the repository's `Verification/` stay.
 

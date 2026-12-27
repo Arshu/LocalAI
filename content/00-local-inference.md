@@ -2,7 +2,7 @@
 
 In this module a language model runs on your own computer, on your own graphics card (GPU), with nothing sent to the internet once it is downloaded. You will check your GPU, pick the right build of `llama.cpp`, run a model, measure how fast it is, and finally serve it so that other programs can talk to it.
 
-The lesson is shown as tabs. **Common** holds the two jobs every GPU shares: the module folder and the model download. Do it once, whichever GPU you have. Then pick the tab for your GPU: **NVIDIA** or **Intel** (the Intel GPU built into many processors, or an Intel Arc card). Both have the same eight steps with the same names, so you can follow either one. **Compare** sets the two side by side when you have measured both. You need only one GPU to learn the module.
+The lesson is shown as tabs. **Common** holds the two jobs every GPU shares: the module folder and the model download. Do it once, whichever GPU you have. Then pick the tab for your GPU: **NVIDIA**, **Intel** (the Intel GPU built into many processors, or an Intel Arc card) or **Mac** (an Apple chip, in the Mac you sit at or one you reach over SSH). All have the same eight steps with the same names, so you can follow any one. The NVIDIA tab runs on this Windows PC (**Local**), or on a Linux machine with an NVIDIA GPU (**SSH** or a rented **RunPod** pod); the Linux steps are numbered L1 to L8. **Compare** sets the NVIDIA and Intel tabs side by side when you have measured both. You need only one GPU to learn the module.
 
 ## S1. Make the module folder
 
@@ -355,6 +355,328 @@ if (Get-Process -Name llama-server -ErrorAction Ignore) { "A llama-server is sti
 - how to run a model on the Intel GPU, read its two speeds and confirm the GPU did the work
 - how to benchmark with `pp512` and `tg128` and keep the result in a file
 - how to serve the model over HTTP on its own port and stop the server again
+
+## M1. Meet your Mac GPU
+
+A Mac with an Apple chip (M1 or later) has its GPU on the same chip as the processor. There is nothing to install: ask macOS what it has.
+
+```bash
+system_profiler SPDisplaysDataType
+```
+
+Read the chip's name, the number of GPU cores and the Metal line. The GPU has no memory of its own: it shares the computer's memory with the processor. See how much there is:
+
+```bash
+echo "$(sysctl -n machdep.cpu.brand_string), $(( $(sysctl -n hw.memsize) / 1073741824 )) GB unified memory"
+```
+
+This is the stack you will touch on a Mac. It has the same shape as on a PC, with Metal in place of CUDA or Vulkan:
+
+```text
+your question
+      |
+llama.cpp         reads the model file and does the arithmetic
+      |
+Metal             Apple's library for running that arithmetic on a GPU
+      |
+macOS driver      part of macOS: nothing to install or update by itself
+      |
+your Apple GPU    does the work in parallel
+```
+
+## M2. Choose and get the right llama.cpp build
+
+On the Mac, everything goes in one folder, `local-ai-learning/lab/module-0` in your home folder. This makes it (nothing happens if it is already there):
+
+```bash
+mkdir -p "$HOME/local-ai-learning/lab/module-0"
+cd "$HOME/local-ai-learning/lab/module-0"
+pwd
+```
+
+There is one build for Apple chips, with Metal inside it, so there is no choice to make. It is a small compressed file. Download it and unpack it into its own folder, `llama-metal`:
+
+```bash
+ZIP=llama-b12858-bin-macos-arm64.tar.gz
+curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$ZIP" "https://github.com/ggml-org/llama.cpp/releases/download/b12858/$ZIP"
+mkdir -p llama-metal && tar -xzf "$ZIP" -C llama-metal --strip-components=1
+ls llama-metal/llama-cli
+```
+
+## M3. Check that llama.cpp sees your Mac GPU
+
+First prove the program starts:
+
+```bash
+./llama-metal/llama-cli --version
+```
+
+Then ask which devices it can use:
+
+```bash
+./llama-metal/llama-cli --list-devices
+```
+
+You should see a line that starts with `MTL0:` followed by your chip's name. That is the GPU, reached through Metal.
+
+## M4. Get a model
+
+The Mac needs its own copy of the model: Qwen2.5-7B-Instruct, Q4_K_M, the same file the PC tabs use. It is 4.7 GB, so check the free space first (the `Avail` column should show at least 6):
+
+```bash
+df -h "$HOME"
+```
+
+This downloads it, skips the download when the file is already complete, and continues one that stopped half way:
+
+```bash
+MODEL="$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+if [ -f "$MODEL" ] && [ "$(stat -f%z "$MODEL")" -gt 4600000000 ]; then echo "The model is already here: nothing to download."
+else curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$MODEL" "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf"; fi
+ls -lh "$MODEL"
+```
+
+## M5. Run it once
+
+Ask the model one question. `-ngl 99` puts all of its layers on the GPU, `-st` makes it answer once and stop, and `-n 120` limits the answer's length:
+
+```bash
+./llama-metal/llama-cli -m "$MODEL" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+Read the two speeds at the end: how fast it read your question and how fast it wrote the answer. Now run it again while asking macOS once a second how busy the GPU is:
+
+```bash
+( while true; do ioreg -r -d 1 -c IOAccelerator | grep -o '"Device Utilization %"=[0-9]*' | cut -d= -f2; sleep 1; done ) > gpu-load.txt &
+WATCH=$!
+./llama-metal/llama-cli -m "$MODEL" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?" > /dev/null 2>&1
+kill $WATCH
+echo "Peak GPU load: $(sort -n gpu-load.txt | tail -1) %"
+```
+
+Finally, run the same question on the processor alone (`-ngl 0 -dev none` keeps the work off the GPU) and compare the two speeds:
+
+```bash
+./llama-metal/llama-cli -m "$MODEL" -ngl 0 -dev none -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+## M6. Measure its speed
+
+The same two tests as on a PC: `pp512` reads a 512-token prompt and `tg128` writes 128 tokens, each twice and averaged. The first command saves the data to a file:
+
+```bash
+./llama-metal/llama-bench -m "$MODEL" -ngl 99 -p 512 -n 128 -r 2 -o jsonl 2>/dev/null > results-mac-metal.jsonl
+wc -l results-mac-metal.jsonl
+```
+
+Show the two numbers from the saved file, in tokens per second:
+
+```bash
+sed -E 's/.*"n_prompt": *([0-9]+).*"n_gen": *([0-9]+).*"avg_ts": *([0-9.]+).*/\1 \2 \3/' results-mac-metal.jsonl | awk '{ printf "%s  %.1f\n", ($2 > 0 ? "tg" $2 : "pp" $1), $3 }'
+```
+
+## M7. Serve it to other programs
+
+`llama-server` loads the model once and answers HTTP requests. Start it (it keeps running until you stop it, and listens on the Mac itself only):
+
+```bash
+./llama-metal/llama-server -m "$MODEL" -ngl 99 -c 8192 --host 127.0.0.1 --port 8080
+```
+
+When it says it is ready, check its health from a second Terminal window on the Mac:
+
+```bash
+curl -s http://127.0.0.1:8080/health; echo
+```
+
+Then send it a chat request, the same way any program would:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"local","messages":[{"role":"user","content":"Say hello in five words."}],"max_tokens":40}'; echo
+```
+
+The answer comes back as JSON: the model's words are in `content`.
+
+## M8. Stop the server
+
+The server keeps the model in the shared memory for as long as it runs. When you are done, stop it: press the red **Stop it** button below, or the red bar at the top of the page. Then check that no server is left:
+
+```bash
+sleep 2
+if pgrep -x llama-server > /dev/null; then echo "A llama-server is still running."; else echo "No llama-server is running: the memory is free."; fi
+```
+
+To give the disk space back later, delete the folder `local-ai-learning` in your home folder on the Mac.
+
+## What you learned
+
+- how to read a Mac's chip, GPU cores and unified memory
+- that one llama.cpp build serves every Apple chip, through Metal
+- how to check that `llama.cpp` sees the Mac GPU as `MTL0`
+- how to run a model, read its two speeds and confirm the GPU is doing the work
+- how to benchmark with `pp512` and `tg128` and keep the result in a file
+- how to serve a model over HTTP and stop the server again
+
+## L1. Meet your NVIDIA GPU on Linux
+
+These steps run on a Linux machine with an NVIDIA GPU: this computer, one you reach over SSH, or a rented RunPod pod. The driver is already there if the GPU works at all. Ask it what it sees:
+
+```bash
+nvidia-smi
+```
+
+Read the GPU's name, its memory and, in the header, the CUDA version the driver supports. The same facts in one line:
+
+```bash
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+```
+
+This is the stack you will touch. It is the same as on Windows, only the operating system differs:
+
+```text
+your question
+      |
+llama.cpp         reads the model file and does the arithmetic
+      |
+CUDA runtime      NVIDIA's libraries for running that arithmetic on a GPU
+      |
+NVIDIA driver     installed on the Linux machine
+      |
+your NVIDIA GPU   does the work in parallel
+```
+
+## L2. Choose and get the right llama.cpp build
+
+Everything goes in one folder, `local-ai-learning/lab/module-0` in the home folder of that machine. This makes it (nothing happens if it is already there):
+
+```bash
+mkdir -p "$HOME/local-ai-learning/lab/module-0"
+cd "$HOME/local-ai-learning/lab/module-0"
+pwd
+```
+
+The Linux CUDA builds come for CUDA 12.8 and 13.5. Pick one your driver supports: this module uses `cuda-12.8`, which runs on every driver that supports 12.8 or newer. It comes as two compressed files, the program and the CUDA runtime libraries it needs next to it. Download both and unpack them into one folder (about 800 MB). It needs Ubuntu 24.04 or newer:
+
+```bash
+for FILE in llama-b12858-bin-ubuntu-cuda-12.8-x64.tar.gz cudart-llama-b12858-bin-ubuntu-cuda-12.8-x64.tar.gz; do
+  [ -f "$FILE.done" ] || { curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$FILE" "https://github.com/ggml-org/llama.cpp/releases/download/b12858/$FILE" && mkdir -p llama-cuda && tar -xzf "$FILE" -C llama-cuda --strip-components=1 && touch "$FILE.done" && rm "$FILE"; }
+done
+ls llama-cuda/llama-cli llama-cuda/libcudart.so.12
+```
+
+## L3. Check that llama.cpp sees your GPU
+
+First prove the program starts:
+
+```bash
+./llama-cuda/llama-cli --version
+```
+
+Then ask which devices it can use:
+
+```bash
+./llama-cuda/llama-cli --list-devices
+```
+
+You should see a line that starts with `CUDA0:` followed by your GPU's name.
+
+## L4. Get a model
+
+That machine needs its own copy of the model: Qwen2.5-7B-Instruct, Q4_K_M, the same file the Windows steps use. It is 4.7 GB, so check the free space first (the `Avail` column should show at least 6):
+
+```bash
+df -h "$HOME"
+```
+
+This downloads it, skips the download when the file is already complete, and continues one that stopped half way:
+
+```bash
+MODEL="$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+if [ -f "$MODEL" ] && [ "$(stat -c%s "$MODEL")" -gt 4600000000 ]; then echo "The model is already here: nothing to download."
+else curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$MODEL" "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf"; fi
+ls -lh "$MODEL"
+```
+
+## L5. Run it once
+
+Ask the model one question. `-ngl 99` puts all of its layers on the GPU, `-st` makes it answer once and stop, and `-n 120` limits the answer's length:
+
+```bash
+./llama-cuda/llama-cli -m "$MODEL" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+Read the two speeds at the end. Now run it again while asking the driver once a second how busy the GPU is:
+
+```bash
+nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits -l 1 > gpu-load.txt &
+WATCH=$!
+./llama-cuda/llama-cli -m "$MODEL" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?" > /dev/null 2>&1
+kill $WATCH
+echo "Peak GPU load: $(sort -n gpu-load.txt | tail -1) %"
+```
+
+Finally, run the same question on the processor alone (`-ngl 0 -dev none` keeps the work off the GPU) and compare the two speeds:
+
+```bash
+./llama-cuda/llama-cli -m "$MODEL" -ngl 0 -dev none -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+## L6. Measure its speed
+
+The same two tests as everywhere in this module: `pp512` reads a 512-token prompt and `tg128` writes 128 tokens, each twice and averaged. The first command saves the data to a file:
+
+```bash
+./llama-cuda/llama-bench -m "$MODEL" -ngl 99 -p 512 -n 128 -r 2 -o jsonl 2>/dev/null > results-nvidia-linux.jsonl
+wc -l results-nvidia-linux.jsonl
+```
+
+Show the two numbers from the saved file, in tokens per second:
+
+```bash
+sed -E 's/.*"n_prompt": *([0-9]+).*"n_gen": *([0-9]+).*"avg_ts": *([0-9.]+).*/\1 \2 \3/' results-nvidia-linux.jsonl | awk '{ printf "%s  %.1f\n", ($2 > 0 ? "tg" $2 : "pp" $1), $3 }'
+```
+
+## L7. Serve it to other programs
+
+`llama-server` loads the model once and answers HTTP requests. Start it (it keeps running until you stop it, and listens on that machine only):
+
+```bash
+./llama-cuda/llama-server -m "$MODEL" -ngl 99 -c 8192 --host 127.0.0.1 --port 8080
+```
+
+When it says it is ready, check its health from a second terminal on that machine:
+
+```bash
+curl -s http://127.0.0.1:8080/health; echo
+```
+
+Then send it a chat request, the same way any program would:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"local","messages":[{"role":"user","content":"Say hello in five words."}],"max_tokens":40}'; echo
+```
+
+The answer comes back as JSON: the model's words are in `content`.
+
+## L8. Stop the server
+
+The server keeps the model in the GPU's memory for as long as it runs. When you are done, stop it: press the red **Stop it** button below, or the red bar at the top of the page. Then check that no server is left:
+
+```bash
+sleep 2
+if pgrep -x llama-server > /dev/null; then echo "A llama-server is still running."; else echo "No llama-server is running: the GPU memory is free."; fi
+```
+
+On a rented pod, also remove the pod when you have finished: it costs money for as long as it exists, running a server or not. To give disk space back on your own machine, delete the folder `local-ai-learning` in its home folder.
+
+## What you learned
+
+- how to read an NVIDIA GPU's name, memory and CUDA version on Linux
+- how to choose the llama.cpp build that matches the driver
+- how to check that `llama.cpp` sees the GPU as `CUDA0`
+- how to run a model, read its two speeds and confirm the GPU is doing the work
+- how to benchmark with `pp512` and `tg128` and keep the result in a file
+- how to serve a model over HTTP and stop the server again
 
 ## C1. Measure the NVIDIA GPU the same way
 

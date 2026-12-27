@@ -4,7 +4,7 @@
   const tabs = [...document.querySelectorAll('.grptabs [data-tab]')];
   if (!tabs.length) return;
   const lesson = document.body.dataset.lesson, KEY = 'nvl-tab:' + lesson, H = window.__HELPER;
-  const secs = [...document.querySelectorAll('section.sec[data-group]')];
+  const secs = [...document.querySelectorAll('section.sec[data-group], .mactarget[data-group], .allres[data-group]')];
   const ids = tabs.map((t) => t.dataset.tab);
   let active = null;
   try { active = localStorage.getItem(KEY); } catch { /* private mode */ }
@@ -39,7 +39,9 @@
     active = id;
     try { localStorage.setItem(KEY, id); } catch { /* ignore */ }
     for (const t of tabs) { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.classList.toggle('on', on); }
-    for (const s of secs) s.classList.toggle('grp-off', s.dataset.group !== id);
+    const os = document.body.dataset.os || 'win';
+    for (const s of secs) s.classList.toggle('grp-off', s.dataset.group !== id || (!!s.dataset.os && s.dataset.os !== os));
+    for (const li of document.querySelectorAll('.side li[data-os]')) li.hidden = li.dataset.os !== os;
     for (const li of document.querySelectorAll('li.grp')) { const on = li.dataset.grp === id; li.classList.toggle('open', on); li.querySelector('.grp-h').setAttribute('aria-expanded', String(on)); }
     document.dispatchEvent(new Event('nvl:group'));
     showNote();
@@ -51,6 +53,23 @@
   tabs.forEach((t) => t.addEventListener('click', () => apply(t.dataset.tab)));
   document.querySelectorAll('.grp-h').forEach((b) => b.addEventListener('click', () => apply(b.closest('li.grp').dataset.grp)));
   window.addEventListener('hashchange', fromHash);
+  document.addEventListener('isw:os', () => apply(active));
   document.addEventListener('isw:ran', refreshNotes);
-  apply(active); fromHash(); refreshNotes();
+  // Tabs the setup does not allow are greyed out, with the reason. Read online (no helper), every tab stays readable.
+  async function allowed() {
+    if (!H) return;
+    let list = [];
+    try { list = (await (await fetch('/api/tabs', { headers: { 'x-helper-token': H.token } })).json()).lessons || []; } catch { return; }
+    for (const t of tabs) {
+      const a = list.find((x) => x.id === t.dataset.tab);
+      if (!a) continue;
+      t.disabled = !a.ok; t.title = a.why;
+      const head = document.querySelector('li.grp[data-grp="' + t.dataset.tab + '"] .grp-h');
+      if (head) { head.disabled = !a.ok; head.title = a.why; }
+    }
+    const first = tabs.find((t) => !t.disabled && t.dataset.tab !== 'common') || tabs.find((t) => !t.disabled);
+    if (first && tabs.find((t) => t.dataset.tab === active)?.disabled) apply(first.dataset.tab);
+  }
+  document.addEventListener('isw:ran', allowed);
+  apply(active); fromHash(); refreshNotes(); allowed();
 })();

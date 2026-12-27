@@ -338,6 +338,254 @@
     "s2-get-the-model.c2": {
       "cwd": "{{LAB}}\\module-0",
       "timeoutSec": 60
+    },
+    "m1-meet-your-mac-gpu.c1": {
+      "where": "mac",
+      "timeoutSec": 60
+    },
+    "m1-meet-your-mac-gpu.c2": {
+      "where": "mac",
+      "timeoutSec": 60
+    },
+    "m2-choose-and-get-the-right-llamacpp-build.c1": {
+      "where": "mac",
+      "timeoutSec": 60
+    },
+    "m2-choose-and-get-the-right-llamacpp-build.c2": {
+      "where": "mac",
+      "timeoutSec": 900,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "note": "A small download."
+    },
+    "m3-check-that-llamacpp-sees-your-mac-gpu.c1": {
+      "where": "mac",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "m3-check-that-llamacpp-sees-your-mac-gpu.c2": {
+      "where": "mac",
+      "timeoutSec": 120,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "m4-get-a-model.c1": {
+      "where": "mac",
+      "timeoutSec": 60
+    },
+    "m4-get-a-model.c2": {
+      "where": "mac",
+      "timeoutSec": 3600,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "note": "4.7 GB the first time."
+    },
+    "m5-run-it-once.c1": {
+      "where": "mac",
+      "timeoutSec": 300,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "m5-run-it-once.c2": {
+      "where": "mac",
+      "timeoutSec": 300,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "m5-run-it-once.c3": {
+      "where": "mac",
+      "timeoutSec": 600,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "m6-measure-its-speed.c1": {
+      "where": "mac",
+      "timeoutSec": 900,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "m6-measure-its-speed.c2": {
+      "where": "mac",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "m7-serve-it-to-other-programs.c1": {
+      "where": "mac",
+      "background": true,
+      "name": "llama-server-mac",
+      "readyUrl": "http://127.0.0.1:8080/health",
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ],
+      "note": "Starts the server on the Mac and leaves it running. Press Stop when you are done."
+    },
+    "m7-serve-it-to-other-programs.c2": {
+      "where": "mac",
+      "timeoutSec": 30,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the previous step and wait until it says ready."
+        }
+      ]
+    },
+    "m7-serve-it-to-other-programs.c3": {
+      "where": "mac",
+      "timeoutSec": 120,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the step above first."
+        }
+      ]
+    },
+    "m8-stop-the-server.c1": {
+      "where": "mac",
+      "timeoutSec": 60,
+      "stopFirst": "llama-server-mac"
+    },
+    "l1-meet-your-nvidia-gpu-on-linux.c1": {
+      "where": "nv",
+      "timeoutSec": 60
+    },
+    "l1-meet-your-nvidia-gpu-on-linux.c2": {
+      "where": "nv",
+      "timeoutSec": 60
+    },
+    "l2-choose-and-get-the-right-llamacpp-build.c1": {
+      "where": "nv",
+      "timeoutSec": 60
+    },
+    "l2-choose-and-get-the-right-llamacpp-build.c2": {
+      "where": "nv",
+      "timeoutSec": 1800,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "note": "About 800 MB the first time."
+    },
+    "l3-check-that-llamacpp-sees-your-gpu.c1": {
+      "where": "nv",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "l3-check-that-llamacpp-sees-your-gpu.c2": {
+      "where": "nv",
+      "timeoutSec": 120,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "l4-get-a-model.c1": {
+      "where": "nv",
+      "timeoutSec": 60
+    },
+    "l4-get-a-model.c2": {
+      "where": "nv",
+      "timeoutSec": 3600,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "note": "4.7 GB the first time."
+    },
+    "l5-run-it-once.c1": {
+      "where": "nv",
+      "timeoutSec": 600,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "l5-run-it-once.c2": {
+      "where": "nv",
+      "timeoutSec": 600,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "l5-run-it-once.c3": {
+      "where": "nv",
+      "timeoutSec": 900,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "l6-measure-its-speed.c1": {
+      "where": "nv",
+      "timeoutSec": 900,
+      "long": true,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ]
+    },
+    "l6-measure-its-speed.c2": {
+      "where": "nv",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "l7-serve-it-to-other-programs.c1": {
+      "where": "nv",
+      "background": true,
+      "name": "llama-server-nv",
+      "readyUrl": "http://127.0.0.1:8080/health",
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\""
+      ],
+      "note": "Starts the server on that machine and leaves it running. Press Stop when you are done."
+    },
+    "l7-serve-it-to-other-programs.c2": {
+      "where": "nv",
+      "timeoutSec": 30,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the previous step and wait until it says ready."
+        }
+      ]
+    },
+    "l7-serve-it-to-other-programs.c3": {
+      "where": "nv",
+      "timeoutSec": 120,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the step above first."
+        }
+      ]
+    },
+    "l8-stop-the-server.c1": {
+      "where": "nv",
+      "timeoutSec": 60,
+      "stopFirst": "llama-server-nv"
     }
   },
   "sections": {
@@ -346,11 +594,11 @@
         "q": "Before you start: which do you think is the slowest part of running a model, reading your question or writing the answer?",
         "expect": "Writing the answer. Reading the question happens in one big parallel pass; writing happens one word-piece (token) at a time. You will measure both in step 6."
       },
-      "explain": "A model is just a big file of numbers. Running it means doing a lot of arithmetic on those numbers, and a GPU does that arithmetic in parallel far faster than a CPU. Every GPU vendor puts the same kind of stack between your question and the hardware: `llama.cpp`, a library that talks to the GPU (CUDA on NVIDIA, Vulkan on Intel), the driver, then the GPU. Each vendor tab draws its own version in step 1. When something fails, it is almost always one layer, and this module teaches you to tell which.\n\nDo the **Common** tab once, then the tab for your GPU. The two vendor tabs have the same eight steps, so nothing is lost if you only have one of the GPUs.",
+      "explain": "A model is just a big file of numbers. Running it means doing a lot of arithmetic on those numbers, and a GPU does that arithmetic in parallel far faster than a CPU. Every GPU vendor puts the same kind of stack between your question and the hardware: `llama.cpp`, a library that talks to the GPU (CUDA on NVIDIA, Vulkan on Intel, Metal on a Mac), the driver, then the GPU. Each vendor tab draws its own version in step 1. When something fails, it is almost always one layer, and this module teaches you to tell which.\n\nDo the **Common** tab once, then the tab for your GPU. The NVIDIA, Intel and Mac tabs have the same eight steps, so nothing is lost if you only have one of them. The Mac tab does not need Common.",
       "watch": [
         "This PC may have **two graphics chips**, for example an NVIDIA GPU and a small Intel one that draws the screen. Each tab uses only its own vendor's chip: the CUDA build in the NVIDIA tab cannot see the Intel one, and the Vulkan build in the Intel tab is pinned to the Intel one by name. That is correct, not a fault."
       ],
-      "sourceHash": "8a0be5cb2aa2"
+      "sourceHash": "b344db3b46f8"
     },
     "s1-make-the-module-folder": {
       "predict": {
@@ -976,6 +1224,480 @@
         }
       ],
       "sourceHash": "af414721ee4c"
+    },
+    "m1-meet-your-mac-gpu": {
+      "predict": {
+        "q": "Does a Mac GPU have memory of its own?",
+        "expect": "No. It shares the computer's memory with the processor, which is called unified memory."
+      },
+      "explain": "On an Apple chip the processor and the GPU are one chip and use one pool of memory. So the model can be as large as the memory allows, but everything else on the Mac is using the same pool.",
+      "checks": [
+        {
+          "q": "What decides how large a model this Mac can run?",
+          "choices": [
+            "The GPU's own memory",
+            "The computer's memory, shared with everything else",
+            "The disk size only",
+            "The number of GPU cores"
+          ],
+          "answer": 1,
+          "why": "There is no separate GPU memory; the model lives in the shared memory."
+        }
+      ],
+      "sourceHash": "024d83519c86"
+    },
+    "m2-choose-and-get-the-right-llamacpp-build": {
+      "predict": {
+        "q": "How many llama.cpp builds do you expect to choose from on an Apple chip?",
+        "expect": "One: every Apple chip uses Metal, which is part of macOS."
+      },
+      "explain": "On a PC you picked a build to match the driver. On a Mac the GPU library, Metal, comes with macOS, so one build fits.",
+      "checks": [
+        {
+          "q": "Why is there no CUDA step on a Mac?",
+          "choices": [
+            "CUDA is NVIDIA's; the Mac uses Metal",
+            "CUDA is already installed",
+            "Macs have no GPU",
+            "llama.cpp installs it later"
+          ],
+          "answer": 0,
+          "why": "CUDA runs on NVIDIA GPUs only."
+        }
+      ],
+      "sourceHash": "154008be18b2"
+    },
+    "m3-check-that-llamacpp-sees-your-mac-gpu": {
+      "predict": {
+        "q": "Under which name will llama.cpp list the GPU?",
+        "expect": "`MTL0`: Metal device number 0."
+      },
+      "explain": "`--list-devices` shows what llama.cpp can put work on. If the Metal line is there, the next steps can use the GPU.",
+      "checks": [
+        {
+          "q": "What does MTL stand for here?",
+          "choices": [
+            "Model loader",
+            "Metal",
+            "Memory limit",
+            "Multi-thread"
+          ],
+          "answer": 1,
+          "why": "MTL is the short name for Metal."
+        }
+      ],
+      "sourceHash": "85dc9e6d99e8"
+    },
+    "m4-get-a-model": {
+      "predict": {
+        "q": "The PC tabs already downloaded this model. Does the Mac need it again?",
+        "expect": "Yes, when the Mac is another computer: the program reads the file from its own disk."
+      },
+      "explain": "It is the very same file as on the PC, which is what lets you set the Mac's numbers beside the others.",
+      "watch": [
+        "This is 4.7 GB on the Mac's disk. Check the free space first."
+      ],
+      "checks": [
+        {
+          "q": "The download stopped half way. What happens when you run the step again?",
+          "choices": [
+            "It starts over",
+            "It continues where it stopped",
+            "It fails",
+            "It deletes the file"
+          ],
+          "answer": 1,
+          "why": "`-C -` tells curl to continue."
+        }
+      ],
+      "sourceHash": "57dba7791da4"
+    },
+    "m5-run-it-once": {
+      "predict": {
+        "q": "What will the GPU load do while the model answers?",
+        "expect": "Jump well above idle, close to 100 %."
+      },
+      "explain": "The second command proves the GPU did the work, rather than trusting the flag. The third keeps the work on the processor, so you can see what the GPU bought you.",
+      "checks": [
+        {
+          "q": "Which option keeps the work off the GPU?",
+          "choices": [
+            "-st",
+            "-n 120",
+            "-ngl 0 -dev none",
+            "-m"
+          ],
+          "answer": 2,
+          "why": "No layers on the GPU and no device."
+        }
+      ],
+      "sourceHash": "f7868cfab349"
+    },
+    "m6-measure-its-speed": {
+      "predict": {
+        "q": "Which number will be larger, pp512 or tg128?",
+        "expect": "pp512, by far: reading a prompt is done many tokens at once."
+      },
+      "explain": "Keep both numbers. They come from the same model and the same two tests as the PC tabs.",
+      "checks": [
+        {
+          "q": "What does tg128 measure?",
+          "choices": [
+            "Reading 128 tokens",
+            "Writing 128 tokens",
+            "128 threads",
+            "Model size"
+          ],
+          "answer": 1,
+          "why": "tg is token generation."
+        }
+      ],
+      "sourceHash": "3bff41879ea3"
+    },
+    "m7-serve-it-to-other-programs": {
+      "predict": {
+        "q": "When the Mac is reached over SSH, can your PC's browser open this server?",
+        "expect": "No. It listens on the Mac's own address, 127.0.0.1, so only programs on the Mac reach it."
+      },
+      "explain": "The health check and the chat request run on the Mac itself, whether you sit at it or reach it over SSH.",
+      "watch": [
+        "The server holds about 5 GB of the Mac's memory until you stop it."
+      ],
+      "checks": [
+        {
+          "q": "Who can connect to a server bound to 127.0.0.1 on the Mac?",
+          "choices": [
+            "Anyone on your network",
+            "Only programs on that Mac",
+            "Only your PC",
+            "Anyone on the internet"
+          ],
+          "answer": 1,
+          "why": "127.0.0.1 is the machine itself."
+        }
+      ],
+      "sourceHash": "a1cc16c309d1"
+    },
+    "m8-stop-the-server": {
+      "predict": {
+        "q": "What should the last command report?",
+        "expect": "That no llama-server is running."
+      },
+      "explain": "Ending the program gives its memory back to the rest of the Mac.",
+      "checks": [
+        {
+          "q": "Why stop the server on a Mac in particular?",
+          "choices": [
+            "It shares memory with everything else",
+            "It deletes the model otherwise",
+            "macOS stops working",
+            "It costs money"
+          ],
+          "answer": 0,
+          "why": "Unified memory: what the model holds, other programs cannot use."
+        }
+      ],
+      "sourceHash": "4a33799ae10e"
+    },
+    "what-you-learned-2": {
+      "evidence": [
+        {
+          "label": "you read your Mac's chip and memory",
+          "block": "m1-meet-your-mac-gpu.c2",
+          "contains": [
+            "unified memory"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp downloaded and unpacked",
+          "block": "m2-choose-and-get-the-right-llamacpp-build.c2",
+          "contains": [
+            "llama-cli"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp can see your GPU",
+          "block": "m3-check-that-llamacpp-sees-your-mac-gpu.c2",
+          "contains": [
+            "MTL0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is on disk",
+          "block": "m4-get-a-model.c2",
+          "contains": [
+            ".gguf"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the GPU did the work",
+          "block": "m5-run-it-once.c2",
+          "contains": [
+            "Peak GPU load"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured pp512 and tg128",
+          "block": "m6-measure-its-speed.c2",
+          "contains": [
+            "pp512",
+            "tg128"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called the server like a hosted API",
+          "block": "m7-serve-it-to-other-programs.c3",
+          "contains": [
+            "content"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "Seven ticks are your proof that the build, the model and the server all work on the Mac.",
+      "sourceHash": "3cc7747f6429"
+    },
+    "l1-meet-your-nvidia-gpu-on-linux": {
+      "predict": {
+        "q": "What does the CUDA version in the header of nvidia-smi tell you?",
+        "expect": "The newest CUDA the installed driver can run."
+      },
+      "explain": "The driver decides which builds can run; a build made for an older or equal CUDA version works.",
+      "checks": [
+        {
+          "q": "The header shows CUDA 13.0. Which build can run?",
+          "choices": [
+            "Only a 13.0 build",
+            "A 12.8 build, among others",
+            "None",
+            "Only a Windows build"
+          ],
+          "answer": 1,
+          "why": "A driver runs builds made for its CUDA version or an older one."
+        }
+      ],
+      "sourceHash": "00f944120deb"
+    },
+    "l2-choose-and-get-the-right-llamacpp-build": {
+      "predict": {
+        "q": "Can the Windows program from the other steps run here?",
+        "expect": "No: Linux needs its own build."
+      },
+      "explain": "The same source is built once per operating system and GPU library.",
+      "checks": [
+        {
+          "q": "Why are two files downloaded?",
+          "choices": [
+            "One is a backup",
+            "The program and the CUDA runtime libraries it needs",
+            "One is the model",
+            "One is for the processor"
+          ],
+          "answer": 1,
+          "why": "The second file holds the CUDA runtime that sits next to the program."
+        }
+      ],
+      "sourceHash": "3fb0f0532871"
+    },
+    "l3-check-that-llamacpp-sees-your-gpu": {
+      "predict": {
+        "q": "What will the device be called?",
+        "expect": "CUDA0."
+      },
+      "explain": "llama.cpp numbers the CUDA devices from 0.",
+      "checks": [
+        {
+          "q": "No CUDA device is listed. What is the likeliest reason?",
+          "choices": [
+            "The model is missing",
+            "The driver or the CUDA libraries are not found",
+            "The disk is slow",
+            "The server is not running"
+          ],
+          "answer": 1,
+          "why": "Without the driver and runtime the GPU cannot be reached."
+        }
+      ],
+      "sourceHash": "c6df2347b9f1"
+    },
+    "l4-get-a-model": {
+      "predict": {
+        "q": "This PC may already have the model. Does the Linux machine need it again?",
+        "expect": "Yes, when it is another machine: the program reads the file from its own disk."
+      },
+      "explain": "It is the very same file as the Windows steps use, which is what lets you set the numbers side by side.",
+      "checks": [
+        {
+          "q": "The download stopped half way. What happens when you run the step again?",
+          "choices": [
+            "It starts over",
+            "It continues where it stopped",
+            "It fails",
+            "It deletes the file"
+          ],
+          "answer": 1,
+          "why": "`-C -` tells curl to continue."
+        }
+      ],
+      "watch": [
+        "This is 4.7 GB on that machine. Check the free space first."
+      ],
+      "sourceHash": "be664d2cbd9e"
+    },
+    "l5-run-it-once": {
+      "predict": {
+        "q": "How busy will the GPU be while it answers?",
+        "expect": "Close to 100 %."
+      },
+      "explain": "With all layers on the GPU the card does almost all the arithmetic.",
+      "checks": [
+        {
+          "q": "What keeps the last run off the GPU?",
+          "choices": [
+            "-st",
+            "-n 120",
+            "-ngl 0 -dev none",
+            "-p"
+          ],
+          "answer": 2,
+          "why": "No layers are placed on the GPU and no device is offered."
+        }
+      ],
+      "sourceHash": "d0759546942f"
+    },
+    "l6-measure-its-speed": {
+      "predict": {
+        "q": "Which is faster, pp512 or tg128?",
+        "expect": "pp512, by far."
+      },
+      "explain": "Reading a prompt can be done for many tokens at once; writing is one token after another.",
+      "checks": [
+        {
+          "q": "What does tg128 measure?",
+          "choices": [
+            "Reading 512 tokens",
+            "Writing 128 tokens",
+            "Loading the model",
+            "Disk speed"
+          ],
+          "answer": 1,
+          "why": "tg is text generation: 128 new tokens."
+        }
+      ],
+      "sourceHash": "00015f287388"
+    },
+    "l7-serve-it-to-other-programs": {
+      "predict": {
+        "q": "Can your own PC open this server when it runs on another machine?",
+        "expect": "No: it listens on that machine only."
+      },
+      "explain": "`127.0.0.1` means this machine. Reaching it from elsewhere needs a tunnel or a different, protected, address.",
+      "checks": [
+        {
+          "q": "Who can reach a server listening on 127.0.0.1?",
+          "choices": [
+            "Anyone on the internet",
+            "Only programs on that machine",
+            "Only the GPU",
+            "Only Windows programs"
+          ],
+          "answer": 1,
+          "why": "Only programs on that machine can connect."
+        }
+      ],
+      "watch": [
+        "Do not change the address to 0.0.0.0 on a rented machine without protecting the server: anyone could use it."
+      ],
+      "sourceHash": "677a81af64b4"
+    },
+    "l8-stop-the-server": {
+      "predict": {
+        "q": "What should the last command report?",
+        "expect": "That no llama-server is running."
+      },
+      "explain": "Ending the program gives the GPU memory back.",
+      "checks": [
+        {
+          "q": "You stopped the server on a rented pod. Does the pod still cost money?",
+          "choices": [
+            "No",
+            "Yes, until the pod is removed",
+            "Only while you are logged in",
+            "Only for the disk, never the GPU"
+          ],
+          "answer": 1,
+          "why": "A rented pod is billed for as long as it exists."
+        }
+      ],
+      "sourceHash": "121db2022984"
+    },
+    "what-you-learned-3": {
+      "evidence": [
+        {
+          "label": "you read the GPU's name and memory",
+          "block": "l1-meet-your-nvidia-gpu-on-linux.c2",
+          "contains": [
+            "NVIDIA"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp downloaded and unpacked",
+          "block": "l2-choose-and-get-the-right-llamacpp-build.c2",
+          "contains": [
+            "llama-cli"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp can see your GPU",
+          "block": "l3-check-that-llamacpp-sees-your-gpu.c2",
+          "contains": [
+            "CUDA0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is on disk",
+          "block": "l4-get-a-model.c2",
+          "contains": [
+            ".gguf"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the GPU did the work",
+          "block": "l5-run-it-once.c2",
+          "contains": [
+            "Peak GPU load"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured pp512 and tg128",
+          "block": "l6-measure-its-speed.c2",
+          "contains": [
+            "pp512",
+            "tg128"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called the server like a hosted API",
+          "block": "l7-serve-it-to-other-programs.c3",
+          "contains": [
+            "content"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "Seven ticks are your proof that the build, the model and the server all work on that machine.",
+      "sourceHash": "975493a29806"
     }
   },
   "recap": {
@@ -1046,11 +1768,11 @@
         "s1-make-the-module-folder",
         "s2-get-the-model"
       ],
-      "hint": "Common is done once, whichever GPU you have. A PC with only an NVIDIA GPU or only an Intel GPU does Common, then its own tab."
+      "hint": "Common is for the Local NVIDIA and Intel steps, done once. The Mac tab and the Linux steps do not need it."
     },
     {
       "id": "nvidia",
-      "title": "NVIDIA (Local)",
+      "title": "NVIDIA (Local, SSH or RunPod)",
       "vendor": true,
       "recap": true,
       "sections": [
@@ -1064,7 +1786,19 @@
         "8-stop-the-server",
         "what-you-learned"
       ],
-      "hint": "The NVIDIA tab has the same eight steps as the Intel tab. It needs Common (the folder and the model) done first."
+      "hint": "Choose below where the NVIDIA steps run. Local on Windows needs Common (the folder and the model) done first; the Linux steps (SSH or RunPod) do not.",
+      "target": "nvidia",
+      "linux": [
+        "l1-meet-your-nvidia-gpu-on-linux",
+        "l2-choose-and-get-the-right-llamacpp-build",
+        "l3-check-that-llamacpp-sees-your-gpu",
+        "l4-get-a-model",
+        "l5-run-it-once",
+        "l6-measure-its-speed",
+        "l7-serve-it-to-other-programs",
+        "l8-stop-the-server",
+        "what-you-learned-3"
+      ]
     },
     {
       "id": "intel",
@@ -1082,6 +1816,24 @@
         "what-you-learned-1"
       ],
       "hint": "The Intel tab has the same eight steps as the NVIDIA tab. It needs Common (the folder and the model) done first, and nothing from the NVIDIA tab."
+    },
+    {
+      "id": "mac",
+      "title": "Mac (Local or SSH)",
+      "vendor": true,
+      "target": "mac",
+      "sections": [
+        "m1-meet-your-mac-gpu",
+        "m2-choose-and-get-the-right-llamacpp-build",
+        "m3-check-that-llamacpp-sees-your-mac-gpu",
+        "m4-get-a-model",
+        "m5-run-it-once",
+        "m6-measure-its-speed",
+        "m7-serve-it-to-other-programs",
+        "m8-stop-the-server",
+        "what-you-learned-2"
+      ],
+      "hint": "The Mac tab has the same eight steps. It runs on the Mac you choose below and needs nothing from the Common tab or your PC's GPU."
     },
     {
       "id": "compare",

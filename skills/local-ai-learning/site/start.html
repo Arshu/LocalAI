@@ -132,16 +132,72 @@ figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-siz
 .side li.grp{list-style:none;margin-top:6px}.side .grp-h{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #d5dbe3;padding:5px 2px;font-weight:700;font-size:13px;color:#33414f;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
 .side .grp-h::before{content:"\25B8";display:inline-block;width:1em}.side li.grp.open>.grp-h::before{content:"\25BE"}
 .side .grp-l{display:none;margin:4px 0 0;padding-left:0;list-style:none}.side li.grp.open>.grp-l{display:block}
+
+/* ---- settings cards: the SSH computers, the Mac chooser and the walkthrough picker share these ---- */
+.ui{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.ui [hidden]{display:none!important}
+.ui-title{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+body.menu .ui h2.ui-title{margin:0}
+.ui-sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ui-label{display:block;margin:18px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:6px 16px;border-radius:7px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px;grid-column:span 12;font-size:13px;font-weight:600}
+.field.w6{grid-column:span 6}.field.w5{grid-column:span 5}.field.w4{grid-column:span 4}.field.w3{grid-column:span 3}
+.field small{font-weight:400;color:var(--muted);font-size:12.5px}
+.ui input[type=text],.ui input[type=password],.ui input[type=number],.ui select{width:100%;height:40px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ui input:focus,.ui select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.ui select:disabled,.ui input:disabled{opacity:.55}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.ui .btn{margin:0;height:40px;display:inline-flex;align-items:center;padding:0 20px;font-weight:600}
+.macstate,.rec-line{margin:16px 0 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.macstate:empty,.rec-line:empty{display:none}
+.macstate.good{background:var(--expl-bg);border-color:var(--expl-line)}
+.macstate.bad{background:var(--warn-bg);border-color:var(--warn-line)}
+.rows{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows:empty{display:none}
+.rows>li,.rows>.row-opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:11px 14px;border-top:1px solid var(--line);margin:0}
+.rows>:first-child{border-top:0}
+.rows .name{font-weight:600;font-size:14.5px}.rows .desc{grid-column:2;color:var(--muted);font-size:13px;line-height:1.45}
+.rows .side-act{grid-column:3;grid-row:1 / span 2}
+.rows input[type=checkbox],.rows input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.row-opt{cursor:pointer}.row-opt.off{cursor:default;background:var(--bg)}.row-opt.off .name{color:var(--muted)}
+.row-opt select{min-width:190px;height:34px}
+.rows .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);justify-self:center}
+.quiet{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.quiet:hover{color:var(--bad);border-color:var(--bad)}
+.ui-foot{margin:14px 0 0;font-size:13px}
+.mactarget.grp-off{display:none}
+@media (max-width:640px){.field.w6,.field.w5,.field.w4,.field.w3{grid-column:span 12}.ui{padding:16px}.rows>li,.rows>.row-opt{grid-template-columns:22px minmax(0,1fr)}.rows .side-act{grid-column:2;grid-row:auto;margin-top:6px}}
+.podpanel{margin-top:4px}.podpanel .fields{margin-top:0}.podsays{margin:0;font-size:14px}.side li[hidden]{display:none}
+.allres.grp-off{display:none}.restable{margin-top:14px;overflow-x:auto;font-size:14px}
+.restable table{width:100%;border-collapse:collapse}.restable th,.restable td{padding:8px 10px;text-align:left;border-top:1px solid var(--line)}.restable th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
+.rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="start.html" class="on">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html" class="on">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <main class="wrap"><p class="eyebrow">Local AI Learning</p><h1>Check my PC</h1>
 <p class="lead">Before the lessons, a quick look at this computer: Windows, your GPU (NVIDIA, Intel or both) and its driver, which Module 0 parts this PC can run, memory, disk space, internet and a few tools. Each problem comes with what to do about it.</p>
 <div id="app"></div></main>
-<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return;
+<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
 window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  if (!v.pod) { pod.hidden = true; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. ";
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
 const bg = document.getElementById("bgbar");
 async function pollBg() { if (!bg) return; let all = {}; try { all = await (await fetch("/api/bg/status", { headers: hd })).json(); } catch (e) { return; }
   const live = Object.entries(all).filter((e) => e[1].running);

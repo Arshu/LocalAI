@@ -93,7 +93,8 @@
   const H = window.__HELPER;
   const banner = document.getElementById('helper-banner');
   let helper = null;
-  let ready = false;
+  let ready = false;      // this PC passed its check
+  let macReady = false;   // the chosen Mac passed its check
   const call = (p, method = 'GET', body) => fetch(p, { method, headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const fill = (t) => (helper ? t.replaceAll('{{LAB}}', helper.lab).replaceAll('{{WORKSPACE}}', helper.workspace) : t);
 
@@ -107,18 +108,164 @@
     else say('Ready. The steps in this lesson run on <strong>' + where + '</strong>, not in your Windows PowerShell. <a href="server.html">Change the server</a>.');
   }
 
-  async function initHelper() {
-    if (!H) { say('Read-only view: you can read, answer and copy here. To <strong>run</strong> the commands on your PC, open this lesson from the workshop launcher.', 'info'); return; }
-    try { helper = await (await call('/api/state')).json(); } catch { say('The workshop helper is not answering. Start the lesson again from the launcher.', 'bad'); return; }
-    const d = helper.doctor, mine = d && d.lessons ? d.lessons[lesson] : null;
-    if (!d) { say('Before you can run anything, <a href="start.html">check your PC</a> (it takes about 10 seconds).', 'warn'); return; }
-    if (mine && !mine.ok) { say('Your PC check found something that blocks this lesson (' + mine.blockedBy.join(', ') + '). <a href="start.html">See what to fix</a>.', 'bad'); return; }
-    if (document.body.dataset.server === '1') await sayServer(); else say('Ready. Commands you run here run on <strong>this PC</strong>, in your workspace folder <code>' + helper.lab + '</code>. Nothing is put on the Desktop. <button type="button" class="linkbtn" id="resetwin">Start a fresh PowerShell window</button>', 'good');
-    ready = true;
-    const resetWin = document.getElementById('resetwin');
-    if (resetWin) resetWin.addEventListener('click', async () => { await call('/api/reset', 'POST', { session: 1 }); await call('/api/reset', 'POST', { session: 2 }); say('A fresh PowerShell window will be used for the next command (variables from earlier steps are gone).', 'info'); });
+  // ---- the Mac tab: Local or SSH (the SSH connection itself is set up on the Get set up page) ----
+  /** A chooser of saved computers; true when there is one to choose. */
+  function fillHosts(list, computers, chosen, none) {
+    list.textContent = '';
+    for (const x of computers) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.id + (x.system ? ' (' + x.system.split(',')[0] + ')' : ''); list.append(o); }
+    if (!computers.length) { const o = document.createElement('option'); o.textContent = none; list.append(o); }
+    if (computers.some((x) => x.id === chosen)) list.value = chosen;
+    return !!computers.length;
+  }
+
+  // ---- Compare: the table of every speed result ----
+  function initResults() {
+    const box = document.querySelector('.allres .restable');
+    if (!box || !helper) return;
+    const cell = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+    const load = async () => {
+      let rows = []; try { rows = (await (await call('/api/results')).json()).rows || []; } catch { return; }
+      if (!rows.length) { box.textContent = 'Nothing measured yet. Run a "Measure its speed" step on any tab.'; return; }
+      const table = document.createElement('table'), head = document.createElement('tr');
+      for (const t of ['Tab', 'Ran on', 'GPU or chip', 'pp512', 'tg128', 'Measured']) head.append(cell('th', t));
+      table.append(head);
+      const best = { pp: Math.max(...rows.map((r) => r.pp)), tg: Math.max(...rows.map((r) => r.tg)) };
+      for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.append(cell('td', r.tab + ' (' + r.backend + ')'), cell('td', r.where), cell('td', r.gpu), cell('td', r.pp.toFixed(1), r.pp === best.pp ? 'num best' : 'num'), cell('td', r.tg.toFixed(1), r.tg === best.tg ? 'num best' : 'num'), cell('td', new Date(r.at).toLocaleDateString()));
+        table.append(tr);
+      }
+      box.replaceChildren(table);
+    };
+    load();
+    document.addEventListener('isw:ran', load);
+  }
+
+  function initMac() {
+    const box = document.querySelector('.mactarget:not(.nvtarget)');
+    if (!box || !helper) return;
+    const state = box.querySelector('.macstate'), btn = box.querySelector('.maccheck');
+    const radio = (v) => box.querySelector(`input[name="macmode"][value="${v}"]`);
+    const list = box.querySelector('.machost');
+    const show = (m) => {
+      const has = fillHosts(list, (m.computers || []).filter((x) => /^macOS/.test(x.system || '')), m.computer, 'no Mac saved yet');
+      radio('local').disabled = !m.canLocal; radio('ssh').disabled = !has; list.disabled = !has;
+      box.querySelector('.maclocalwhy').textContent = m.canLocal ? 'This computer.' : 'Only when the workshop runs on a Mac.';
+      for (const v of ['local', 'ssh']) radio(v).closest('.row-opt').classList.toggle('off', radio(v).disabled);
+      if (m.mode && !radio(m.mode).disabled) radio(m.mode).checked = true;
+      btn.disabled = !m.mode;
+      macReady = !!m.ok;
+      const said = [...(m.notes || []), ...(m.problems || [])].join(' ');
+      state.className = 'macstate ' + (m.ok ? 'good' : (said ? 'bad' : ''));
+      state.textContent = m.ok ? 'Ready. The Mac steps run on ' + (m.mode === 'local' ? 'this Mac' : 'the Mac ' + m.computer) + '. ' + said
+        : said ? 'Not ready. ' + said : (has || m.canLocal ? 'Choose where the Mac steps run.' : 'Save your Mac on the Get set up page first.');
+    };
+    const pick = async () => {
+      const mode = box.querySelector('input[name="macmode"]:checked')?.value;
+      if (!mode) return;
+      btn.disabled = true; state.className = 'macstate'; state.textContent = 'Checking the Mac...';
+      try { const r = await (await call('/api/mac', 'POST', { mode, computer: list.disabled ? undefined : list.value })).json(); if (r.error) { state.className = 'macstate bad'; state.textContent = r.error; } else show(r); }
+      catch (e) { state.className = 'macstate bad'; state.textContent = 'The helper did not answer: ' + e.message; }
+      btn.disabled = false;
+      document.dispatchEvent(new Event('isw:ran'));
+    };
+    show(helper.mac || {});
+    for (const r of box.querySelectorAll('input[name="macmode"]')) r.addEventListener('change', pick);
+    list.addEventListener('change', () => { radio('ssh').checked = true; pick(); });
+    btn.addEventListener('click', pick);
+  }
+
+  // Run buttons: the Mac's steps show whenever the helper runs (it refuses until the Mac is checked), the PC's only after the PC check.
+  // ---- the NVIDIA tab: Local, SSH or a RunPod pod. The choice also says which steps show: Windows or Linux. ----
+  function initNvidia() {
+    const box = document.querySelector('.nvtarget');
+    if (!box || !helper) return;
+    const setOs = (os) => { document.body.dataset.os = os; document.dispatchEvent(new Event('isw:os')); };
+    const state = box.querySelector('.nvstate'), btn = box.querySelector('.maccheck'), list = box.querySelector('.nvhost');
+    const panel = box.querySelector('.podpanel'), podState = box.querySelector('.podstate'), gpu = box.querySelector('.podgpu'), start = box.querySelector('.podstart');
+    const radio = (v) => box.querySelector(`input[name="nvmode"][value="${v}"]`);
+    const picked = () => box.querySelector('input[name="nvmode"]:checked')?.value;
+    let view = helper.nvidia || {}, offers = [], timer = 0, armed = 0;
+    const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const say2 = (el, cls, text) => { el.className = 'macstate ' + (el === podState ? 'podstate ' : 'nvstate ') + cls; el.textContent = text; };
+    const pod = (rp) => {
+      const p = rp?.pod;
+      panel.hidden = picked() !== 'runpod' && !p;
+      box.querySelector('.podnew').hidden = !!p;
+      box.querySelector('.podlive').hidden = !p;
+      if (p) box.querySelector('.podsays').textContent = p.gpu + ' at $' + p.perHr.toFixed(2) + ' an hour. ' + (p.ready ? 'Ready.' : 'Starting: this takes a few minutes.') + ' Removed at ' + clock(p.until) + ' at the latest.';
+      clearTimeout(timer);
+      if (p && !p.ready) timer = setTimeout(async () => { view.runpod = await (await call('/api/runpod')).json(); if (view.runpod.pod?.ready && picked() === 'runpod') pick(); else pod(view.runpod); }, 10000);
+    };
+    const show = (m) => {
+      view = m;
+      const has = fillHosts(list, (m.computers || []).filter((x) => !/^macOS/.test(x.system || '')), m.computer, 'no Linux computer saved');
+      radio('local').disabled = !m.canLocal; radio('ssh').disabled = !has; list.disabled = !has; radio('runpod').disabled = !m.runpod?.source;
+      box.querySelector('.nvlocalwhy').textContent = !m.canLocal ? 'A Mac has no NVIDIA GPU.' : m.platform === 'win32' ? "This PC's NVIDIA GPU (Windows steps)." : "This computer's NVIDIA GPU (Linux steps).";
+      for (const v of ['local', 'ssh', 'runpod']) radio(v).closest('.row-opt').classList.toggle('off', radio(v).disabled);
+      if (m.mode && !radio(m.mode).disabled) radio(m.mode).checked = true;
+      setOs(m.os || 'win');
+      btn.disabled = !m.mode;
+      const said = [...(m.notes || []), ...(m.problems || [])].join(' ');
+      if (m.ok && m.os === 'win') say2(state, 'good', 'The Windows steps run on this PC.');
+      else if (m.ok) say2(state, 'good', 'Ready. The Linux steps run on ' + (m.mode === 'ssh' ? m.computer : m.mode === 'runpod' ? 'the RunPod pod' : 'this computer') + '. ' + said);
+      else say2(state, said ? 'bad' : '', said ? 'Not ready. ' + said : 'Choose where the NVIDIA steps run.');
+      pod(m.runpod);
+    };
+    async function pick() {
+      const mode = picked();
+      if (!mode) return;
+      if (mode === 'runpod') {
+        view.runpod = await (await call('/api/runpod')).json();
+        if (!view.runpod.pod?.ready) { pod(view.runpod); setOs('linux'); say2(state, '', view.runpod.pod ? 'Waiting for the pod to be ready.' : 'Start a pod first. The Linux steps are shown below to read.'); return; }
+      }
+      btn.disabled = true; say2(state, '', 'Checking...');
+      try { const r = await (await call('/api/nvidia', 'POST', { mode, computer: list.disabled ? undefined : list.value })).json(); if (r.error) say2(state, 'bad', r.error); else show(r); }
+      catch (e) { say2(state, 'bad', 'The helper did not answer: ' + e.message); }
+      btn.disabled = false;
+      document.dispatchEvent(new Event('isw:ran'));
+    }
+    show(view);
+    for (const r of box.querySelectorAll('input[name="nvmode"]')) r.addEventListener('change', async () => { pod(view.runpod); await pick(); if (picked() === 'runpod' && !view.runpod?.pod && !offers.length) box.querySelector('.podprices').click(); });
+    list.addEventListener('change', () => { radio('ssh').checked = true; pod(view.runpod); pick(); });
+    btn.addEventListener('click', pick);
+
+    box.querySelector('.podprices').addEventListener('click', async () => {
+      say2(podState, '', 'Asking RunPod...');
+      const r = await (await call('/api/runpod/offers', 'POST', {})).json();
+      if (r.error) return say2(podState, 'bad', r.error);
+      offers = r.offers; gpu.textContent = '';
+      for (const o of offers) { const el = document.createElement('option'); el.value = o.id; el.textContent = o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); gpu.append(el); }
+      gpu.disabled = !offers.length; start.disabled = !offers.length; start.textContent = 'Start a pod'; armed = 0;
+      say2(podState, '', offers.length ? 'Prices now. Nothing is rented yet.' : 'No suitable GPU is free right now. Try again later.');
+    });
+    // renting costs money: the first press says what it will cost, the second rents
+    start.addEventListener('click', async () => {
+      const o = offers.find((x) => x.id === gpu.value), minutes = Number(box.querySelector('.podmin').value);
+      if (!o) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (o.perHr * minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2(podState, '', 'Renting...');
+      const r = await (await call('/api/runpod/start', 'POST', { gpu: o.id, minutes, maxPerHr: o.perHr })).json();
+      start.disabled = false;
+      if (r.error) return say2(podState, 'bad', r.error);
+      say2(podState, '', ''); view.runpod = r; pod(r); document.dispatchEvent(new Event('isw:podnew'));
+    });
+    for (const s of [gpu, box.querySelector('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });
+    const gone = (r) => { view.runpod = r; pod(r); document.dispatchEvent(new Event('isw:podnew')); if (picked() === 'runpod') say2(state, '', 'Start a pod first. The Linux steps are shown below to read.'); };
+    box.querySelector('.podremove').addEventListener('click', async () => {
+      say2(podState, '', 'Removing...');
+      const r = await (await call('/api/runpod/remove', 'POST', {})).json();
+      if (r.error) return say2(podState, 'bad', r.error);
+      say2(podState, 'good', 'The pod is removed.'); gone(r);
+    });
+    document.addEventListener('isw:pod', async () => { gone(await (await call('/api/runpod')).json()); });
+    if (picked() === 'runpod') pick().then(() => { if (!view.runpod?.pod) box.querySelector('.podprices').click(); });
+  }
+
+  function showBars() {
     for (const code of document.querySelectorAll('.runbar code.script')) code.textContent = fill(code.textContent);
     for (const bar of document.querySelectorAll('.runbar[data-run]')) {
+      if (!bar.dataset.where && !ready) continue;   // a step that runs elsewhere is gated by the helper
       const runBtn = bar.querySelector('.run');
       if (runBtn) runBtn.hidden = false;
       bar.querySelector('.copyws').hidden = false;
@@ -129,6 +276,22 @@
       });
       if (runBtn) runBtn.addEventListener('click', () => runBlock(bar));
     }
+  }
+
+  async function initHelper() {
+    if (!H) { say('Read-only view: you can read, answer and copy here. To <strong>run</strong> the commands on your PC, open this lesson from the workshop launcher.', 'info'); return; }
+    try { helper = await (await call('/api/state')).json(); } catch { say('The workshop helper is not answering. Start the lesson again from the launcher.', 'bad'); return; }
+    initMac();
+    initNvidia();
+    initResults();
+    const d = helper.doctor, mine = d && d.lessons ? d.lessons[lesson] : null;
+    if (helper.platform !== 'win32') { say('The helper is running on this computer. The Windows steps need a Windows PC: use the <strong>Mac</strong> tab, or the Linux steps of the <strong>NVIDIA</strong> tab.', 'info'); return; }
+    if (!d) { say('Before you can run the NVIDIA or Intel steps, <a href="start.html">check your PC</a> (it takes about 10 seconds).', 'warn'); return; }
+    if (mine && !mine.ok) { say('Your PC check found something that blocks this lesson (' + mine.blockedBy.join(', ') + '). <a href="start.html">See what to fix</a>.', 'bad'); return; }
+    if (document.body.dataset.server === '1') await sayServer(); else say('Ready. Commands you run here run on <strong>this PC</strong>, in your workspace folder <code>' + helper.lab + '</code>. Nothing is put on the Desktop. <button type="button" class="linkbtn" id="resetwin">Start a fresh PowerShell window</button>', 'good');
+    ready = true;
+    const resetWin = document.getElementById('resetwin');
+    if (resetWin) resetWin.addEventListener('click', async () => { await call('/api/reset', 'POST', { session: 1 }); await call('/api/reset', 'POST', { session: 2 }); say('A fresh PowerShell window will be used for the next command (variables from earlier steps are gone).', 'info'); });
   }
 
   // A "Do it for me" step downloads or changes things: ask once, in the page, before it runs.
@@ -208,8 +371,8 @@
 
   // ---- steps that start a program and leave it running (the model server) ----
   function initBg() {
-    if (!H || !helper || !ready) return;
-    const bars = [...document.querySelectorAll('.bgbar')];
+    if (!H || !helper) return;
+    const bars = [...document.querySelectorAll('.bgbar')].filter((b) => ready || b.dataset.where);
     if (!bars.length) return;
     for (const bar of bars) {
       const name = bar.dataset.name, start = bar.querySelector('.bgstart'), stop = bar.querySelector('.bgstop'), st = bar.querySelector('.bgstate');
@@ -260,16 +423,16 @@
       s.textContent = auto ? '(shown by the output of the step you ran here)' : (r && r.why ? '(' + r.why + ')' : '');
     });
     async function refresh() {
-      if (H && helper && ready) { try { last = await (await call('/api/evidence', 'POST', { lesson: box.dataset.evidence })).json(); } catch { last = null; } }
+      if (H && helper) { try { last = await (await call('/api/evidence', 'POST', { lesson: box.dataset.evidence })).json(); } catch { last = null; } }
       paint();
     }
     items.forEach((li, i) => li.querySelector('.evm input').addEventListener('change', (e) => { state.notes[nk(i)] = e.target.checked; save(); paint(); }));
-    if (btn && H && helper && ready) { btn.hidden = false; btn.addEventListener('click', refresh); }
+    if (btn && H && helper) { btn.hidden = false; btn.addEventListener('click', refresh); }
     document.addEventListener('isw:ran', refresh);
     refresh();
   }
 
-  initHelper().then(() => { initBg(); initEvidence(); });
+  initHelper().then(() => { showBars(); initBg(); initEvidence(); });
 
   document.getElementById('reset')?.addEventListener('click', () => {
     if (!confirm('Forget what you ticked, answered and wrote on this lesson?')) return;

@@ -1,9 +1,9 @@
 #:property PublishAot=false
 #:property JsonSerializerIsReflectionEnabledByDefault=true
-// For the author of this repository: copies the last Record Verification run into what GitHub and the website show.
+// For the author of this repository: copies the last Record Walkthrough and Record Verification runs into what GitHub and the website show.
 //   runPublish.bat [--force [ids]]      or   dotnet run runPublish.cs -- [--force [ids]]
-// Verification/ gets one row per verified part (result, run and clip time, recording size); the website gif gets the part named in
-// runPublish.json. Every run records the live front page again, so bytes always differ: a part is taken only when its task, result or page
+// Verification/ gets one row per verified part (result, run and clip time, recording size); the website gif gets the walkthrough part
+// named in runPublish.json (every website gif comes from the walkthrough). Every run records the live front page again, so bytes always differ: a part is taken only when its task, result or page
 // text changed or its picture did (gif compare, runPublish.json). Otherwise its published files, times and sizes stay, and a run with
 // nothing new writes nothing. --force takes all parts, or the ids named ("web" is the website gif). Nothing is committed or pushed.
 // Needs ffmpeg and ffprobe.
@@ -26,7 +26,7 @@ if (args.Length > 0 && args[0] != "--force") return Stop($"unknown argument {arg
 bool Forced(string id) => forceAll || forced.Contains(id);
 
 string captures = Path.GetFullPath(Path.Combine(repo, (string)config["captures"]!));
-string verify = Path.Combine(captures, "la-verify");
+string verify = Path.Combine(captures, "la-verify"), walk = Path.Combine(captures, "la-walkthrough");
 string target = Path.Combine(repo, "Verification");
 string stateFile = Path.Combine(target, "published.json");
 
@@ -36,11 +36,13 @@ var rows = JsonNode.Parse(File.ReadAllText(Path.Combine(verify, "results.json"))
 var bad = rows.Where(r => Text(r, "result") != "pass").Select(r => Text(r, "id")).ToList();
 if (bad.Count > 0) return Stop("the verification has parts that did not pass: " + string.Join(", ", bad));
 var parts = JsonNode.Parse(File.ReadAllText(Path.Combine(repo, "skills", "local-ai-learning", "verification.json")))!.AsArray();
-var missing = parts.Select(p => (string)p!["id"]!).Where(id => !rows.Any(r => Text(r, "id") == id)).ToList();
+// the Mac and Linux lessons need another computer: they are published when they were recorded, not required
+var missing = parts.Where(p => (string?)p!["gpu"] is not ("mac" or "nvlinux")).Select(p => (string)p!["id"]!).Where(id => !rows.Any(r => Text(r, "id") == id)).ToList();
 if (missing.Count > 0) return Stop("the verification was not run for: " + string.Join(", ", missing));
 string part = (string)config["website"]!["part"]!;
-var web = rows.FirstOrDefault(r => Text(r, "id") == part);
-if (web is null || !Flag(web, "media")) return Stop($"the verification has no recorded part {part}");
+if (!File.Exists(Path.Combine(walk, "results.json"))) return Stop($"no walkthrough in {walk}: press Record Walkthrough");
+var web = JsonNode.Parse(File.ReadAllText(Path.Combine(walk, "results.json")))!.AsArray().Select(n => n!.AsObject()).FirstOrDefault(r => Text(r, "id") == part);
+if (web is null || Text(web, "result") != "pass" || !Flag(web, "media") || !Flag(web, "clean")) return Stop($"the walkthrough has no passed and recorded part {part}");
 var barInView = rows.Where(r => Flag(r, "media") && !Flag(r, "clean")).Select(r => Text(r, "id")).ToList();
 if (barInView.Count > 0) return Stop("recorded with the launcher's bar in view (your folder path), record again: " + string.Join(", ", barInView));
 string os = OperatingSystem.IsWindows() ? "win64" : OperatingSystem.IsMacOS() ? "osxarm64" : "linux64";
@@ -92,7 +94,7 @@ Directory.CreateDirectory(target);
 WriteIfChanged(stateFile, new JsonArray(merged.Select(r => (JsonNode)r.DeepClone()).ToArray()).ToJsonString(new JsonSerializerOptions { WriteIndented = true }).Replace("\r\n", "\n") + "\n");
 
 // ---- the website gif ----
-string asset = Path.Combine(repo, (string)config["website"]!["gif"]!), fresh = Media(verify, part, "gif");
+string asset = Path.Combine(repo, (string)config["website"]!["gif"]!), fresh = Media(walk, part, "gif");
 bool newGif = !File.Exists(asset) || Forced("web") || !Alike(asset, fresh);
 if (newGif) { File.Copy(fresh, asset, true); written.Add(asset); }
 

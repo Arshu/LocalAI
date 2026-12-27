@@ -198,13 +198,19 @@ Wrapping up the comparison.
 | `build/` | the builder (`build.mjs`), page script and styles, and the data files `lessons.json`, `about.json`, `event.json` |
 | `tools/` | the local helper (`helper.mjs`), the PC check (`doctor.mjs`), the PowerShell session engine and its test |
 | `skills/local-ai-learning/SKILL.md` | the skill the launcher starts |
-| `runLocalAIWorkshop.bat` | the startup script: checks Node and .NET, gets the launcher source file once, starts it on the skill |
+| `runArshuLauncherLocalAI.cs` (`.bat`, `.sh`, `.command`) | the start scripts: they download the launcher and the published skill into `~/LocalAI` and start it |
 | `site/` | the generated pages |
 | `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://localai.arshucs.com>) |
 
 ## Use
 
 Needs Windows 11 with an NVIDIA or Intel GPU, and Claude Code installed and signed in.
+
+**Walkthrough** (its own page, after Get set up) plays the tabs you tick and records them; the **Compare** tab lists every speed result from every machine.
+
+**NVIDIA on another machine:** the NVIDIA tab offers **Local**, **SSH** (a computer with an NVIDIA GPU saved on Get set up: Linux, Ubuntu 24.04 or newer, or Windows with such a WSL distribution) and **RunPod** (a rented GPU: it needs a RunPod API key, from `RUNPOD_API_KEY` or added on Get set up, and it costs money while a pod exists). SSH and RunPod use the Linux steps L1 to L8. A pod is started only after you confirm its price, is removed when you press Remove the pod, and otherwise at the time limit you chose, as long as this PC stays on. Check the RunPod console if the PC slept or shut down.
+
+**On a Mac with an Apple chip:** Module 0 has a **Mac (Local or SSH)** tab with the same eight steps, using Metal. Run the helper on the Mac itself (**Local**), or keep it on your PC and save the Mac on the Get set up page as a computer over SSH (an alias, a key file, or a password used once to add a key), then choose **SSH** and that computer in the tab. The same saved list is meant for later tabs that run on other servers (Linux or macOS). It keeps everything on that Mac in `~/local-ai-learning` and needs about 6 GB free. It is not part of Compare.
 
 **From any folder**, in PowerShell (the launcher downloads the skill from this repository). `--newterminal` opens your assistant in a terminal of its
 own, so the command also works from inside Claude Code:
@@ -218,12 +224,14 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --n
 Already have the launcher? Pick **local-ai-learning** on its first page. See
 [Get set up](https://localai.arshucs.com/site/setup.html).
 
-**From a clone of this repository:** double-click `runLocalAIWorkshop.bat`. It needs the .NET SDK 10+ (`winget install --id Microsoft.DotNet.SDK.10 -e`) and Node.js 20+
-(`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` from the launcher's repository once, then runs:
+**With the start script:** double-click `runArshuLauncherLocalAI.bat` (macOS: `runArshuLauncherLocalAI.command`; a shell: `sh runArshuLauncherLocalAI.sh`). It needs the .NET SDK 10+ (`winget install --id Microsoft.DotNet.SDK.10 -e`) and Node.js 20+
+(`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` and the skill from GitHub into `~/LocalAI` (it uses the published skill, not the files in a clone), then runs there:
 
 ```
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
 ```
+
+From inside an assistant session it adds `--newterminal`.
 
 For development:
 

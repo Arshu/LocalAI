@@ -13,10 +13,27 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORKSPACE = process.cwd();
 const LOCAL = path.join(WORKSPACE, '.local');
-const OUT = path.join(WORKSPACE, 'ArshuCaptures', 'la-verify');
 const OS = { win32: 'win64', darwin: 'osxarm64' }[process.platform] || 'linux64';
 const STATUS = path.join(LOCAL, 'record.json');
-const only = process.argv.slice(2);
+const argv = process.argv.slice(2);
+// --walkthrough: the short demonstration (the introduction and Check my PC), kept apart from the verification: the website's gif comes from it
+const WALK = argv.includes('--walkthrough');
+if (WALK) argv.splice(argv.indexOf('--walkthrough'), 1);
+const OUT = path.join(WORKSPACE, 'ArshuCaptures', WALK ? 'la-walkthrough' : 'la-verify');
+const option = (name) => { const i = argv.indexOf(`--${name}`); return i < 0 ? '' : argv.splice(i, 2)[1] || ''; };
+const TABS = option('tabs').split(',').filter(Boolean);   // none named: every tab of this PC, as before
+const MAC = option('mac');                                // 'local', or the saved computer the Mac tab runs on
+const NV = option('nvidia') || 'local';                   // 'local', 'runpod' or 'ssh:<saved computer>'
+const NV_LINUX = NV !== 'local' || process.platform !== 'win32';
+const only = WALK ? ['00'] : argv;
+const tabOf = (p) => (p.checks || p.intro ? '' : p.gpu === 'intel' ? 'intel' : p.gpu === 'both' ? 'compare' : p.gpu === 'mac' ? 'mac' : p.gpu === 'nvlinux' ? 'nvidia' : /^0[12]$/.test(p.id) ? 'common' : 'nvidia');
+const wantedTab = (p) => {
+  const t = tabOf(p);
+  if (!t) return true;
+  if (!TABS.length) return p.gpu !== 'mac' && p.gpu !== 'nvlinux';
+  if (t === 'common') return TABS.includes('intel') || (TABS.includes('nvidia') && !NV_LINUX);
+  return TABS.includes(t) && (t !== 'nvidia' || (p.gpu === 'nvlinux') === NV_LINUX);
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const status = (running, line) => { fs.mkdirSync(LOCAL, { recursive: true }); fs.writeFileSync(STATUS, JSON.stringify({ running, line, pid: process.pid })); console.log(line); };
@@ -37,7 +54,7 @@ function writePage(p, r) {
 
 function writeIndex(results) {
   const store = path.join(OUT, 'results.json');
-  const kept = only.length ? readJson(store, []) : [];
+  const kept = only.length || TABS.length ? readJson(store, []) : [];
   const rows = [...kept.filter((r) => !results.some((x) => x.id === r.id)), ...results].sort((a, b) => a.id.localeCompare(b.id));
   fs.writeFileSync(store, JSON.stringify(rows, null, 2));
   const count = (k) => rows.filter((r) => r.result === k).length;
@@ -56,7 +73,7 @@ function writeIndex(results) {
 }
 
 // ------------------------------------------------------------------ what the helper kept is set aside, so the run starts clean
-const KEPT = ['.local/evidence.json', '.local/doctor.json', 'lab/module-0/results-intel.json', 'lab/module-0/results-nvidia-cuda.json', 'lab/module-0/results-nvidia-vulkan.json'];
+const KEPT = ['.local/evidence.json', '.local/doctor.json', 'lab/module-0/results-intel.json', 'lab/module-0/results-nvidia-cuda.json', 'lab/module-0/results-nvidia-vulkan.json', '.local/mac.json', '.local/nvidia.json'];
 const ASIDE = path.join(LOCAL, 'record-aside');
 function setAside() {
   if (fs.existsSync(path.join(ASIDE, 'files.json'))) putBack();   // a run that was killed: its saved files first
@@ -105,10 +122,10 @@ function makeMedia(sent, end, base) {
 }
 
 // hides the cost bar and the record button, and masks the workspace and user folders in the page's text
-const masking = (pairs) => `(()=>{if(window.__laMask)return;window.__laMask=1;const pairs=${JSON.stringify(pairs)};
+const masking = (pairs) => `(()=>{if(window.__laMask){window.__laMask.splice(0,Infinity,...${JSON.stringify(pairs)});return}const pairs=window.__laMask=${JSON.stringify(pairs)};
 const fix=(n)=>{let t=n.nodeValue;for(const[a,b]of pairs)t=t.split(a).join(b);if(t!==n.nodeValue)n.nodeValue=t};
 const walk=(root)=>{if(root.nodeType===3)return fix(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))fix(n)};
-const start=()=>{const s=document.createElement('style');s.textContent='#jc-costbar,#la-rec,button[data-clear],button[data-clear]+.rec-line{display:none!important}';document.documentElement.appendChild(s);walk(document.documentElement);
+const start=()=>{const s=document.createElement('style');s.textContent='#jc-costbar,#la-rec,.allres,button[data-clear],button[data-clear]+.rec-line{display:none!important}';document.documentElement.appendChild(s);walk(document.documentElement);
 new MutationObserver((list)=>{for(const m of list){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true})};
 document.documentElement?start():addEventListener('DOMContentLoaded',start)})()`;
 
@@ -237,8 +254,10 @@ async function intro() {
   await click(page.locator('.topnav').first().getByRole('link', { name: 'Check my PC' }));
   await cut(() => page.getByRole('button', { name: 'Check again' }).waitFor({ timeout: 120000 }));
   await sleep(1400);
-  await smooth(page.getByText('NVIDIA GPU and driver').first()); await sleep(1400);
-  await smooth(page.getByText('Module 0 on this PC').first(), 'start'); await sleep(1400);
+  for (const [text, block] of [['NVIDIA GPU and driver', 'center'], ['Module 0 on this PC', 'start']]) {
+    const row = page.getByText(text).first();
+    if (await row.count()) { await smooth(row, block); await sleep(1400); }
+  }
 }
 
 // the lesson page as a learner has it at this step: earlier steps ticked, this one and later ones untouched
@@ -279,6 +298,8 @@ try {
   page = await browser.contexts()[0].newPage();
   await page.emulateMedia({ colorScheme: null });   // or attaching turns a dark browser's page light
   const pairs = [[WORKSPACE, '<workspace>'], [WORKSPACE.replace(/\\/g, '/'), '<workspace>'], [os.homedir(), '<home>'], [os.homedir().replace(/\\/g, '/'), '<home>']];
+  // the names of the saved SSH computers are the learner's own: not recorded
+  for (const c of readJson(path.join(LOCAL, 'ssh.json'), null)?.computers || []) pairs.push([`Computer over SSH: ${c.id}`, 'Computer over SSH: <name>']);
   await page.addInitScript(masking(pairs));
   await page.goto(base + 'index.html');
   await page.bringToFront();
@@ -289,12 +310,29 @@ try {
   cdpSession.on('Page.screencastFrame', (f) => { frames?.push({ data: f.data, at: Date.now() }); cdpSession.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
 
   const wanted = only.length ? new Set(only.flatMap((id) => [...(parts.find((p) => p.id === id)?.needs || []), id])) : null;
-  const run = parts.filter((p) => !wanted || wanted.has(p.id));
+  const run = parts.filter((p) => (wanted ? wanted.has(p.id) : wantedTab(p)));
   if (!run.length) throw new Error('no such part: ' + only.join(' '));
   fs.mkdirSync(path.join(OUT, OS, 'media'), { recursive: true });
   const takes = [];
   let tabs = null, n = 0;
   // the lesson page shows its GPU tabs only after a PC check, which part 00 makes: a run without it asks the helper here
+  if (run.some((p) => p.gpu === 'mac')) {
+    const checked = await page.evaluate(async (m) => (await (await fetch('/api/mac', { method: 'POST', headers: { 'x-helper-token': window.__HELPER.token, 'content-type': 'application/json' }, body: JSON.stringify(m === 'local' ? { mode: 'local' } : { mode: 'ssh', computer: m }) })).json()), MAC);
+    if (!checked.ok) throw new Error('the Mac is not ready: ' + (checked.error || (checked.problems || []).join(' ')));
+    // what names the learner's computer or account is not recorded
+    if (MAC !== 'local') pairs.push([`the Mac ${MAC}`, 'the Mac <name>'], [`${MAC} (`, '<name> (']);
+    await page.addInitScript(masking(pairs));
+    await page.reload();
+  }
+  // the NVIDIA tab remembers its choice: set it for this run, Local when the Windows steps are played
+  if (run.some((p) => tabOf(p) === 'nvidia')) {
+    const body = NV.startsWith('ssh:') ? { mode: 'ssh', computer: NV.slice(4) } : { mode: NV };
+    const checked = await page.evaluate(async (b) => (await (await fetch('/api/nvidia', { method: 'POST', headers: { 'x-helper-token': window.__HELPER.token, 'content-type': 'application/json' }, body: JSON.stringify(b) })).json()), body);
+    if (!checked.ok) throw new Error('the NVIDIA tab is not ready: ' + (checked.error || (checked.problems || []).join(' ')));
+    if (body.computer) pairs.push([`run on ${body.computer}`, 'run on <name>'], [`${body.computer} (`, '<name> (']);
+    await page.addInitScript(masking(pairs));
+    await page.reload();
+  }
   if (!run.some((p) => p.intro)) tabs = await page.evaluate(async () => (await (await fetch('/api/doctor', { method: 'POST', headers: { 'x-helper-token': window.__HELPER.token } })).json()).tabs);
   for (const p of run) {
     status(true, `${++n}/${run.length} ${p.id} ${p.title}`);
@@ -302,7 +340,7 @@ try {
     results.push(r);
     const started = Date.now();
     try {
-      if (p.gpu && tabs && !(p.gpu === 'both' ? tabs.intel && tabs.nvidia : tabs[p.gpu])) { r.result = 'skipped'; r.note = `this PC has not the GPU for it (${p.gpu})`; }
+      if (p.gpu && p.gpu !== 'mac' && p.gpu !== 'nvlinux' && tabs && !(p.gpu === 'both' ? tabs.intel && tabs.nvidia : tabs[p.gpu])) { r.result = 'skipped'; r.note = `this PC has not the GPU for it (${p.gpu})`; }
       else if (p.checks) {
         if (!page.url().startsWith(base)) await page.goto(base + 'index.html');
         for (const c of p.checks) if (!(await page.evaluate(c.eval))) throw new Error('not so: ' + c.name);

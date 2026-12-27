@@ -132,13 +132,93 @@ figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-siz
 .side li.grp{list-style:none;margin-top:6px}.side .grp-h{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #d5dbe3;padding:5px 2px;font-weight:700;font-size:13px;color:#33414f;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
 .side .grp-h::before{content:"\25B8";display:inline-block;width:1em}.side li.grp.open>.grp-h::before{content:"\25BE"}
 .side .grp-l{display:none;margin:4px 0 0;padding-left:0;list-style:none}.side li.grp.open>.grp-l{display:block}
+
+/* ---- settings cards: the SSH computers, the Mac chooser and the walkthrough picker share these ---- */
+.ui{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.ui [hidden]{display:none!important}
+.ui-title{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+body.menu .ui h2.ui-title{margin:0}
+.ui-sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ui-label{display:block;margin:18px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:6px 16px;border-radius:7px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px;grid-column:span 12;font-size:13px;font-weight:600}
+.field.w6{grid-column:span 6}.field.w5{grid-column:span 5}.field.w4{grid-column:span 4}.field.w3{grid-column:span 3}
+.field small{font-weight:400;color:var(--muted);font-size:12.5px}
+.ui input[type=text],.ui input[type=password],.ui input[type=number],.ui select{width:100%;height:40px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ui input:focus,.ui select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.ui select:disabled,.ui input:disabled{opacity:.55}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.ui .btn{margin:0;height:40px;display:inline-flex;align-items:center;padding:0 20px;font-weight:600}
+.macstate,.rec-line{margin:16px 0 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.macstate:empty,.rec-line:empty{display:none}
+.macstate.good{background:var(--expl-bg);border-color:var(--expl-line)}
+.macstate.bad{background:var(--warn-bg);border-color:var(--warn-line)}
+.rows{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows:empty{display:none}
+.rows>li,.rows>.row-opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:11px 14px;border-top:1px solid var(--line);margin:0}
+.rows>:first-child{border-top:0}
+.rows .name{font-weight:600;font-size:14.5px}.rows .desc{grid-column:2;color:var(--muted);font-size:13px;line-height:1.45}
+.rows .side-act{grid-column:3;grid-row:1 / span 2}
+.rows input[type=checkbox],.rows input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.row-opt{cursor:pointer}.row-opt.off{cursor:default;background:var(--bg)}.row-opt.off .name{color:var(--muted)}
+.row-opt select{min-width:190px;height:34px}
+.rows .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);justify-self:center}
+.quiet{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.quiet:hover{color:var(--bad);border-color:var(--bad)}
+.ui-foot{margin:14px 0 0;font-size:13px}
+.mactarget.grp-off{display:none}
+@media (max-width:640px){.field.w6,.field.w5,.field.w4,.field.w3{grid-column:span 12}.ui{padding:16px}.rows>li,.rows>.row-opt{grid-template-columns:22px minmax(0,1fr)}.rows .side-act{grid-column:2;grid-row:auto;margin-top:6px}}
+.podpanel{margin-top:4px}.podpanel .fields{margin-top:0}.podsays{margin:0;font-size:14px}.side li[hidden]{display:none}
+.allres.grp-off{display:none}.restable{margin-top:14px;overflow-x:auto;font-size:14px}
+.restable table{width:100%;border-collapse:collapse}.restable th,.restable td{padding:8px 10px;text-align:left;border-top:1px solid var(--line)}.restable th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
+.rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <main class="wrap">
 <p class="eyebrow">Local AI Learning</p><h1>Get set up</h1>
 <p class="lead">Follow this once to run the lessons on your own PC. You do not need it just to read them.</p>
+
+<section id="canrun" class="ui" hidden><h2 class="ui-title">What you can run</h2>
+<p class="ui-sub">Follows what is saved below and what Check my PC found. It switches the lesson tabs and the walkthrough on and off.</p>
+<ul class="rows canrun" style="margin-top:14px"></ul></section>
+<section id="runpod" class="ui" hidden>
+<h2 class="ui-title">RunPod (optional)</h2>
+<p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
+<p class="macstate rpstate" role="status"></p>
+<form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
+<div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
+<section id="ssh" class="ui" hidden>
+<h2 class="ui-title">Computers over SSH</h2>
+<p class="ui-sub">Only for lesson tabs that run on another computer (the Mac and NVIDIA tabs). It needs Linux or macOS with its SSH server on; on a Mac that is System Settings, General, Sharing, Remote Login.</p>
+<span class="ui-label sshsaved">Saved</span><ul class="rows sshlist"></ul>
+<form autocomplete="off">
+<span class="ui-label">Add a computer</span>
+<div class="seg" role="radiogroup" aria-label="How to connect">
+<label><input type="radio" name="type" value="alias" checked><span>SSH alias</span></label>
+<label><input type="radio" name="type" value="key"><span>Key file</span></label>
+<label><input type="radio" name="type" value="password"><span>Password</span></label>
+</div>
+<div class="fields">
+<label class="field w6" data-for="alias">Alias<input type="text" name="alias" spellcheck="false" placeholder="my-server"><small>A Host name from your SSH config.</small></label>
+<label class="field w6" data-for="key password">Host or address<input type="text" name="host" spellcheck="false" placeholder="my-server.local"></label>
+<label class="field w4" data-for="key password">User<input type="text" name="user" spellcheck="false"></label>
+<label class="field w3" data-for="key password">Port<input type="number" name="port" value="22" min="1" max="65535"></label>
+<label class="field" data-for="key">Key file<input type="text" name="keyPath" spellcheck="false" placeholder="~/.ssh/id_ed25519"><small>The private key, the file without .pub.</small></label>
+<label class="field w6" data-for="password">Password<input type="password" name="password" autocomplete="new-password"><small>Used once to add a key to that computer (a line ending in local-ai-learning in ~/.ssh/authorized_keys). Never saved.</small></label>
+</div>
+<div class="actions"><button type="submit" class="btn">Save and connect</button><button type="button" class="btn alt mactrust" hidden>Trust this computer and connect</button><a class="btn alt macnext" href="start.html" hidden>Check my PC</a></div>
+<p class="macstate" role="status"></p>
+</form></section>
 
 <h2>1. Check your preparation</h2>
 <ul><li><strong>One supported GPU for Module 0: NVIDIA or Intel.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. If you have both, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
@@ -152,16 +232,25 @@ dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
 <p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
 
 <h2>3. Start the workshop skill</h2>
-<p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
+<p>In the workshop folder, run:</p>
 <figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill local-ai-learning</code></pre></figure>
 <p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="https://github.com/Arshu/LocalAI" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 
 <h2>4. What changes when the skill is running</h2>
 <ul><li><strong>Check my PC</strong> looks at your Windows, your GPU (NVIDIA, Intel or both) and its driver, memory, disk, internet and tools, says which Module 0 parts your PC can run, and says what to do about any problem. It changes nothing.</li><li><strong>Run buttons</strong> appear on the steps that can run, after the PC check passed. They run inside your workspace folder, in one PowerShell window that keeps its variables from step to step, as the lessons assume.</li></ul>
 <div class="row"><a class="btn" href="start.html">Check my PC</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div></main>
-<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return;
+<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
 window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  if (!v.pod) { pod.hidden = true; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. ";
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
 const bg = document.getElementById("bgbar");
 async function pollBg() { if (!bg) return; let all = {}; try { all = await (await fetch("/api/bg/status", { headers: hd })).json(); } catch (e) { return; }
   const live = Object.entries(all).filter((e) => e[1].running);
@@ -211,5 +300,100 @@ pollBg(); setInterval(pollBg, 3000);
     bRestore.addEventListener('click', () => { delete saved[id]; ls.del(key(id)); if (area) area.value = original(); close(); });
     refresh();
   }
+})();
+</script><script>// The Get set up page's list of computers reached over SSH, and the form that adds one. Only with the workshop helper: read online, the form stays hidden. The password goes to the
+// helper on this PC once and is not kept, here or there.
+(() => {
+  const box = document.getElementById('ssh');
+  const H = window.__HELPER;
+  if (!box || !H) return;
+  const $ = (s) => box.querySelector(s);
+  const form = $('form'), state = $('.macstate'), trust = $('.mactrust');
+  const call = (p, method = 'GET', body) => fetch(p, { method, headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
+  const type = () => form.elements.type.value;
+  const say = (text, cls) => { state.className = 'macstate ' + (cls || ''); state.textContent = text; };
+  const showFields = () => { for (const el of box.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(type()); trust.hidden = true; };
+
+  async function send(extra) {
+    const f = form.elements;
+    const body = { type: type(), host: (type() === 'alias' ? f.alias : f.host).value, user: f.user.value, port: f.port.value, keyPath: f.keyPath.value, secret: f.password.value, ...extra };
+    trust.hidden = true; say('Connecting...');
+    let r; try { r = await call('/api/ssh/connect', 'POST', body); } catch (e) { return say('The helper did not answer: ' + e.message, 'bad'); }
+    if (r.error) return say(r.error, 'bad');
+    if (r.trust) {
+      say('This computer is new to this PC. Its fingerprint is ' + r.trust.fingerprint + '. To compare, run on that computer: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub', '');
+      trust.hidden = false; trust.onclick = () => send({ trust: r.trust.fingerprint });
+      return;
+    }
+    f.password.value = '';
+    say('Saved: ' + r.label + (r.system ? ' (' + r.system + ')' : '') + '.' + (r.installedKey ? ' A key was added to that computer and the password was not kept.' : '') + ' Next: Check my PC.', 'good');
+    show();
+  }
+
+  box.hidden = false;
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'type') showFields(); });
+  async function show() {
+    const list = $('.sshlist');
+    const { computers = [] } = await call('/api/ssh');
+    list.textContent = '';
+    for (const c of computers) {
+      const li = document.createElement('li'), dot = document.createElement('span'), name = document.createElement('span'), sys = document.createElement('span'), side = document.createElement('span'), rm = document.createElement('button');
+      dot.className = 'dot'; name.className = 'name'; name.textContent = c.id; sys.className = 'desc'; sys.textContent = c.system || '';
+      side.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+      rm.addEventListener('click', async () => { await call('/api/ssh/remove', 'POST', { id: c.id }); show(); });
+      side.append(rm); li.append(dot, name, sys, side); list.append(li);
+    }
+    $('.sshsaved').hidden = !computers.length;
+    $('.macnext').hidden = !computers.length;
+    document.dispatchEvent(new Event('isw:setup'));
+  }
+  show();
+  showFields();
+})();
+
+// RunPod on the same page: which key is in use, and adding one. The key goes to the helper only and is never shown.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('runpod');
+  if (!H || !box) return;
+  box.hidden = false;
+  const state = box.querySelector('.rpstate'), form = box.querySelector('form'), forget = box.querySelector('.rpforget');
+  const call = async (p, body) => (await fetch(p, { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const show = (v, tested) => {
+    forget.hidden = v.source !== 'added';
+    state.className = 'macstate rpstate ' + (tested ? 'good' : '');
+    state.textContent = v.source ? (v.source === 'env' ? 'Using RUNPOD_API_KEY from this computer.' : 'Using the key you added.') + (tested ? ' RunPod accepted it.' : ' Press Save and test to try it.') : 'No key yet.';
+  };
+  const bad = (m) => { state.className = 'macstate rpstate bad'; state.textContent = m; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = form.apikey.value; form.apikey.value = '';
+    state.className = 'macstate rpstate'; state.textContent = 'Asking RunPod...';
+    const r = await call('/api/runpod/key', { key });
+    if (r.error) bad(r.error); else show(r, true);
+    document.dispatchEvent(new Event('isw:setup'));
+  });
+  forget.addEventListener('click', async () => { const r = await call('/api/runpod/forget', {}); if (r.error) bad(r.error); else show(r); document.dispatchEvent(new Event('isw:setup')); });
+  call('/api/runpod').then((v) => show(v));
+})();
+
+// What the setup allows, on the same page; it follows every save and removal.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('canrun');
+  if (!H || !box) return;
+  const list = box.querySelector('.canrun');
+  const load = async () => {
+    let tabs = [];
+    try { tabs = (await (await fetch('/api/tabs', { headers: { 'x-helper-token': H.token } })).json()).lessons || []; } catch { return; }
+    list.textContent = '';
+    for (const x of tabs.filter((y) => y.id !== 'common')) {
+      const li = document.createElement('li'), dot = document.createElement('span'), name = document.createElement('span'), why = document.createElement('span');
+      dot.className = x.ok ? 'dot' : 'dot off'; name.className = 'name'; name.textContent = x.title; why.className = 'desc'; why.textContent = x.why;
+      li.append(dot, name, why); list.append(li);
+    }
+    box.hidden = false;
+  };
+  document.addEventListener('isw:setup', load);
+  load();
 })();
 </script></body></html>

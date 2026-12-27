@@ -29,7 +29,7 @@ credentials*
 id_*
 *.secrets.json
 
-# the launcher and what it creates in this folder (downloaded by runLocalAIWorkshop.bat, never committed)
+# the launcher and what it creates in this folder (downloaded by the runArshuLauncherLocalAI start scripts, never committed)
 runArshuLauncher.cs
 runArshuLauncher.json
 .claude/

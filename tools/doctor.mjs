@@ -70,7 +70,10 @@ export async function runDoctor({ workspace }) {
 
   // ---- this computer ----
   const facts = powershellFacts();
-  if (!isWindows) {
+  if (process.platform === 'darwin') {
+    add({ id: 'os', label: 'This computer', status: 'ok', detail: 'macOS. The NVIDIA and Intel tabs are for Windows; the Mac tab checks this Mac itself.',
+      fix: 'Open Module 0, choose the Mac tab, then "This Mac" and Check this Mac.' });
+  } else if (!isWindows) {
     add({ id: 'os', label: 'Windows 11 (64-bit)', status: 'fail', blocks: LOCAL_LESSONS,
       detail: `This is ${process.platform}. Module 0 is written for Windows 11 with PowerShell.`,
       fix: 'Run Module 0 on a Windows 11 PC.' });

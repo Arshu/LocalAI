@@ -182,23 +182,23 @@ function runbarHtml(id, text, ctx) {
   const script = composeScript(cfg, text, id, ctx);
   if (cfg.copyOnly) return runbarMarkup(id, script, cfg, `<span class="runnote"><strong>Run it yourself:</strong> ${esc(cfg.copyOnly)}</span>${note}`, false);
   if (cfg.background) {
-    ctx.runs[id] = { lesson: ctx.lesson, background: true, name: cfg.name || id, readyPort: cfg.readyPort || 0, readyUrl: cfg.readyUrl || '', script, requires: cfg.requires || [] };
+    ctx.runs[id] = { lesson: ctx.lesson, ...(cfg.where ? { where: cfg.where } : {}), background: true, name: cfg.name || id, readyPort: cfg.readyPort || 0, readyUrl: cfg.readyUrl || '', script, requires: cfg.requires || [] };
     return bgbarMarkup(id, script, cfg, note);
   }
-  ctx.runs[id] = { lesson: ctx.lesson, session: cfg.session ?? 1, script, requires: cfg.requires || [], timeoutSec: cfg.timeoutSec || 600, long: !!cfg.long, ...(cfg.where === 'server' ? { where: 'server' } : {}) };
+  ctx.runs[id] = { lesson: ctx.lesson, session: cfg.session ?? 1, script, requires: cfg.requires || [], timeoutSec: cfg.timeoutSec || 600, long: !!cfg.long, ...(cfg.where ? { where: cfg.where } : {}) };
   return runbarMarkup(id, script, cfg, note);
 }
 
 /** A Stop button for a program an earlier step started (stopFirst: its name), shown above the step's code block. */
 function stopbarMarkup(name) {
-  return `<div class="runbar bgbar stoponly" data-name="${esc(name)}">
+  return `<div class="runbar bgbar stoponly"${/-mac$/.test(name) ? ' data-where="mac"' : /-nv$/.test(name) ? ' data-where="nv"' : ''} data-name="${esc(name)}">
 <button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><span class="bgstate runnote"></span></div>`;
 }
 
 /** A program the step starts and leaves running (a server): Start and Stop buttons, its state and the tail of its log. */
 function bgbarMarkup(id, script, cfg, note) {
-  return `<div class="runbar bgbar" data-bg="${esc(id)}" data-name="${esc(cfg.name || id)}" data-port="${cfg.readyPort || ''}">
-<button type="button" class="btn bgstart" hidden>Start it on this PC</button><button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="bgstate runnote"></span>${note}
+  return `<div class="runbar bgbar"${cfg.where ? ` data-where="${cfg.where}"` : ''} data-bg="${esc(id)}" data-name="${esc(cfg.name || id)}" data-port="${cfg.readyPort || ''}">
+<button type="button" class="btn bgstart" hidden>${cfg.where === 'mac' ? 'Start it on the Mac' : cfg.where === 'nv' ? 'Start it there' : 'Start it on this PC'}</button><button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="bgstate runnote"></span>${note}
 <details class="preview"><summary>What will run</summary><pre><code class="script">${esc(script)}</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div>`;
 }
@@ -209,12 +209,12 @@ function evidenceHtml(rules, lesson, runs, secId) {
   runs[`__evidence:${key}`] = rules.map((r) => ({ label: r.label, block: r.block || '', contains: r.contains || [], codeZero: !!r.codeZero }));
   const items = rules.map((r, i) => `<li data-ev="${i}" data-manual="${r.block ? 0 : 1}"><span class="ic">&middot;</span> <span class="evl">${esc(r.label)}</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li>`).join('');
   return `<div class="box evidence" data-evidence="${esc(key)}"><div class="box-h">Check what you have done</div>
-<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev">${items}</ul><button type="button" class="btn evcheck" hidden>Check now</button></div>`;
+<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run here and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev">${items}</ul><button type="button" class="btn evcheck" hidden>Check now</button></div>`;
 }
 
 function runbarMarkup(id, script, cfg, note, runnable = true) {
-  return `<div class="runbar${runnable ? '' : ' copy-only'}" data-run="${esc(id)}" data-session="${cfg.session ?? 1}">
-${runnable ? '<button type="button" class="btn run" hidden>Run on this PC</button>' : ''}<button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>${note}
+  return `<div class="runbar${runnable ? '' : ' copy-only'}"${cfg.where ? ` data-where="${cfg.where}"` : ''} data-run="${esc(id)}" data-session="${cfg.session ?? 1}">
+${runnable ? '<button type="button" class="btn run" hidden>' + (cfg.where === 'mac' ? 'Run on the Mac' : cfg.where === 'nv' ? 'Run there' : 'Run on this PC') + '</button>' : ''}<button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>${note}
 <details class="preview"><summary>What will run</summary><pre><code class="script">${esc(script)}</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div>`;
 }
@@ -255,7 +255,7 @@ function sectionHtml(sec, index, total, enh, lesson, src, enhFile, runs) {
   if (enh?.checks?.length) parts.push(checksHtml(enh.checks, sec.id, 'Check yourself'));
   // The same tick again where the section ends, so finishing a step needs no scroll back to its top; both stay in step (client.js paints every input[data-done]).
   parts.push(`<footer class="sec-f"><label class="done"><input type="checkbox" data-done="${esc(sec.id)}"> I have done this</label></footer>`);
-  return `<section class="sec" id="${esc(sec.id)}" data-sec="${esc(sec.id)}"${lesson.groupInfo && lesson.groupInfo[sec.id] ? ` data-group="${esc(lesson.groupInfo[sec.id].id)}"` : ''}>\n${parts.join('\n')}\n</section>`;
+  return `<section class="sec" id="${esc(sec.id)}" data-sec="${esc(sec.id)}"${lesson.groupInfo && lesson.groupInfo[sec.id] ? ` data-group="${esc(lesson.groupInfo[sec.id].id)}"${lesson.groupInfo[sec.id].os ? ` data-os="${lesson.groupInfo[sec.id].os}"` : ''}` : ''}>\n${parts.join('\n')}\n</section>`;
 }
 
 function checksHtml(list, scope, heading) {
@@ -269,20 +269,59 @@ ${c.choices.map((ch, k) => `<label class="choice"><input type="radio" name="${es
 }
 
 // ---------- page ----------
+/** The box at the top of the NVIDIA tab: Local, SSH or RunPod. client.js fills it in. */
+function nvBox(g) {
+  return `<div class="ui mactarget nvtarget" data-group="${esc(g.id)}">
+<h2 class="ui-title">Where should the NVIDIA steps run?</h2>
+<p class="ui-sub">Local on Windows uses the PowerShell steps (1 to 8). Every other choice uses the Linux steps (L1 to L8).</p>
+<div class="rows" style="margin-top:14px">
+<label class="row-opt"><input type="radio" name="nvmode" value="local"><span class="name">Local</span><span class="desc nvlocalwhy">This computer's NVIDIA GPU.</span></label>
+<label class="row-opt"><input type="radio" name="nvmode" value="ssh" disabled><span class="name">SSH</span><span class="desc">A Linux computer with an NVIDIA GPU, saved on <a href="setup.html#ssh">Get set up</a>.</span><span class="side-act"><select class="nvhost" disabled aria-label="Saved computer"></select></span></label>
+<label class="row-opt"><input type="radio" name="nvmode" value="runpod" disabled><span class="name">RunPod</span><span class="desc">A rented GPU: it costs money while it exists. Needs a key, see <a href="setup.html#runpod">Get set up</a>.</span></label>
+</div>
+<div class="podpanel" hidden>
+<span class="ui-label">RunPod pod</span>
+<div class="podnew"><div class="fields">
+<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the prices first</option></select></label>
+<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
+</div><div class="actions"><button type="button" class="btn alt podprices">Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
+<p class="macstate podstate" role="status"></p>
+</div>
+<div class="actions"><button type="button" class="btn alt maccheck" disabled>Check again</button></div>
+<p class="macstate nvstate" role="status">Choosing and running work only with the workshop skill running.</p></div>`;
+}
+
 function lessonPage(lesson, sections, enhFile, src, css, js, index, runs) {
   const total = sections.length;
   const groups = enhFile.groups && enhFile.groups.length ? enhFile.groups : null;
   lesson.groupInfo = {};
   for (const g of groups || []) {
-    const nums = g.sections.filter((id) => /^[A-Z]?\d+\.\s/.test(sections.find((s) => s.id === id)?.title || ''));
-    for (const id of g.sections) lesson.groupInfo[id] = { id: g.id, ordinal: nums.indexOf(id) + 1, total: nums.length };
+    for (const [os, ids] of g.linux ? [['win', g.sections], ['linux', g.linux]] : [['', g.sections]]) {
+      const nums = ids.filter((id) => /^[A-Z]?\d+\.\s/.test(sections.find((s) => s.id === id)?.title || ''));
+      for (const id of ids) lesson.groupInfo[id] = { id: g.id, os, ordinal: nums.indexOf(id) + 1, total: nums.length };
+    }
   }
-  const navLi = (s) => `<li><a href="#${esc(s.id)}" data-nav="${esc(s.id)}"><input type="checkbox" tabindex="-1" disabled data-mirror="${esc(s.id)}"> ${esc(s.title)}</a></li>`;
+  const navLi = (s) => `<li${lesson.groupInfo[s.id]?.os ? ` data-os="${lesson.groupInfo[s.id].os}"` : ''}><a href="#${esc(s.id)}" data-nav="${esc(s.id)}"><input type="checkbox" tabindex="-1" disabled data-mirror="${esc(s.id)}"> ${esc(s.title)}</a></li>`;
   const side = groups
-    ? sections.filter((s) => !lesson.groupInfo[s.id]).map(navLi).join('\n') + groups.map((g) => `<li class="grp" data-grp="${esc(g.id)}"><button type="button" class="grp-h" aria-expanded="false">${esc(g.title)}</button><ol class="grp-l">${g.sections.map((id) => sections.find((s) => s.id === id)).filter(Boolean).map(navLi).join('\n')}${g.recap && enhFile.recap ? '<li><a href="#recap" data-nav="recap">Recap</a></li>' : ''}</ol></li>`).join('\n')
+    ? sections.filter((s) => !lesson.groupInfo[s.id]).map(navLi).join('\n') + groups.map((g) => `<li class="grp" data-grp="${esc(g.id)}"><button type="button" class="grp-h" aria-expanded="false">${esc(g.title)}</button><ol class="grp-l">${[...g.sections, ...(g.linux || [])].map((id) => sections.find((s) => s.id === id)).filter(Boolean).map(navLi).join('\n')}${g.recap && enhFile.recap ? '<li><a href="#recap" data-nav="recap">Recap</a></li>' : ''}</ol></li>`).join('\n')
     : sections.map(navLi).join('\n');
   const recapGroup = groups && groups.find((g) => g.recap);
   const tabsHtml = groups ? `<div class="grptabs" role="tablist" aria-label="Parts of this lesson">${groups.map((g) => `<button type="button" role="tab" class="grptab" data-tab="${esc(g.id)}"${g.needs ? ` data-needs="${esc(JSON.stringify(g.needs))}"` : ''}${g.hint ? ` data-hint="${esc(g.hint)}"` : ''}>${esc(g.title)}</button>`).join('')}</div><div class="grpnote" id="grpnote" hidden></div>` : '';
+  // A part that runs on another machine (the Mac tab) has a box, above its sections, to choose that machine.
+  const targetHtml = (groups || []).filter((g) => g.target).map((g) => g.target === 'nvidia' ? nvBox(g) : `<div class="ui mactarget" data-group="${esc(g.id)}">
+<h2 class="ui-title">Which Mac?</h2>
+<p class="ui-sub">The steps below are the same either way, and keep everything in <code>~/local-ai-learning</code> on that Mac.</p>
+<div class="rows" style="margin-top:14px">
+<label class="row-opt"><input type="radio" name="macmode" value="local" disabled><span class="name">Local</span><span class="desc maclocalwhy">This computer.</span></label>
+<label class="row-opt"><input type="radio" name="macmode" value="ssh" disabled><span class="name">SSH</span><span class="desc">A computer saved on <a href="setup.html#ssh">Get set up</a>.</span><span class="side-act"><select class="machost" disabled aria-label="Saved computer"></select></span></label>
+</div>
+<div class="actions"><button type="button" class="btn alt maccheck" disabled>Check again</button></div>
+<p class="macstate" role="status">Choosing and running work only with the workshop skill running.</p></div>`).join('\n')
+    + (groups || []).filter((g) => g.id === 'compare').map((g) => `<div class="ui allres" data-group="${esc(g.id)}">
+<h2 class="ui-title">All your speed results</h2>
+<p class="ui-sub">Filled in from every speed step you have run: this PC, a Mac, a computer over SSH or a RunPod pod. Tokens a second, more is faster.</p>
+<div class="restable"><p class="ui-sub">The table needs the workshop skill running.</p></div></div>`).join('');
   lesson.stepTotal = sections.filter((s) => /^\d+\.\s/.test(s.title || '')).length;
   const body = sections.map((s, i) => sectionHtml(s, i, total, enhFile.sections?.[s.id], lesson, src, enhFile, runs)).join('\n');
   const recap = enhFile.recap ? `<section class="sec recap" id="recap"${recapGroup ? ` data-group="${esc(recapGroup.id)}"` : ''}><header class="sec-h"><span class="kicker">Wrap-up</span></header>
@@ -303,6 +342,7 @@ ${enhFile.recap.reflect ? `<div class="box predict"><div class="box-h">Reflect</
 <p class="meta"><span>Runs on: ${esc(lesson.runsOn)}</span><span>About ${lesson.minutes} minutes${lesson.minutesNote && lesson.minutesNote !== 'estimate' ? ` (${esc(lesson.minutesNote)})` : ''}</span><span>Outcome: ${esc(lesson.outcome)}</span></p>
 <div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
 ${tabsHtml}
+${targetHtml}
 ${body}
 ${recap}
 
@@ -323,9 +363,17 @@ const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
 
 
 const POD_BAR_JS = [
-  '(() => { const H = window.__HELPER; if (!H) return;',
+  '(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };\n const esc = (x) => String(x).replace(/[&<>"]/g, "");',
   'function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }',
   'window.addEventListener("resize", setStick); setStick();',
+  'const pod = document.getElementById("podbar");',
+  'async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }',
+  '  if (!v.pod) { pod.hidden = true; setStick(); return; }',
+  '  pod.hidden = false; pod.textContent = "A RunPod pod is rented: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. ";',
+  '  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);',
+  '  setStick();',
+  '}',
+  'pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);',
   'const bg = document.getElementById("bgbar");',
   'async function pollBg() { if (!bg) return; let all = {}; try { all = await (await fetch("/api/bg/status", { headers: hd })).json(); } catch (e) { return; }',
   '  const live = Object.entries(all).filter((e) => e[1].running);',
@@ -338,10 +386,10 @@ const POD_BAR_JS = [
   '})();',
 ].join('\n');
 
-const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']];
+const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']];
 const navHtml = (active) => NAV_LINKS.map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
 function chrome(title, index, css, body, active, extraScript = '') {
-  const nav = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']]
+  const nav = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']]
     .map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
 <body class="menu"><header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${nav}</nav></header>
@@ -370,15 +418,7 @@ const CLEAR_JS = [
   '})();',
 ].join('\n');
 
-const RECORD_JS = [
-  '(() => { const H = window.__HELPER, box = document.getElementById("la-rec"); if (!H || !box) return; box.hidden = false;',
-  'const b = box.querySelector("#la-record"), line = box.querySelector(".rec-line"), hd = { "x-helper-token": H.token }; let until = 0;',
-  'const label = () => { b.textContent = "Record Verification" + (Date.now() < until ? "?" : ""); };',
-  'async function poll() { try { const s = await (await fetch("/api/record", { headers: hd })).json(); b.disabled = !!s.running; if (s.line) line.textContent = "Verification: " + s.line; } catch (e) {} }',
-  'b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }',
-  '  until = 0; label(); b.disabled = true; const r = await fetch("/api/record", { method: "POST", headers: hd }); if (!r.ok) line.textContent = (await r.json()).error; poll(); });',
-  'poll(); setInterval(poll, 3000); })();',
-].join('\n');
+const RECORD_JS = readText(path.join(path.dirname(fileURLToPath(import.meta.url)), 'walk.js'));
 
 function introPage(about, index, css) {
   const w = about.workshop, o = about.owner, ev = about.event;
@@ -417,20 +457,34 @@ ${history}
 ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 
 <h2>Two ways to take it</h2>
-<p>Everything runs on your own PC and its GPU: NVIDIA (CUDA) or Intel (Vulkan), with a Compare part when you have both. No server and no cloud account are needed.</p>
+<p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
 <div class="two">
 <div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
 <div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
 </div>
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
-<div id="la-rec" hidden><h2>Verify it on this PC</h2>
-<p>Plays every lesson step on your GPU, checks it and records it (about 15 minutes; no assistant tokens). Leave the browser window in view while it runs.</p>
-<div class="row"><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
-<div class="row"><button type="button" class="btn" id="la-record">Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Verification results</a></div>
-<p class="rec-line"></p></div>
 <p class="foot">${esc(about.legal || '')}</p>`;
-  return chrome('Introduction', index, css, body, 'index.html', RECORD_JS + '\n' + CLEAR_JS);
+  return chrome('Introduction', index, css, body, 'index.html');
+}
+
+/** The walkthrough's own page: which tabs to play, after the setup has said which can run. */
+function walkPage(about, index, css) {
+  const body = `
+<p class="eyebrow">${esc(about.workshop.title)}</p>
+<h1>Walkthrough</h1>
+<p class="lead">Let the workshop play the lessons for you and check every step. A tab can be ticked once it is set up.</p>
+<div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
+<div id="la-rec" class="ui" hidden>
+<h2 class="ui-title">Walk through and verify</h2>
+<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Check my PC, about a minute: the website's picture comes from it.</p>
+<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button></div>
+<p class="ui-sub">Plays the lesson steps of the tabs you tick, checks each one and records it. No assistant tokens. Keep the browser window in view while it runs.</p>
+<span class="ui-label">Tabs to walk through</span><div class="rows rec-tabs"></div>
+<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<p class="rec-line" role="status"></p></div>
+<p class="ui-foot"><a href="setup.html">Get set up</a> saves computers and the RunPod key. <a href="start.html">Check my PC</a> finds this PC's GPUs.</p>`;
+  return chrome('Walkthrough', index, css, body, 'walk.html', RECORD_JS + '\n' + CLEAR_JS);
 }
 
 function setupPage(about, index, css) {
@@ -438,6 +492,39 @@ function setupPage(about, index, css) {
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p><h1>Get set up</h1>
 <p class="lead">Follow this once to run the lessons on your own PC. You do not need it just to read them.</p>
+
+<section id="canrun" class="ui" hidden><h2 class="ui-title">What you can run</h2>
+<p class="ui-sub">Follows what is saved below and what Check my PC found. It switches the lesson tabs and the walkthrough on and off.</p>
+<ul class="rows canrun" style="margin-top:14px"></ul></section>
+<section id="runpod" class="ui" hidden>
+<h2 class="ui-title">RunPod (optional)</h2>
+<p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
+<p class="macstate rpstate" role="status"></p>
+<form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
+<div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
+<section id="ssh" class="ui" hidden>
+<h2 class="ui-title">Computers over SSH</h2>
+<p class="ui-sub">Only for lesson tabs that run on another computer (the Mac and NVIDIA tabs). It needs Linux or macOS with its SSH server on; on a Mac that is System Settings, General, Sharing, Remote Login.</p>
+<span class="ui-label sshsaved">Saved</span><ul class="rows sshlist"></ul>
+<form autocomplete="off">
+<span class="ui-label">Add a computer</span>
+<div class="seg" role="radiogroup" aria-label="How to connect">
+<label><input type="radio" name="type" value="alias" checked><span>SSH alias</span></label>
+<label><input type="radio" name="type" value="key"><span>Key file</span></label>
+<label><input type="radio" name="type" value="password"><span>Password</span></label>
+</div>
+<div class="fields">
+<label class="field w6" data-for="alias">Alias<input type="text" name="alias" spellcheck="false" placeholder="my-server"><small>A Host name from your SSH config.</small></label>
+<label class="field w6" data-for="key password">Host or address<input type="text" name="host" spellcheck="false" placeholder="my-server.local"></label>
+<label class="field w4" data-for="key password">User<input type="text" name="user" spellcheck="false"></label>
+<label class="field w3" data-for="key password">Port<input type="number" name="port" value="22" min="1" max="65535"></label>
+<label class="field" data-for="key">Key file<input type="text" name="keyPath" spellcheck="false" placeholder="~/.ssh/id_ed25519"><small>The private key, the file without .pub.</small></label>
+<label class="field w6" data-for="password">Password<input type="password" name="password" autocomplete="new-password"><small>Used once to add a key to that computer (a line ending in local-ai-learning in ~/.ssh/authorized_keys). Never saved.</small></label>
+</div>
+<div class="actions"><button type="submit" class="btn">Save and connect</button><button type="button" class="btn alt mactrust" hidden>Trust this computer and connect</button><a class="btn alt macnext" href="start.html" hidden>Check my PC</a></div>
+<p class="macstate" role="status"></p>
+</form></section>
 
 <h2>1. Check your preparation</h2>
 ${list(about.preparation.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
@@ -451,7 +538,7 @@ dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
 <p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
 
 <h2>3. Start the workshop skill</h2>
-<p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
+<p>In the workshop folder, run:</p>
 <figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
 <p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 
@@ -461,7 +548,7 @@ ${list([
     '<strong>Run buttons</strong> appear on the steps that can run, after the PC check passed. They run inside your workspace folder, in one PowerShell window that keeps its variables from step to step, as the lessons assume.',
       ])}
 <div class="row"><a class="btn" href="start.html">Check my PC</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>`;
-  return chrome('Get set up', index, css, body, 'setup.html');
+  return chrome('Get set up', index, css, body, 'setup.html', readText(path.join(HERE, 'sshconn.js')));
 }
 
 function lessonsPage(index, lessons, css) {
@@ -473,7 +560,7 @@ function lessonsPage(index, lessons, css) {
   const cards = lessons.map((l) => `<a class="card" href="${esc(l.id)}.html"><h2>${esc(l.title)}</h2><p>${esc(l.outcome)}</p>
 <p class="meta"><span>Runs on: ${esc(l.runsOn)}</span><span>About ${l.minutes} minutes${l.minutesNote && l.minutesNote !== 'estimate' ? ` (${esc(l.minutesNote)})` : ''}</span></p>${l.pod ? `<p class="meta"><span>${esc(podNote[l.pod])}</span></p>` : ''}<p class="prog" data-prog="${esc(l.id)}">Not started</p></a>`).join('\n');
   const body = `<p class="eyebrow">${esc(index.eyebrow || index.title)}</p><h1>Lessons</h1>
-<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs only your own PC and one NVIDIA or Intel GPU. Do <a href="start.html">Check my PC</a> first.</p>
+<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs your own PC with an NVIDIA or Intel GPU, or a Mac with an Apple chip. Do <a href="start.html">Check my PC</a> first.</p>
 <div class="cards">${cards}</div>`;
   const script = `(async () => { const H = window.__HELPER; if (!H) return;
 const hd = { 'x-helper-token': H.token };
@@ -522,6 +609,10 @@ function verifyLesson(lesson, srcText, sections, enhFile, siteFile) {
   // An independent look: the top-level fences found without the parser. The parser may find more (indented or nested ones), never fewer.
   const topLevel = fencedBlocks(srcText);
   check(want.length >= topLevel.length && topLevel.every((t) => want.includes(t)), `${tag}: every top-level fenced block in the file is among them (${topLevel.length} of ${want.length})`, 'a fenced block of the file is not on the page');
+  for (const g of (enhFile.groups || []).filter((x) => x.linux)) {
+    const steps = (ids) => ids.filter((id) => /^[A-Z]?\d+\.\s/.test(sections.find((s) => s.id === id)?.title || '')).length;
+    check(g.linux.every((id) => sections.some((s) => s.id === id)) && steps(g.linux) === steps(g.sections), `${tag}: the Linux steps of ${g.id} exist and are as many as its Windows steps`, `${steps(g.linux)} against ${steps(g.sections)}`);
+  }
   for (const g of enhFile.groups || []) check(g.sections.every((id) => sections.some((s) => s.id === id)), `${tag}: every section of the group ${g.id} exists`, g.sections.filter((id) => !sections.some((s) => s.id === id)).join(', '));
   // Vendor tabs (groups marked "vendor") are the same lesson for different GPUs: same number of steps, same closing title.
   const vendors = (enhFile.groups || []).filter((g) => g.vendor);
@@ -633,6 +724,7 @@ function main() {
   fs.writeFileSync(path.join(SITE, 'lessons.html'), lessonsPage(index, index.lessons, css));
   fs.writeFileSync(path.join(SITE, 'index.html'), introPage(about, index, css));
   fs.writeFileSync(path.join(SITE, 'setup.html'), setupPage(about, index, css));
+  fs.writeFileSync(path.join(SITE, 'walk.html'), walkPage(about, index, css));
   if (!about.event.conductors?.length) console.log('  [info] event.json: no conductors given, none shown');
   if (!about.event.contact) console.log('  [info] event.json: no contact given, none shown');
   if (about.event.mode !== 'online' && !(about.event.date && about.event.venue)) console.log('  [info] event.json: an in-person session without a date and venue');
