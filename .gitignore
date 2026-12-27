@@ -48,3 +48,10 @@ ArshuCaptures/
 *.mp4
 *.webm
 *.mkv
+
+# the recordings of the verification are committed; the runs they come from (ArshuCaptures/) are not
+!Verification/**/*.mp4
+# what earlier launchers and the cost reader left
+JointCaptures/
+.joint/
+.joint-cost/

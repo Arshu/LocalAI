@@ -162,6 +162,11 @@ figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-siz
 </div>
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
+<div id="la-rec" hidden><h2>Verify it on this PC</h2>
+<p>Plays every lesson step on your GPU, checks it and records it (about 15 minutes; no assistant tokens). Leave the browser window in view while it runs.</p>
+<div class="row"><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<div class="row"><button type="button" class="btn" id="la-record">Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Verification results</a></div>
+<p class="rec-line"></p></div>
 <p class="foot">An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses; see NOTICE.md.</p></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return;
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
@@ -216,4 +221,18 @@ pollBg(); setInterval(pollBg, 3000);
     refresh();
   }
 })();
-</script></body></html>
+</script><script>(() => { const H = window.__HELPER, box = document.getElementById("la-rec"); if (!H || !box) return; box.hidden = false;
+const b = box.querySelector("#la-record"), line = box.querySelector(".rec-line"), hd = { "x-helper-token": H.token }; let until = 0;
+const label = () => { b.textContent = "Record Verification" + (Date.now() < until ? "?" : ""); };
+async function poll() { try { const s = await (await fetch("/api/record", { headers: hd })).json(); b.disabled = !!s.running; if (s.line) line.textContent = "Verification: " + s.line; } catch (e) {} }
+b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+  until = 0; label(); b.disabled = true; const r = await fetch("/api/record", { method: "POST", headers: hd }); if (!r.ok) line.textContent = (await r.json()).error; poll(); });
+poll(); setInterval(poll, 3000); })();
+(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;
+  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };
+  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };
+  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });
+  poll(); setInterval(poll, 5000); }
+})();</script></body></html>

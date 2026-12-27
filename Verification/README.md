@@ -1,67 +1,190 @@
 # Verification: Local AI Learning
 
-The step-by-step screen recordings of the course (one per step, on the author's PC) were made before the launcher was renamed Arshu and before it worked inside Claude Desktop and Codex Desktop, so they were removed. They are being re-recorded with the current launcher, mainly in Claude Desktop. Until a step is recorded again it is not claimed here.
+Run by the skill itself in the session's browser, starting from a clean state: 32 passed, 0 failed, 0 skipped.
 
-What the workshop does is described in the [README](../README.md) and the [website](https://localai.arshucs.com). The launcher's own verification reports are at <https://launcher.arshucs.com/Verification/verification-report.html>.
+The launcher's own verification reports are at <https://launcher.arshucs.com/Verification/verification-report.html>.
 
 ## Scenarios
 
-Each row is a scenario that ran in the Claude desktop app (`claudeapp`) and passed, with its recording and the date. A scenario that is not listed has not been verified again yet.
+Total: the run 13 min 29 s, the clips 11 min 47 s, recordings GIF 52.9 MB and MP4 26.7 MB.
 
-| # | Task | Document | Media | Result | Date |
-|---|------|----------|-------|--------|------|
-| 01 | In the Claude desktop app the person asks to start the Local AI workshop and press Check my PC. | [01 win64](win64/01-local-ai-start.md) | [media](#media-01) | win64: recorded (claudeapp); asserted by runToolsLocal | win64: 2026-12-19 |
-| 02 | The workshop pages come from a helper that listens on this PC's own address. | [02 win64](win64/02-the-helper-answers-on-this-pc-only.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 03 | A call to the helper without the page's token is refused; with the token it is answered. | [03 win64](win64/03-every-helper-call-needs-the-page-s-token.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 04 | Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness. | [04 win64](win64/04-check-my-pc-reports-the-machine.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 05 | The page cannot read the commands of the lessons: the file that holds them is never served. | [05 win64](win64/05-the-lesson-commands-stay-on-the-helper-s-side.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 06 | The helper runs only steps that the lesson text defines. | [06 win64](win64/06-a-step-that-is-not-in-the-lesson-cannot-be-run.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 07 | The helper serves only the workshop's own pages. | [07 win64](win64/07-a-path-outside-the-workshop-is-refused.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 08 | The lessons' commands run in a lab folder inside the workspace. | [08 win64](win64/08-the-lab-folder-is-inside-the-workspace.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 09 | The first lesson page offers Check my PC. | [09 win64](win64/09-the-check-my-pc-step-is-on-the-first-page.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 10 | When the assistant pressed Check my PC, the helper kept the result. | [10 win64](win64/10-the-assistant-s-check-of-the-pc-was-kept-by-the-he.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 11 | Ending the session frees the port and closes the browser. | [11 win64](win64/11-end-the-session-closes-and-nothing-is-left.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 12 | The first lesson step makes the module folder in the lab and finishes cleanly. | [12 win64](win64/12-lesson-s1-make-the-module-folder.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 13 | Step 1 of the NVIDIA lesson shows the GPU with the vendor's own tool. | [13 win64](win64/13-lesson-nvidia-1-meet-your-gpu.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 14 | The second command of step 1 reads the GPU's name, driver and memory. | [14 win64](win64/14-lesson-nvidia-1-the-gpu-s-name-driver-and-memory.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
-| 15 | Step 2 reads which CUDA version the driver supports, to pick the right build. | [15 win64](win64/15-lesson-nvidia-2-the-driver-s-cuda-level.md) | | win64: checked on the open page; asserted by runToolsLocal | win64: 2026-12-20 |
+| # | Task | Document | Media | Result | Run | Clip | GIF | MP4 | Date |
+|---|------|----------|-------|--------|-----|------|-----|-----|------|
+| 00 | The introduction, then Check my PC looks at this machine and reports which parts can run. | [00 win64](win64/00-introduction-check-my-pc.md) | [media](#media-00) | win64: pass | 14 s | 12 s | 1.4 MB | 544 KB | win64: 2026-12-27 |
+| 01 | The module folder is made. | [01 win64](win64/01-s1-make-the-module-folder.md) | [media](#media-01) | win64: pass | 23 s | 32 s | 1.7 MB | 870 KB | win64: 2026-12-27 |
+| 02 | The model is there (downloaded once). | [02 win64](win64/02-s2-get-the-model.md) | [media](#media-02) | win64: pass | 27 s | 38 s | 2.7 MB | 1.4 MB | win64: 2026-12-27 |
+| 03 | nvidia-smi shows the GPU, driver, CUDA level and memory in use. | [03 win64](win64/03-1-meet-your-gpu.md) | [media](#media-03) | win64: pass | 25 s | 34 s | 2.7 MB | 1.3 MB | win64: 2026-12-27 |
+| 04 | The llama.cpp build that fits this driver. | [04 win64](win64/04-2-choose-and-get-the-right-llamacpp-build.md) | [media](#media-04) | win64: pass | 46 s | 40 s | 3.6 MB | 1.7 MB | win64: 2026-12-27 |
+| 05 | llama.cpp lists the NVIDIA GPU as CUDA0. | [05 win64](win64/05-3-check-that-llamacpp-sees-your-gpu.md) | [media](#media-05) | win64: pass | 25 s | 32 s | 2.0 MB | 1.1 MB | win64: 2026-12-27 |
+| 06 | The model and its size. | [06 win64](win64/06-4-get-a-model.md) | [media](#media-06) | win64: pass | 20 s | 27 s | 1.4 MB | 657 KB | win64: 2026-12-27 |
+| 07 | The model answers, with the GPU load and memory shown. | [07 win64](win64/07-5-run-it-once.md) | [media](#media-07) | win64: pass | 51 s | 41 s | 4.2 MB | 2.1 MB | win64: 2026-12-27 |
+| 08 | The speed is measured: pp512 and tg128. | [08 win64](win64/08-6-measure-its-speed.md) | [media](#media-08) | win64: pass | 33 s | 31 s | 2.2 MB | 1.1 MB | win64: 2026-12-27 |
+| 09 | The model server starts and answers a health check and a chat request. | [09 win64](win64/09-7-serve-it-to-other-programs.md) | [media](#media-09) | win64: pass | 33 s | 39 s | 3.1 MB | 1.6 MB | win64: 2026-12-27 |
+| 10 | The server stops and the GPU memory goes back down. | [10 win64](win64/10-8-stop-the-server.md) | [media](#media-10) | win64: pass | 24 s | 31 s | 1.8 MB | 860 KB | win64: 2026-12-27 |
+| 11 | The evidence list of the NVIDIA part is filled in from this run. | [11 win64](win64/11-what-you-learned.md) | [media](#media-11) | win64: pass | 10 s | 12 s | 942 KB | 452 KB | win64: 2026-12-27 |
+| 12 | Both display adapters are listed. | [12 win64](win64/12-i1-meet-your-intel-gpu.md) | [media](#media-12) | win64: pass | 26 s | 33 s | 3.0 MB | 1.4 MB | win64: 2026-12-27 |
+| 13 | The Vulkan build of llama.cpp. | [13 win64](win64/13-i2-choose-and-get-the-right-llamacpp-build.md) | [media](#media-13) | win64: pass | 30 s | 38 s | 3.7 MB | 1.8 MB | win64: 2026-12-27 |
+| 14 | llama.cpp lists the Intel GPU among the Vulkan devices. | [14 win64](win64/14-i3-check-that-llamacpp-sees-your-intel-gpu.md) | [media](#media-14) | win64: pass | 25 s | 32 s | 2.5 MB | 1.2 MB | win64: 2026-12-27 |
+| 15 | The model and its size. | [15 win64](win64/15-i4-get-a-model.md) | [media](#media-15) | win64: pass | 19 s | 27 s | 1.4 MB | 746 KB | win64: 2026-12-27 |
+| 16 | The model answers on the Intel GPU and on the processor alone. | [16 win64](win64/16-i5-run-it-once.md) | [media](#media-16) | win64: pass | 68 s | 38 s | 3.6 MB | 2.0 MB | win64: 2026-12-27 |
+| 17 | The Intel speed is measured: pp512 and tg128. | [17 win64](win64/17-i6-measure-its-speed.md) | [media](#media-17) | win64: pass | 142 s | 32 s | 2.2 MB | 1.2 MB | win64: 2026-12-27 |
+| 18 | The server starts on port 8081 and answers a chat request. | [18 win64](win64/18-i7-serve-it-to-other-programs.md) | [media](#media-18) | win64: pass | 38 s | 39 s | 3.1 MB | 1.6 MB | win64: 2026-12-27 |
+| 19 | No llama-server is left running. | [19 win64](win64/19-i8-stop-the-server.md) | [media](#media-19) | win64: pass | 26 s | 31 s | 1.8 MB | 957 KB | win64: 2026-12-27 |
+| 20 | The evidence list of the Intel part is filled in from this run. | [20 win64](win64/20-what-you-learned-1.md) | [media](#media-20) | win64: pass | 11 s | 9 s | 299 KB | 204 KB | win64: 2026-12-27 |
+| 21 | The NVIDIA GPU is measured the same way, giving three result files. | [21 win64](win64/21-c1-measure-the-nvidia-gpu-the-same-way.md) | [media](#media-21) | win64: pass | 41 s | 26 s | 1.7 MB | 1.0 MB | win64: 2026-12-27 |
+| 22 | The three results are compared in one table. | [22 win64](win64/22-c2-put-the-three-results-side-by-side.md) | [media](#media-22) | win64: pass | 21 s | 25 s | 1.7 MB | 903 KB | win64: 2026-12-27 |
+| 23 | The evidence list of the Compare part is filled in from this run. | [23 win64](win64/23-what-you-compared.md) | [media](#media-23) | win64: pass | 10 s | 8 s | 75 KB | 77 KB | win64: 2026-12-27 |
+| 24 | The workshop pages come from a helper that listens on this PC's own address. | [24 win64](win64/24-the-helper-answers-on-this-pc-only.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 25 | A call to the helper without the page's token is refused; with the token it is answered. | [25 win64](win64/25-every-helper-call-needs-the-page-s-token.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 26 | Check my PC looks at this machine and reports its checks, a summary and each lesson's readiness. | [26 win64](win64/26-check-my-pc-reports-the-machine.md) |  | win64: pass | 21 s |  |  |  | win64: 2026-12-27 |
+| 27 | The page cannot read the commands of the lessons: the file that holds them is never served. | [27 win64](win64/27-the-lesson-commands-stay-on-the-helper-s-side.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 28 | The helper runs only steps that the lesson text defines. | [28 win64](win64/28-a-step-that-is-not-in-the-lesson-cannot-be-run.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 29 | The helper serves only the workshop's own pages. | [29 win64](win64/29-a-path-outside-the-workshop-is-refused.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 30 | The lessons' commands run in a lab folder inside the workspace. | [30 win64](win64/30-the-lab-folder-is-inside-the-workspace.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
+| 31 | The result of Check my PC is kept by the helper. | [31 win64](win64/31-the-helper-keeps-the-pc-check.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-27 |
 
 ## Media
 
-<!-- media:start -->
+### Media 00
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/00.gif) / [mp4](win64/media/00.mp4) |
 
 ### Media 01
 
-| OS | Harness | Links |
-|----|---------|-------|
-| **win64** | `claudeapp` | [page](win64/media/launcher-claudeapp-01-page.gif) / [mp4](win64/media/launcher-claudeapp-01.mp4) |
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/01.gif) / [mp4](win64/media/01.mp4) |
 
-<!-- media:end -->
+### Media 02
 
-## Timings
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/02.gif) / [mp4](win64/media/02.mp4) |
 
-Seconds each scenario took (the sum of its steps), per platform and harness; written by runToolsLocal after every run.
+### Media 03
 
-<!-- timings:start -->
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/03.gif) / [mp4](win64/media/03.mp4) |
 
-| Scenario | win64 claude | win64 claudeapp |
-|---|---|---|
-| LA | 114.5 s FAIL | 118.7 s |
-| LA02 | 4.7 s | 0.3 s |
-| LA03 | 0.0 s | 0.0 s |
-| LA04 | 2.7 s | 3.0 s |
-| LA05 | 0.0 s | 0.0 s |
-| LA06 | 0.0 s | 0.2 s |
-| LA07 | 0.0 s | 0.0 s |
-| LA08 | 0.0 s | 0.0 s |
-| LA09 | 0.0 s | 0.0 s |
-| LA10 | 0.0 s | 0.0 s |
-| LA11 | 7.7 s | 1.0 s |
-| LA12 | 0.3 s | 0.5 s |
-| LA13 | 0.7 s | 0.9 s |
-| LA14 | 0.1 s | 0.1 s |
-| LA15 | 0.2 s | 0.5 s |
-| **total** | 2.2 min (15 of 15) | 2.1 min (15 of 15) |
-| measured | 2026-12-20 I9PC | 2026-12-19 I9PC |
+### Media 04
 
-<!-- timings:end -->
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/04.gif) / [mp4](win64/media/04.mp4) |
+
+### Media 05
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/05.gif) / [mp4](win64/media/05.mp4) |
+
+### Media 06
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/06.gif) / [mp4](win64/media/06.mp4) |
+
+### Media 07
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/07.gif) / [mp4](win64/media/07.mp4) |
+
+### Media 08
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/08.gif) / [mp4](win64/media/08.mp4) |
+
+### Media 09
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/09.gif) / [mp4](win64/media/09.mp4) |
+
+### Media 10
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/10.gif) / [mp4](win64/media/10.mp4) |
+
+### Media 11
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/11.gif) / [mp4](win64/media/11.mp4) |
+
+### Media 12
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/12.gif) / [mp4](win64/media/12.mp4) |
+
+### Media 13
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/13.gif) / [mp4](win64/media/13.mp4) |
+
+### Media 14
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/14.gif) / [mp4](win64/media/14.mp4) |
+
+### Media 15
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/15.gif) / [mp4](win64/media/15.mp4) |
+
+### Media 16
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/16.gif) / [mp4](win64/media/16.mp4) |
+
+### Media 17
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/17.gif) / [mp4](win64/media/17.mp4) |
+
+### Media 18
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/18.gif) / [mp4](win64/media/18.mp4) |
+
+### Media 19
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/19.gif) / [mp4](win64/media/19.mp4) |
+
+### Media 20
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/20.gif) / [mp4](win64/media/20.mp4) |
+
+### Media 21
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/21.gif) / [mp4](win64/media/21.mp4) |
+
+### Media 22
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/22.gif) / [mp4](win64/media/22.mp4) |
+
+### Media 23
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/23.gif) / [mp4](win64/media/23.mp4) |

@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists what was verified; its screen recordings are being re-made.
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 32 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 13 min 29 s, the clips 11 min 47 s (GIF 52.9 MB, MP4 26.7 MB).
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -51,9 +51,9 @@ Your numbers will be different. The Compare tab builds this table from your own 
 
 The PC check spots both GPUs and tells you which tabs you can do.
 
-![A recording in Claude Desktop: the assistant starts the workshop, opens the Check my PC page in the shared browser and reports that the PC is ready for Module 0](assets/localai-start.gif)
+![A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0](assets/localai-start.gif)
 
-In Claude Desktop with the launcher open, the assistant starts the workshop from the skill, opens the lesson pages in the shared browser on the right and reads the Check my PC result: 13 checks passed, so this PC can run Module 0.
+The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself. (12 s, 1.4 MB)
 
 
 </details>

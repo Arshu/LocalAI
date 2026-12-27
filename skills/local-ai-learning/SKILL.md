@@ -20,6 +20,16 @@ The workspace is the folder the launcher was started from. Run every command fro
 
 Module 0 runs a language model on the learner's own GPU with llama.cpp. It has four tabs: **Common** (make the module folder, download the model once), **NVIDIA** (CUDA build) and **Intel** (Vulkan build), each with the same eight steps (meet your GPU, choose and get the right llama.cpp build, check it sees the GPU, point at the model, run it once, measure pp/tg speed, serve it with `llama-server` on port 8080, stop the server), and **Compare**, which sets the two benchmarks side by side when the PC has both GPUs. Only one supported GPU is needed.
 
+## Record the verification
+
+The Introduction page has **Record Verification** (press it twice) and a link to the results. It plays every lesson step on the learner's GPU
+(`tools/record.mjs`, parts in `verification.json`), checks each one and records it in `ArshuCaptures/la-verify/`. It takes about 15 minutes,
+needs `ffmpeg` for the recordings, and uses no assistant tokens: do nothing while it runs, and do not use the lesson pages meanwhile.
+
+Two buttons free disk space, each pressed twice: **Clear Recordings** (Introduction page) removes `ArshuCaptures/la-verify/`, and **Reset Cache**
+(under Reset my progress in a lesson) removes the downloaded model and llama.cpp builds from `lab/`; the next run downloads them again, about
+5 GB. Results, ticks and the repository's `Verification/` stay.
+
 ## Rules
 
 - **Only stop what the workshop started.** The model server (`llama-server` on port 8080) is started and stopped from the page (step 7 and step 8, or the red bar at the top). Do not kill other processes, and do not delete anything outside `lab/`.

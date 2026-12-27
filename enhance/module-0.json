@@ -1050,7 +1050,7 @@
     },
     {
       "id": "nvidia",
-      "title": "NVIDIA",
+      "title": "NVIDIA (Local)",
       "vendor": true,
       "recap": true,
       "sections": [
@@ -1068,7 +1068,7 @@
     },
     {
       "id": "intel",
-      "title": "Intel",
+      "title": "Intel (Local)",
       "vendor": true,
       "sections": [
         "i1-meet-your-intel-gpu",

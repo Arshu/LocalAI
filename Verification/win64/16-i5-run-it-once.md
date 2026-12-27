@@ -1,0 +1,19 @@
+# 16 i5 run it once
+
+## What it does
+The model answers on the Intel GPU and on the processor alone.
+
+## Cost
+No assistant request is made.
+
+## How to verify
+1. every Run of the step ends "Finished OK" (a server step: "Running and ready")
+2. the quiz answer is marked right
+
+## Result
+pass on 2026-12-27
+
+## Evidence
+- [page](media/16.gif) / [mp4](media/16.mp4)
+
+[Back to the index](../README.md)

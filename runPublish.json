@@ -1,0 +1,16 @@
+{
+  "captures": "ArshuCaptures",
+  "gifCompare": {
+    "note": "A gif counts as changed when its size differs, or when the mean grey difference (0-255) of `samples` evenly spaced frames, each shrunk to 96x54, is at least `threshold`. A byte difference alone is not a change: every re-recording differs in bytes.",
+    "threshold": 10,
+    "samples": 8
+  },
+  "website": {
+    "part": "00",
+    "gif": "assets/localai-start.gif",
+    "caption": "The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself.",
+    "alt": "A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0"
+  },
+  "launcherReports": "https://launcher.arshucs.com/Verification/verification-report.html",
+  "indexUrl": "https://github.com/Arshu/LocalAI/blob/main/Verification/README.md"
+}

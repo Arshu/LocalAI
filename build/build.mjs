@@ -297,7 +297,7 @@ ${enhFile.recap.reflect ? `<div class="box predict"><div class="box-h">Reflect</
 <div class="shell">
 <nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">${esc(lesson.short)}</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
-<ol>${side}${groups ? '' : '<li><a href="#recap" data-nav="recap">Recap</a></li>'}</ol><button type="button" class="btn ghost" id="reset">Reset my progress</button></nav>
+<ol>${side}${groups ? '' : '<li><a href="#recap" data-nav="recap">Recap</a></li>'}</ol><button type="button" class="btn ghost" id="reset">Reset my progress</button><button type="button" class="btn ghost" data-clear="cache" data-label="Reset Cache" hidden>Reset Cache</button></nav>
 <main>
 <header class="top"><p class="eyebrow">${esc(index.eyebrow || index.title)}</p><h1>${esc(lesson.title)}</h1>
 <p class="meta"><span>Runs on: ${esc(lesson.runsOn)}</span><span>About ${lesson.minutes} minutes${lesson.minutesNote && lesson.minutesNote !== 'estimate' ? ` (${esc(lesson.minutesNote)})` : ''}</span><span>Outcome: ${esc(lesson.outcome)}</span></p>
@@ -308,7 +308,7 @@ ${recap}
 
 <footer class="foot">${esc(index.footer || '')}${src.public && src.repo ? ` Source: <a href="https://github.com/${esc(src.repo)}/tree/${esc(src.commit)}" target="_blank" rel="noopener noreferrer">${esc(src.repo)}</a> at commit <code>${esc(src.commit.slice(0, 7))}</code>.` : ''}</footer>
 </main></div>
-<script>${js}</script><script>${POD_BAR_JS}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script><script>${fs.readFileSync(path.join(HERE, 'groups.js'), 'utf8')}</script></body></html>`;
+<script>${js}</script><script>${CLEAR_JS}</script><script>${POD_BAR_JS}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script><script>${fs.readFileSync(path.join(HERE, 'groups.js'), 'utf8')}</script></body></html>`;
 }
 
 function startPage(index, css, js) {
@@ -357,6 +357,29 @@ function personLine(p) {
   return more ? `${who} (${more})` : who;
 }
 
+// Record Verification (tools/record.mjs), shown only where the helper runs. A run takes minutes and uses the GPU: the first click only
+// adds "?", a second click within 3 s starts it.
+const CLEAR_JS = [
+  '(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };',
+  'for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;',
+  '  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };',
+  '  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };',
+  '  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }',
+  '    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });',
+  '  poll(); setInterval(poll, 5000); }',
+  '})();',
+].join('\n');
+
+const RECORD_JS = [
+  '(() => { const H = window.__HELPER, box = document.getElementById("la-rec"); if (!H || !box) return; box.hidden = false;',
+  'const b = box.querySelector("#la-record"), line = box.querySelector(".rec-line"), hd = { "x-helper-token": H.token }; let until = 0;',
+  'const label = () => { b.textContent = "Record Verification" + (Date.now() < until ? "?" : ""); };',
+  'async function poll() { try { const s = await (await fetch("/api/record", { headers: hd })).json(); b.disabled = !!s.running; if (s.line) line.textContent = "Verification: " + s.line; } catch (e) {} }',
+  'b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }',
+  '  until = 0; label(); b.disabled = true; const r = await fetch("/api/record", { method: "POST", headers: hd }); if (!r.ok) line.textContent = (await r.json()).error; poll(); });',
+  'poll(); setInterval(poll, 3000); })();',
+].join('\n');
+
 function introPage(about, index, css) {
   const w = about.workshop, o = about.owner, ev = about.event;
   const modeLabel = { online: 'Online, self-paced', 'in-person': 'In person', hybrid: 'In person, with an online option' }[ev.mode] || ev.mode;
@@ -401,8 +424,13 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 </div>
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
+<div id="la-rec" hidden><h2>Verify it on this PC</h2>
+<p>Plays every lesson step on your GPU, checks it and records it (about 15 minutes; no assistant tokens). Leave the browser window in view while it runs.</p>
+<div class="row"><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<div class="row"><button type="button" class="btn" id="la-record">Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Verification results</a></div>
+<p class="rec-line"></p></div>
 <p class="foot">${esc(about.legal || '')}</p>`;
-  return chrome('Introduction', index, css, body, 'index.html');
+  return chrome('Introduction', index, css, body, 'index.html', RECORD_JS + '\n' + CLEAR_JS);
 }
 
 function setupPage(about, index, css) {

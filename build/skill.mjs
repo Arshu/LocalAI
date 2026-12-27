@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL = path.join(ROOT, 'skills', 'local-ai-learning');
-const TOOLS = ['helper.mjs', 'doctor.mjs', 'session.mjs'];
+const TOOLS = ['helper.mjs', 'doctor.mjs', 'session.mjs', 'results.mjs', 'record.mjs'];
 
 if (!fs.existsSync(path.join(ROOT, 'site', 'module-0.html'))) {
   console.error('site/module-0.html is missing: run `npm run build` first.');
