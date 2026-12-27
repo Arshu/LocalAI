@@ -238,7 +238,10 @@ node tools/helper.mjs   # serve the pages yourself, then open the printed URL
 
 The outline follows the **Intel SG AI Workshop 2026** by Chan, Malcolm Hao Xian:
 <https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026>. It stays an acknowledged, linked reference; all lesson text here is
-original. See `NOTICE.md`.
+original.
+
+NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation. This is an independent personal learning project, not
+affiliated with or endorsed by either.
 
 <!-- contributing:start v=1 ai -->
 ## Contributing
