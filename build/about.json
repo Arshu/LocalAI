@@ -43,7 +43,7 @@
       "text": "Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection."
     }
   ],
-  "legal": "An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses; see NOTICE.md.",
+  "legal": "An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses.",
   "launcher": {
     "repo": "https://github.com/Arshu/ArshuLauncher",
     "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs",
