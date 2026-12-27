@@ -452,7 +452,7 @@ dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
 
 <h2>3. Start the workshop skill</h2>
 <p>In the workshop folder, double-click <code>runLocalAIWorkshop.bat</code>, or run:</p>
-<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill ${esc(about.skillName)}</code></pre></figure>
 <p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 
 <h2>4. What changes when the skill is running</h2>

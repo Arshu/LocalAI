@@ -206,12 +206,13 @@ Wrapping up the comparison.
 
 Needs Windows 11 with an NVIDIA or Intel GPU, and Claude Code installed and signed in.
 
-**From any folder**, in PowerShell (the launcher downloads the skill from this repository):
+**From any folder**, in PowerShell (the launcher downloads the skill from this repository). `--newterminal` opens your assistant in a terminal of its
+own, so the command also works from inside Claude Code:
 
 ```
 mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal
 ```
 
 Already have the launcher? Pick **local-ai-learning** on its first page. See
@@ -221,7 +222,7 @@ Already have the launcher? Pick **local-ai-learning** on its first page. See
 (`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` from the launcher's repository once, then runs:
 
 ```
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal
 ```
 
 For development:

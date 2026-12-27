@@ -101,8 +101,8 @@
     <p class="note">Windows 11 with an NVIDIA or Intel GPU, your AI assistant (Claude Code) installed and signed in, .NET 10 and Node.js 20 or newer. In PowerShell:</p>
     <pre class="cmd"><code>mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning</code></pre>
-    <p class="note">The launcher downloads the skill and opens the lessons beside your assistant. Already have the launcher? Pick <strong>local-ai-learning</strong> on its first page. Every step, and the program to use without .NET, is on <a href="site/setup.html">Get set up</a>.</p>
+dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal</code></pre>
+    <p class="note">The launcher downloads the skill and opens your assistant in a terminal of its own, with the lessons beside it. Already have the launcher? Pick <strong>local-ai-learning</strong> on its first page. Every step, and the program to use without .NET, is on <a href="site/setup.html">Get set up</a>.</p>
   </section>
 
   <section id="see-it-run">
