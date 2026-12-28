@@ -721,7 +721,8 @@ function offlineSite(runs) {
     tab('amd', 'AMD', 'This computer or SSH.'), tab('common', 'Common', 'For the Windows NVIDIA and Intel steps.'), tab('compare', 'Compare', 'Sets your results side by side.')];
   const walkTabs = [['nvidia', 'NVIDIA (Local, SSH or RunPod)'], ['intel', 'Intel (Local)'], ['mac', 'Mac (Local or SSH)'], ['amd', 'AMD (Local or SSH)'], ['compare', 'Compare']]
     .map(([id, title]) => ({ id, title }));
-  return { name: 'local-ai', title: 'Local AI Learning', prefix: 'local-ai-learning-', walkGif: '../assets/localai-start.gif', results: 'https://github.com/Arshu/arshu-local-ai/blob/main/Verification/README.md',
+  return { name: 'local-ai', title: 'Local AI Learning', prefix: 'local-ai-learning-', walkGif: '../assets/localai-start.gif',
+    tour: { page: 'start.html', label: 'Check my PC', ready: { text: 'Check again' }, look: [{ text: 'NVIDIA GPU and driver' }, { text: 'Module 0 on this PC', block: 'start' }] }, results: 'https://github.com/Arshu/arshu-local-ai/blob/main/Verification/README.md',
     steps, evidence, model, modelView: { chosen: model.id, models: MODELS }, pods: { chosen: 'auto', minutes: 60, own: [] }, lessonTabs, walkTabs };
 }
 function writeReplay(runs) {

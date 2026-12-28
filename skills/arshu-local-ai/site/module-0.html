@@ -314,7 +314,9 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/evidence': (b) => (site.evidence?.[b.lesson] || []).map((r) => ({ ok: !!(r.block && S.ran[r.block]), why: r.block && !S.ran[r.block] ? 'Run that step here first.' : '' })),
     '/api/record': (b) => {
       if ('walkthrough' in b || b.tabs) S.record = { since: Date.now(), walkthrough: b.walkthrough === true };
+      if (b.walkthrough === true && site.tour) { S.tour = 'intro'; setTimeout(tour, 600); }
       save();
+      if (S.tour) return { running: true, line: 'playing the walkthrough (simulated)' };
       const age = S.record ? Date.now() - S.record.since : Infinity;
       if (age < 9000) return { running: true, line: (age < 3000 ? 'opening the introduction' : age < 6000 ? 'Check my PC' : 'saving the recording') + ' (simulated)' };
       return { running: false, line: S.record ? 'finished (simulated): nothing was recorded on your computer' : '' };
@@ -337,6 +339,67 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     return json(out, out?.error && !('pods' in out) ? 409 : 200);
   };
 
+  // ---- the walkthrough: the same steps record.mjs plays for the skill (the introduction, then the next page), played in this tab ----
+  const here = () => location.pathname.split('/').pop() || 'index.html';
+  const stopped = () => !S.tour;
+  function endTour() { S.tour = null; save(); document.getElementById('sim-tour')?.remove(); document.getElementById('sim-pointer')?.remove(); }
+  function saying(text) {
+    let bar = document.getElementById('sim-tour');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'sim-tour';
+      bar.style.cssText = 'position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:2147483646;background:#14202e;color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0005';
+      const line = document.createElement('span'), stop = document.createElement('button');
+      stop.type = 'button'; stop.textContent = 'Stop'; stop.addEventListener('click', endTour);
+      bar.append(line, stop); document.body.append(bar);
+    }
+    bar.firstChild.textContent = 'Walkthrough, simulated: ' + text;
+  }
+  async function find(want) {
+    for (let i = 0; i < 50 && !stopped(); i++) {
+      const el = want.sel ? document.querySelector(want.sel)
+        : [...document.querySelectorAll('h1,h2,h3,h4,a,button,summary,td,th,li,span,strong,b,div,p')].find((e) => !e.closest('#sim-tour') && e.offsetParent && e.textContent.includes(want.text) && ![...e.children].some((c) => c.textContent.includes(want.text)));
+      if (el) return el;
+      await wait(200);
+    }
+    return null;
+  }
+  async function glide(el, block = 'center') { el.scrollIntoView({ block, behavior: 'smooth' }); await wait(900); }
+  async function point(el) {
+    const r = el.getBoundingClientRect();
+    let dot = document.getElementById('sim-pointer');
+    if (!dot) { dot = document.createElement('div'); dot.id = 'sim-pointer'; dot.style.cssText = 'position:fixed;z-index:2147483647;width:18px;height:18px;margin:-9px;border-radius:50%;border:3px solid #d00;pointer-events:none;transition:left .4s,top .4s;left:50%;top:50%'; document.body.append(dot); }
+    dot.getBoundingClientRect(); dot.style.left = r.left + r.width / 2 + 'px'; dot.style.top = r.top + r.height / 2 + 'px';
+    await wait(700);
+  }
+  async function tour() {
+    const t = site.tour;
+    if (!t || !S.tour) return;
+    if (S.tour === 'intro') {
+      if (here() !== 'index.html') return void (location.href = 'index.html');
+      saying('the introduction'); await wait(1400);
+      const what = await find({ text: 'What you will do' });
+      if (what && !stopped()) { await glide(what); await wait(900); }
+      window.scrollTo({ top: 0, behavior: 'smooth' }); await wait(900);
+      const link = await find({ sel: `.topnav a[href="${t.page}"]` });
+      if (stopped() || !link) return endTour();
+      saying('opening ' + t.label); await point(link);
+      if (stopped()) return;
+      S.tour = 'next'; save(); link.click();
+      return;
+    }
+    if (here() !== t.page) return endTour();
+    saying(t.label);
+    await find(t.ready); await wait(1400);
+    for (const want of t.look) {
+      const el = stopped() ? null : await find(want);
+      if (el) { await glide(el, want.block); await wait(1400); }
+    }
+    if (stopped()) return;
+    saying('finished'); await wait(1600);
+    if (stopped()) return;
+    endTour(); location.href = 'walk.html';
+  }
+
   // nothing on a public page takes a key, a password or an address to connect to; adding a model asks another site, so it is off too
   const LOCKED = '#runpod input, #runpod button, #ssh input, #ssh button, .modeladd input, .modeladd button';
   const PANELS = 'section.ui, #la-rec, .podtarget, .mactarget';
@@ -353,7 +416,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     for (const a of document.querySelectorAll('a.la-results')) if (site.results && a.getAttribute('href') !== site.results) a.href = site.results;
     // the walkthrough the skill recorded, shown when the visitor "records" one
     const rec = document.getElementById('la-rec');
-    if (rec && site.walkGif && S.record?.walkthrough && !rec.querySelector('.simgif')) {
+    if (rec && site.walkGif && S.record?.walkthrough && !S.tour && !rec.querySelector('.simgif')) {
       const fig = document.createElement('figure'); fig.className = 'simgif';
       const img = document.createElement('img'); img.src = site.walkGif; img.alt = 'A walkthrough recorded by the skill'; img.style.maxWidth = '100%';
       const cap = document.createElement('figcaption'); cap.textContent = 'A walkthrough the skill recorded earlier. Yours is recorded on your computer.';
@@ -364,7 +427,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     document.body.classList.add('offline');
     lock();
     new MutationObserver(lock).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'href'] });
-    document.addEventListener('click', (e) => { if (e.target.closest('#la-walk')) setTimeout(lock, 200); });
+    tour();
   });
 })();
 </script>
