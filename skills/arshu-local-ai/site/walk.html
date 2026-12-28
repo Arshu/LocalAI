@@ -279,7 +279,8 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 
   // ---- a program a step leaves running (the model server) ----
   const bgStatus = () => Object.fromEntries(Object.entries(S.bg).map(([name, b]) => [name, { running: b.running, ready: b.running && Date.now() - b.since > 4000, port: b.port, code: 0, url: '',
-    tail: ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
+    tail: b.running && R.steps[b.block] ? ['Simulated: the log of a recorded run. No server was started on any computer.', ...R.steps[b.block].text.split('\n').slice(-12)]
+      : ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
 
   const nvView = () => ({ canLocal: true, platform: 'win32', computers: [], runpod: podView(), mode: S.nv || undefined, ok: !!S.nv, os: S.nv === 'runpod' ? 'linux' : 'win', notes: [], problems: [] });
   const walkTabs = () => (site.walkTabs || []).map((t) => ({ ...t, ok: true, why: 'As in the skill.', places: t.places || [], chosen: 'local' }));
@@ -323,7 +324,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/cache': () => ({ size: 0 }),
     '/api/reset': () => ({ ok: true }),
     '/api/bg/status': () => bgStatus(),
-    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
+    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { block: b.block, running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
     '/api/bg/stop': (b) => { if (S.bg[b.name]) S.bg[b.name].running = false; save(); return { ok: true }; },
   };
   const real = window.fetch.bind(window);

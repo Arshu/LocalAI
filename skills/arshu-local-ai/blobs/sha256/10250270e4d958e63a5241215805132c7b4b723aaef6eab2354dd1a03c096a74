@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lessons | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Walkthrough | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -279,7 +279,8 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 
   // ---- a program a step leaves running (the model server) ----
   const bgStatus = () => Object.fromEntries(Object.entries(S.bg).map(([name, b]) => [name, { running: b.running, ready: b.running && Date.now() - b.since > 4000, port: b.port, code: 0, url: '',
-    tail: ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
+    tail: b.running && R.steps[b.block] ? ['Simulated: the log of a recorded run. No server was started on any computer.', ...R.steps[b.block].text.split('\n').slice(-12)]
+      : ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
 
   const nvView = () => ({ canLocal: true, platform: 'win32', computers: [], runpod: podView(), mode: S.nv || undefined, ok: !!S.nv, os: S.nv === 'runpod' ? 'linux' : 'win', notes: [], problems: [] });
   const walkTabs = () => (site.walkTabs || []).map((t) => ({ ...t, ok: true, why: 'As in the skill.', places: t.places || [], chosen: 'local' }));
@@ -323,7 +324,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/cache': () => ({ size: 0 }),
     '/api/reset': () => ({ ok: true }),
     '/api/bg/status': () => bgStatus(),
-    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
+    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { block: b.block, running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
     '/api/bg/stop': (b) => { if (S.bg[b.name]) S.bg[b.name].running = false; save(); return { ok: true }; },
   };
   const real = window.fetch.bind(window);
@@ -428,13 +429,23 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     tour();
   });
 })();
-</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html" class="on">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
-<main class="wrap"><p class="eyebrow">Local AI Learning</p><h1>Lessons</h1>
-<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs your own PC with an NVIDIA or Intel GPU, or a Mac with an Apple chip. Do <a href="start.html">Check my PC</a> first.</p>
-<div class="cards"><a class="card" href="module-0.html"><h2>Module 0: Local inference on your GPU (NVIDIA, Intel, AMD and Mac)</h2><p>You can run a language model on your own GPU (NVIDIA or Intel), read what the GPU and driver report, and compare the two if you have both.</p>
-<p class="meta"><span>Runs on: your PC with an NVIDIA or Intel GPU, a Mac (also over SSH), or a Linux computer with an AMD GPU</span><span>About 30 minutes (mostly downloading)</span></p><p class="prog" data-prog="module-0">Not started</p></a></div></main>
+<main class="wrap">
+<p class="eyebrow">Local AI Learning</p>
+<h1>Walkthrough</h1>
+<p class="lead">Let the workshop play the lessons for you and check every step. A tab can be ticked once it is set up.</p>
+<div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
+<div id="la-rec" class="ui" hidden>
+<h2 class="ui-title">Walk through and verify</h2>
+<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Check my PC, about a minute: the website's picture comes from it.</p>
+<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button></div>
+<p class="ui-sub">Plays the lesson steps of the tabs you tick, checks each one and records it. No assistant tokens. Keep the browser window in view while it runs.</p>
+<span class="ui-label">Tabs to walk through</span><div class="rows rec-tabs"></div>
+<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt la-results" href="#" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<p class="rec-line" role="status"></p></div>
+<p class="ui-foot"><a href="setup.html">Get set up</a> saves computers and the RunPod key. <a href="start.html">Check my PC</a> finds this PC's GPUs.</p></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H && !H.offline) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online: simulated.</strong> These are the skill’s own pages. Run replays what a recorded run printed: nothing runs on any computer, and nothing is saved, configured or rented. To run the steps on your own PC and see your own results, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
  const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
@@ -499,17 +510,67 @@ pollBg(); setInterval(pollBg, 3000);
     refresh();
   }
 })();
-</script><script>(async () => { const H = window.__HELPER; if (!H) return;
-const hd = { 'x-helper-token': H.token };
-try {
-  const s = await (await fetch('/api/state', { headers: hd })).json(); const d = s.doctor;
-  for (const a of document.querySelectorAll('a.card')) {
-    const id = a.getAttribute('href').replace('.html', ''); const b = document.createElement('span');
-    if (!d) { b.className = 'badge'; b.textContent = 'check your PC first'; }
-    else if (d.lessons[id] && !d.lessons[id].ok) { b.className = 'badge bad'; b.textContent = 'blocked: see the PC check'; }
-    else if (id === 'module-0') { b.className = 'badge ok'; b.textContent = 'ready'; }
-    a.querySelector('h2').appendChild(b);
+</script><script>// The Introduction page's walkthrough: which tabs can run from here (the helper says why not), then record.mjs plays the ticked ones.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('la-rec');
+  if (!H || !box) return;
+  box.hidden = false;
+  box.querySelector('.la-results').href = 'results/README.md';   // the helper serves it; the published pages have no such file
+  const off = document.querySelector('.walkoffline'); if (off) off.hidden = true;
+  const b = box.querySelector('#la-record'), line = box.querySelector('.rec-line'), list = box.querySelector('.rec-tabs');
+  const head = { 'x-helper-token': H.token, 'content-type': 'application/json' };
+  const w = box.querySelector('#la-walk');
+  let until = 0, walkUntil = 0, running = false;
+  const picked = () => [...list.querySelectorAll('input:checked')].map((i) => i.value);
+  const label = () => { b.textContent = Date.now() < until ? 'Press again to start' : 'Record Verification'; b.disabled = running || !picked().length; w.textContent = Date.now() < walkUntil ? 'Press again to start' : 'Record Walkthrough'; w.disabled = running; };
+
+  function row(t) {
+    const el = document.createElement('label'); el.className = 'row-opt' + (t.ok ? '' : ' off');
+    const c = document.createElement('input'); c.type = 'checkbox'; c.value = t.id; c.checked = t.ok; c.disabled = !t.ok; c.addEventListener('change', label);
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = t.title;
+    const why = document.createElement('span'); why.className = 'desc'; why.textContent = t.why;
+    el.append(c, name, why);
+    if (t.places && t.places.length) {
+      const side = document.createElement('span'); side.className = 'side-act';
+      const pick = document.createElement('select'); pick.className = 'rec-place'; pick.dataset.tab = t.id; pick.setAttribute('aria-label', 'Where to run ' + t.title);
+      for (const x of t.places) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; pick.append(o); }
+      if (t.places.some((x) => x.id === t.chosen)) pick.value = t.chosen;
+      side.append(pick); el.append(side);
+    }
+    return el;
   }
-} catch (e) { /* the list still works */ }
+  async function tabs() {
+    try { const r = await (await fetch('/api/tabs', { headers: head })).json(); list.replaceChildren(...r.tabs.map(row)); } catch (e) { line.textContent = 'The helper did not answer: ' + e.message; }
+    label();
+  }
+  async function poll() {
+    try { const s = await (await fetch('/api/record', { headers: head })).json(); running = !!s.running; if (s.line) line.textContent = 'Recording: ' + s.line; } catch (e) { /* the next poll tries again */ }
+    label();
+  }
+  b.addEventListener('click', async () => {
+    if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    until = 0; running = true; label();
+    const places = Object.fromEntries([...list.querySelectorAll('.rec-place')].map((s) => [s.dataset.tab, s.value]));
+    const r = await fetch('/api/record', { method: 'POST', headers: head, body: JSON.stringify({ tabs: picked(), places }) });
+    if (!r.ok) line.textContent = (await r.json()).error;
+    poll();
+  });
+  // two presses, as above
+  w.addEventListener('click', async () => {
+    if (Date.now() >= walkUntil) { walkUntil = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    walkUntil = 0; running = true; label();
+    const r = await fetch('/api/record', { method: 'POST', headers: head, body: JSON.stringify({ walkthrough: true }) });
+    if (!r.ok) line.textContent = (await r.json()).error;
+    poll();
+  });
+  tabs(); poll(); setInterval(poll, 3000);
 })();
-for (const el of document.querySelectorAll('[data-prog]')) { try { const s = JSON.parse(localStorage.getItem('nvl:' + el.dataset.prog) || '{}'); const n = Object.values(s.done || {}).filter(Boolean).length; if (n) { el.textContent = 'In progress: ' + n + ' section(s) done'; el.classList.add('on'); } } catch (e) { /* not started */ } }</script></body></html>
+
+(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;
+  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };
+  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };
+  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });
+  poll(); setInterval(poll, 5000); }
+})();</script></body></html>

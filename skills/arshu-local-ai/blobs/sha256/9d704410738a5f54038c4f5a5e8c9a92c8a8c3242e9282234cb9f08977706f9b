@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Check my PC | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lessons | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -279,7 +279,8 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 
   // ---- a program a step leaves running (the model server) ----
   const bgStatus = () => Object.fromEntries(Object.entries(S.bg).map(([name, b]) => [name, { running: b.running, ready: b.running && Date.now() - b.since > 4000, port: b.port, code: 0, url: '',
-    tail: ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
+    tail: b.running && R.steps[b.block] ? ['Simulated: the log of a recorded run. No server was started on any computer.', ...R.steps[b.block].text.split('\n').slice(-12)]
+      : ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
 
   const nvView = () => ({ canLocal: true, platform: 'win32', computers: [], runpod: podView(), mode: S.nv || undefined, ok: !!S.nv, os: S.nv === 'runpod' ? 'linux' : 'win', notes: [], problems: [] });
   const walkTabs = () => (site.walkTabs || []).map((t) => ({ ...t, ok: true, why: 'As in the skill.', places: t.places || [], chosen: 'local' }));
@@ -323,7 +324,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/cache': () => ({ size: 0 }),
     '/api/reset': () => ({ ok: true }),
     '/api/bg/status': () => bgStatus(),
-    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
+    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { block: b.block, running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
     '/api/bg/stop': (b) => { if (S.bg[b.name]) S.bg[b.name].running = false; save(); return { ok: true }; },
   };
   const real = window.fetch.bind(window);
@@ -428,12 +429,13 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     tour();
   });
 })();
-</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html" class="on">Check my PC</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
-<main class="wrap"><p class="eyebrow">Local AI Learning</p><h1>Check my PC</h1>
-<p class="lead">Before the lessons, a quick look at this computer: Windows, your GPU (NVIDIA, Intel or both) and its driver, which Module 0 parts this PC can run, memory, disk space, internet and a few tools. Each problem comes with what to do about it.</p>
-<div id="app"></div></main>
+<main class="wrap"><p class="eyebrow">Local AI Learning</p><h1>Lessons</h1>
+<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs your own PC with an NVIDIA or Intel GPU, or a Mac with an Apple chip. Do <a href="start.html">Check my PC</a> first.</p>
+<div class="cards"><a class="card" href="module-0.html"><h2>Module 0: Local inference on your GPU (NVIDIA, Intel, AMD and Mac)</h2><p>You can run a language model on your own GPU (NVIDIA or Intel), read what the GPU and driver report, and compare the two if you have both.</p>
+<p class="meta"><span>Runs on: your PC with an NVIDIA or Intel GPU, a Mac (also over SSH), or a Linux computer with an AMD GPU</span><span>About 30 minutes (mostly downloading)</span></p><p class="prog" data-prog="module-0">Not started</p></a></div></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H && !H.offline) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online: simulated.</strong> These are the skill’s own pages. Run replays what a recorded run printed: nothing runs on any computer, and nothing is saved, configured or rented. To run the steps on your own PC and see your own results, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
  const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
@@ -498,47 +500,17 @@ pollBg(); setInterval(pollBg, 3000);
     refresh();
   }
 })();
-</script><script>(() => {
-  const app = document.getElementById('app');
-  const H = window.__HELPER;
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const icon = { ok: ['ic ok', '✔'], warn: ['ic warn', '!'], fail: ['ic fail', '✖'] };
-
-  if (!H) {
-    app.innerHTML = '<div class="hero warn"><h2>This page needs the workshop helper</h2><p>It checks <strong>your</strong> PC, so it cannot run from a plain web page. Start the workshop from the launcher (the <code>arshu-local-ai</code> skill): it opens this page with the helper running. See <a href="setup.html">Get set up</a>.</p><p>You can still <a href="lessons.html">read the lessons</a>.</p></div>';
-    return;
+</script><script>(async () => { const H = window.__HELPER; if (!H) return;
+const hd = { 'x-helper-token': H.token };
+try {
+  const s = await (await fetch('/api/state', { headers: hd })).json(); const d = s.doctor;
+  for (const a of document.querySelectorAll('a.card')) {
+    const id = a.getAttribute('href').replace('.html', ''); const b = document.createElement('span');
+    if (!d) { b.className = 'badge'; b.textContent = 'check your PC first'; }
+    else if (d.lessons[id] && !d.lessons[id].ok) { b.className = 'badge bad'; b.textContent = 'blocked: see the PC check'; }
+    else if (id === 'module-0') { b.className = 'badge ok'; b.textContent = 'ready'; }
+    a.querySelector('h2').appendChild(b);
   }
-  const call = (p, method = 'GET') => fetch(p, { method, headers: { 'x-helper-token': H.token } }).then((r) => r.json());
-
-  async function check() {
-    const KEY = 'nvl:doctor-cache';
-    let old = null; if (!H.offline) try { old = JSON.parse(localStorage.getItem(KEY)); } catch { old = null; }
-    if (old && old.r) draw(old.r, old.at); else app.innerHTML = '<div class="hero"><h2>Checking your PC...</h2><p>This takes about 10 seconds. It only <strong>looks</strong>: it installs and changes nothing.</p></div>';
-    let r;
-    try { r = await call('/api/doctor', 'POST'); } catch (e) { app.innerHTML = '<div class="hero bad"><h2>The helper did not answer</h2><p>' + esc(e.message) + '</p></div>'; return; }
-    if (!H.offline) try { localStorage.setItem(KEY, JSON.stringify({ r, at: Date.now() })); } catch { /* storage may be off */ }
-    draw(r, null);
-  }
-  function draw(r, staleAt) {
-    const blocked = Object.entries(r.lessons).filter(([, v]) => !v.ok);
-    const local = ['module-0'];
-    const localOk = local.every((id) => r.lessons[id].ok);
-    const cls = r.summary.fail ? 'bad' : (r.summary.warn ? 'warn' : 'good');
-    const head = r.summary.fail ? 'Something blocks part of the workshop' : (r.summary.warn ? 'Ready, with things worth a look' : 'Your PC is ready');
-    const t = r.tabs;
-    const which = !t ? '' : (t.nvidia && t.intel ? 'both tabs (NVIDIA and Intel), so Compare works too' : t.nvidia ? 'the NVIDIA tab' : t.intel ? 'the Intel tab' : 'neither tab');
-    const sub = localOk ? 'Module 0 (running a model on your own GPU) can run on this PC' + (which ? ': it can run ' + which : '') + '.' : 'Module 0 cannot run on this PC yet: it needs an NVIDIA GPU or an Intel GPU with a working driver. See what to fix below.';
-    const rows = r.checks.map((c) => {
-      const [ic, ch] = icon[c.status];
-      return '<div class="chk"><span class="' + ic + '">' + ch + '</span><div class="lbl">' + esc(c.label) + '</div><div class="det">' + esc(c.detail) + '</div>' + (c.fix && c.status !== 'ok' ? '<div class="fix"><strong>What to do:</strong> ' + esc(c.fix) + '</div>' : (c.fix ? '<div class="det">' + esc(c.fix) + '</div>' : '')) + '</div>';
-    }).join('');
-    app.innerHTML = (H.offline ? '<div class="hero"><h2>Simulated: a recorded check' + (r.at ? ' of ' + esc(r.at) : '') + '</h2><p>This is what the check found on the computer the recording was made on. Run the downloaded skill to check your own.</p></div>' : '') + (staleAt ? '<div class="hero"><h2>Checking again...</h2><p>This is the result of the last check, made at ' + esc(new Date(staleAt).toLocaleString()) + '. A fresh result replaces it in a few seconds.</p></div>' : '') + '<div class="hero ' + cls + '"><h2>' + head + '</h2><p>' + sub + ' ' + r.summary.ok + ' checks passed, ' + r.summary.warn + ' to look at, ' + r.summary.fail + ' blocking.</p></div>'
-      + '<div class="box checks">' + rows + '</div>'
-      + '<p class="meta"><span>Everything the lessons create goes in <code>' + esc(r.lab) + '</code> (inside your workspace). Nothing is put on your Desktop.</span></p>'
-      + '<div class="row"><a class="btn" href="lessons.html">Continue to the lessons</a><button type="button" class="btn alt" id="again">Check again</button></div>';
-    document.getElementById('again').addEventListener('click', check);
-    if (blocked.length === 0) window.__doctorOk = true;
-  }
-  check();
+} catch (e) { /* the list still works */ }
 })();
-</script></body></html>
+for (const el of document.querySelectorAll('[data-prog]')) { try { const s = JSON.parse(localStorage.getItem('nvl:' + el.dataset.prog) || '{}'); const n = Object.values(s.done || {}).filter(Boolean).length; if (n) { el.textContent = 'In progress: ' + n + ' section(s) done'; el.classList.add('on'); } } catch (e) { /* not started */ } }</script></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analysis | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introduction | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -279,7 +279,8 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 
   // ---- a program a step leaves running (the model server) ----
   const bgStatus = () => Object.fromEntries(Object.entries(S.bg).map(([name, b]) => [name, { running: b.running, ready: b.running && Date.now() - b.since > 4000, port: b.port, code: 0, url: '',
-    tail: ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
+    tail: b.running && R.steps[b.block] ? ['Simulated: the log of a recorded run. No server was started on any computer.', ...R.steps[b.block].text.split('\n').slice(-12)]
+      : ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
 
   const nvView = () => ({ canLocal: true, platform: 'win32', computers: [], runpod: podView(), mode: S.nv || undefined, ok: !!S.nv, os: S.nv === 'runpod' ? 'linux' : 'win', notes: [], problems: [] });
   const walkTabs = () => (site.walkTabs || []).map((t) => ({ ...t, ok: true, why: 'As in the skill.', places: t.places || [], chosen: 'local' }));
@@ -323,7 +324,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/cache': () => ({ size: 0 }),
     '/api/reset': () => ({ ok: true }),
     '/api/bg/status': () => bgStatus(),
-    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
+    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { block: b.block, running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
     '/api/bg/stop': (b) => { if (S.bg[b.name]) S.bg[b.name].running = false; save(); return { ok: true }; },
   };
   const real = window.fetch.bind(window);
@@ -428,27 +429,36 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     tour();
   });
 })();
-</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a><a href="analysis.html" class="on">Analysis</a></nav></header>
+</script><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html" class="on">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <main class="wrap">
-<p class="eyebrow">Local AI Learning</p>
-<h1>Analysis</h1>
-<p class="lead">The RunPod pods on your account now, and what the lessons used: pods, steps and connections to your own computers. The record is kept on this PC only.</p>
-<div class="hero warn usageoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
-<div id="usage" hidden>
-<section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
-<div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
-<div class="restable" data-table="account"><table><thead><tr><th>Pod</th><th>Started by</th><th>GPU</th><th>An hour</th><th>Running since</th><th>Running for</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
-<section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
-<div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>Pod</th><th>Started by</th><th>GPU</th><th>An hour</th><th>Time limit</th><th>Existed for</th><th>Estimated cost</th><th>Billed by RunPod</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
-<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
-<div class="restable" data-table="steps"><table><thead><tr><th>Lesson or tab</th><th>Where</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
-<section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
-<div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
-</div></main>
+<p class="eyebrow">Hands-on, self-paced</p>
+<h1>Local AI Learning</h1>
+<p class="lead">Local AI Learning: Run and benchmark a language model on your own GPU (NVIDIA, Intel, AMD or Apple), and serve it to other programs, step by step</p>
+<div class="hero good"><p>A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder.</p></div>
+
+
+<h2>What you will do</h2>
+<p>You start with a language model running on a GPU (NVIDIA, Intel, AMD or Apple), look at the software that makes that possible, measure how fast it is, and serve it to other programs through an OpenAI-compatible API. If your PC has both NVIDIA and Intel graphics, you compare them side by side. Each step is a command you run and a result you check.</p>
+<ul></ul>
+
+<h2>About this session and the workshop</h2><ul><li><strong>Format:</strong> Online, self-paced</li><li><strong>Author:</strong> Sridharan Srinivasan (Author)</li><li><strong>Reference:</strong> <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026" target="_blank" rel="noopener noreferrer">malcolmchanhaoxian/Intel-SG-Workshop-2026</a> (the Intel SG AI Workshop 2026 by Chan, Malcolm Hao Xian, which this path follows in outline. This tool covers several GPU vendors (NVIDIA, Intel, AMD and Apple) and has its own text)</li></ul>
+
+
+
+<h2>Before you start</h2>
+<ul><li><strong>One supported GPU for Module 0.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. The GPU can also be in another machine: a Linux NVIDIA or AMD computer or a Mac with an Apple chip over SSH, or a rented RunPod pod, which costs money while it exists. If your PC has both NVIDIA and Intel, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+
+<h2>Two ways to take it</h2>
+<p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel or AMD (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
+<div class="two">
+<div class="card static"><h3>Read online</h3><p>Open the pages in any browser: they are the pages the skill serves, simulated. Read each lesson, predict, answer the check questions, and press <strong>Run</strong> to see what a recorded run printed. Nothing runs on any computer, nothing is rented, and nothing leaves your browser.</p></div>
+<div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
+</div>
+
+<div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
+<p class="foot">An independent personal learning project, not affiliated with or endorsed by NVIDIA, Intel, AMD, Apple or RunPod. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses.</p></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H && !H.offline) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online: simulated.</strong> These are the skill’s own pages. Run replays what a recorded run printed: nothing runs on any computer, and nothing is saved, configured or rented. To run the steps on your own PC and see your own results, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
  const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
@@ -512,68 +522,5 @@ pollBg(); setInterval(pollBg, 3000);
     bRestore.addEventListener('click', () => { delete saved[id]; ls.del(key(id)); if (area) area.value = original(); close(); });
     refresh();
   }
-})();
-</script><script>// The Analysis tab: the pods on the account now, and what the lessons used. Read from the helper every 10 seconds.
-// This file is the same, byte for byte, in Local AI Learning and Edge AI Learning: change both together.
-(() => {
-  const H = window.__HELPER, box = document.getElementById('usage');
-  if (!H || !box) return;
-  box.hidden = false;
-  document.querySelector('.usageoffline').hidden = true;
-  const get = async (url) => (await fetch(url, { headers: { 'x-helper-token': H.token } })).json();
-  const time = (s) => (s < 90 ? Math.round(s) + ' s' : s < 5400 ? (s / 60).toFixed(1) + ' min' : (s / 3600).toFixed(1) + ' h');
-  const money = (n) => '$' + (n < 0.1 ? n.toFixed(3) : n.toFixed(2));
-  const when = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-');
-  const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
-  const fill = (name, rows, empty) => {
-    const body = box.querySelector('[data-table=' + name + '] tbody'), columns = box.querySelectorAll('[data-table=' + name + '] th').length;
-    body.textContent = '';
-    for (const row of rows.length ? rows : [[empty]]) {
-      const tr = document.createElement('tr');
-      for (const v of row) { const td = document.createElement('td'); td.textContent = v; if (!rows.length) td.colSpan = columns; tr.append(td); }
-      body.append(tr);
-    }
-  };
-
-  async function account() {
-    const checked = box.querySelector('.podchecked');
-    let a;
-    try { a = await get('/api/runpod/account'); } catch { checked.textContent = 'The helper did not answer.'; return; }
-    checked.textContent = (a.error ? 'Check failed at ' : 'Last checked at ') + new Date().toLocaleTimeString() + '.';
-    box.querySelector('.accountsays').textContent = a.error ? 'RunPod could not be asked: ' + a.error : !a.key ? 'No RunPod key is saved: add one on Get set up.' : count(a.pods.length, 'pod') + ' on the account.';
-    const age = (p) => (!p.since ? 'unknown' : time((Date.now() - p.since) / 1000) + (Date.now() - p.since > 3600000 ? ' : over an hour, is it still needed?' : ''));
-    fill('account', a.pods.map((p) => [p.name, p.startedBy, p.gpu || '-', money(p.perHr), when(p.since), age(p)]), a.error || !a.key ? 'Not known.' : 'No pod is running.');
-  }
-
-  async function usage(fresh) {
-    let u;
-    try { u = await get('/api/usage' + (fresh ? '?fresh=1' : '')); } catch { return; }
-    const t = u.total;
-    box.querySelector('.usagetotal').textContent = (t.pods
-      ? count(t.pods, 'pod') + ' started here, ' + time(t.seconds) + ' in all, estimated ' + money(t.cost) + '. Billed by RunPod: ' + (t.billedPods ? money(t.billed) + (t.billedPods < t.pods ? ' for ' + t.billedPods + ' of them so far' : '') : 'nothing posted yet') + '. Lesson steps ran on them for ' + time(t.stepSeconds) + '.'
-      : 'No pod has been started here yet.')
-      + (t.monthPods ? ' Over the last 30 days RunPod billed ' + money(t.monthBilled) + ' for ' + count(t.monthPods, 'pod') + ', ' + time(t.monthSeconds) + ', whoever started them.' : '')
-      + (u.billedError ? ' RunPod billing could not be read: ' + u.billedError : '');
-    const existed = (p) => (p.seconds === null ? '-' : p.estimated ? time(p.seconds) + ' (at most)' : time(p.seconds) + (p.running ? ' (running)' : ''));
-    // a pod that was not seen being removed has no estimate worth showing: its time limit is not what was used
-    const estimate = (p) => (p.cost === null ? '-' : p.estimated ? 'at most ' + money(p.cost) : money(p.cost));
-    fill('pods', u.pods.map((p) => [
-      when(p.start), p.name || p.id, p.startedBy || 'Not recorded here', p.gpu ? (p.count > 1 ? p.count + ' x ' : '') + p.gpu : '-',
-      p.perHr === null ? '-' : money(p.perHr), p.limitMinutes ? p.limitMinutes + ' min, up to ' + money(p.upTo) : '-', existed(p), estimate(p),
-      p.billed === null ? 'not posted yet' : money(p.billed) + ' (' + time(p.billedSeconds) + ')', p.here ? p.steps + ' in ' + time(p.stepSeconds) : '-',
-    ]), 'Nothing yet.');
-    fill('steps', u.steps.map((s) => [s.group.replace('module-', 'Module '), s.place, String(s.steps), String(s.failed), time(s.seconds), s.cost ? money(s.cost) : '-']), 'No step has been run yet.');
-    fill('ssh', u.ssh.map((c) => [c.computer, String(c.connects), String(c.failed), time(c.seconds), when(c.last)]), 'No computer has been connected to yet.');
-  }
-
-  const button = box.querySelector('.podcheck');
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    box.querySelector('.podchecked').textContent = 'Checking.';
-    await Promise.all([account(), usage(true)]);
-    button.disabled = false;
-  });
-  account(); setInterval(account, 30000);
-  usage(); setInterval(usage, 10000);
 })();
 </script></body></html>
