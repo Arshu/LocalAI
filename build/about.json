@@ -1,7 +1,7 @@
 {
   "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
-  "skillRepo": "https://github.com/Arshu/LocalAI",
-  "skillsRemote": "https://raw.githubusercontent.com/Arshu/LocalAI/main/skills",
+  "skillRepo": "https://github.com/Arshu/arshu-local-ai",
+  "skillsRemote": "https://raw.githubusercontent.com/Arshu/arshu-local-ai/main/skills",
   "skillName": "local-ai-learning",
   "workshop": {
     "title": "Local AI Learning",

@@ -28,6 +28,7 @@ import { RunPod } from './runpod.mjs';
 import { loadPods, addPod, removePod, choosePod, setMinutes } from './pods.mjs';
 import { Results } from './speeds.mjs';
 import { allModels, addModel, removeModel, chosenModel, chooseModel, withModel } from './models.mjs';
+import { note, summary, tabOf, withBilling, seenPods } from './usage.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt; };
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,13 @@ const amd = new AmdTarget(LOCAL, book);
 const targets = { mac, nv, amd };
 const results = new Results(LOCAL, LAB);
 const gpuName = (id) => String(lastDoctor()?.checks?.find((c) => c.id === id && c.status === 'ok')?.detail || '').split(',')[0];
+/** Where a step runs, for the Analysis tab: this PC, or what its tab has chosen (with the pod, so its cost can be counted). */
+function placeOf(entry) {
+  const cfg = entry.where ? targets[entry.where]?.load() : null;
+  if (!cfg || cfg.mode === 'local') return { place: 'This PC' };
+  if (cfg.mode === 'runpod') return { place: 'RunPod', podId: runpod.load().pod?.id };
+  return { place: `SSH: ${cfg.computer}` };
+}
 /** A speed step that ran elsewhere than this PC's PowerShell: note what it printed, for Compare. */
 function noteSpeed(block, entry, lines) {
   if (!entry.where || !/measure-its-speed\.c2$/.test(block)) return;
@@ -305,12 +313,18 @@ async function api(req, res, port) {
   if (['/api/mac', '/api/nvidia', '/api/amd', '/api/ssh/connect', '/api/ssh/remove'].includes(url) && req.method === 'POST') {
     const at = url === '/api/mac' ? mac : url === '/api/nvidia' ? nv : url === '/api/amd' ? amd : null;
     if (runningOn(at ? [at] : [mac, nv, amd])) return send(res, 409, { error: 'Something is running there: stop it first.' });
+    let computer = '';
+    const began = Date.now(), logged = (ok) => { if (computer) note(LOCAL, { kind: 'ssh', computer, seconds: (Date.now() - began) / 1000, ok }); };
     try {
       const body = await readBody(req);
       if (at) return send(res, 200, await at.check(body));
       mac.drop(); nv.drop(); amd.drop();
-      return send(res, 200, url === '/api/ssh/remove' ? book.remove(String(body.id)) : await book.connect(body));
-    } catch (e) { return send(res, 400, { error: e.message }); }
+      if (url === '/api/ssh/remove') return send(res, 200, book.remove(String(body.id)));
+      computer = [body.user, body.host].filter(Boolean).join('@').slice(0, 80); // never the password
+      const r = await book.connect(body);
+      if (!r.trust) logged(true); // a question about the host's identity is not a connection yet
+      return send(res, 200, r);
+    } catch (e) { logged(false); return send(res, 400, { error: e.message }); }
   }
   if (url === '/api/pods') {
     if (req.method === 'POST') {
@@ -327,6 +341,9 @@ async function api(req, res, port) {
   if (url === '/api/runpod' && req.method === 'GET') {
     try { return send(res, 200, await runpod.refresh()); } catch (e) { return send(res, 200, { ...runpod.view(), error: e.message }); }
   }
+  if (url === '/api/runpod/account' && req.method === 'GET') {
+    try { return send(res, 200, { key: !!runpod.key(), pods: await runpod.account() }); } catch (e) { return send(res, 200, { key: true, pods: [], error: e.message }); }
+  }
   if (url.startsWith('/api/runpod/') && req.method === 'POST') {
     try {
       const body = await readBody(req);
@@ -340,6 +357,12 @@ async function api(req, res, port) {
         return send(res, 200, await runpod.remove());
       }
     } catch (e) { return send(res, 400, { error: e.message }); }
+  }
+  if (url === '/api/usage') {
+    let bill = [], billError = '';
+    if (new URL(req.url, 'http://x').searchParams.has('fresh')) runpod.billed = null;
+    try { bill = await runpod.billing(); } catch (e) { billError = e.message; }
+    return send(res, 200, { ...withBilling(summary(LOCAL), bill, 'Local AI Learning', seenPods(LOCAL)), billError });
   }
   if (url === '/api/results') return send(res, 200, { rows: results.all({ nvidia: gpuName('gpu'), intel: gpuName('intelgpu') }) });
   if (url === '/api/tabs') return send(res, 200, { tabs: walkTabs(), lessons: lessonTabs() });
@@ -402,9 +425,10 @@ async function api(req, res, port) {
     emit({ t: 'start', block, session: entry.session, cwd: at ? at.where() : LAB });
     if (entry.edited) emit({ t: 'out', s: 'Running your saved (edited) version of this step.', e: false });
     const s = at ? at.shell(String(entry.session ?? 1)) : session(String(entry.session ?? 1));
-    const seen = [];
+    const seen = [], began = Date.now(), place = placeOf(entry);
     const result = await s.run(at ? entry.script : resolve(entry.script), (line, stream, replace) => { if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); }, { timeoutMs: (entry.timeoutSec || 600) * 1000 });
     const ev = loadEvidence(); ev[block] = { ...(entry.edited ? { edited: true } : {}), code: result.code, at: new Date().toISOString(), text: seen.join('\n').slice(-24000) }; saveEvidence(ev);
+    note(LOCAL, { kind: 'step', tab: tabOf(block), ...place, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
     if (result.code === 0) noteSpeed(block, entry, seen);
     emit({ t: 'end', code: result.code, ms: result.ms });
     return res.end();
@@ -461,6 +485,9 @@ function listen(port, attempt = 0) {
   server.listen(port, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     fs.writeFileSync(path.join(LOCAL, 'helper.json'), JSON.stringify({ url, pid: process.pid, started: new Date().toISOString() }));
+    // every pod on the account, noted and said even when no page is open, so a forgotten one is not left billing unseen
+    const look = () => runpod.account().then((pods) => { for (const p of pods) console.log(`RunPod pod running: ${p.name}, started by ${p.startedBy}, $${p.perHr.toFixed(2)} an hour, for ${Math.round((Date.now() - p.since) / 60000)} min`); }).catch(() => {});
+    look(); setInterval(look, 300000).unref();
     console.log(`workshop-helper ready: ${url}start.html   (workspace ${WORKSPACE}; lab ${LAB})`);
   });
   const stop = () => { mac.drop(); nv.drop(); amd.drop(); for (const s of sessions.values()) s.kill(); for (const name of bgs.keys()) bgStop(name); server.close(); process.exit(0); };

@@ -285,7 +285,7 @@ function nvBox(g) {
 <p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
 <div class="actions"><button type="button" class="btn alt podprices">Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
-<p class="macstate podstate" role="status"></p>
+<p class="macstate podstate" role="status"></p><p class="ui-sub podothers" hidden></p>
 </div>
 <div class="actions"><button type="button" class="btn alt maccheck" disabled>Check again</button></div>
 <p class="macstate nvstate" role="status">Choosing and running work only with the workshop skill running.</p></div>`;
@@ -380,8 +380,10 @@ const POD_BAR_JS = [
   'window.addEventListener("resize", setStick); setStick();',
   'const pod = document.getElementById("podbar");',
   'async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }',
-  '  if (!v.pod) { pod.hidden = true; setStick(); return; }',
-  '  pod.hidden = false; pod.textContent = "A RunPod pod is rented: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. ";',
+  '  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }',
+  '  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");',
+  '  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }',
+  '  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Local AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;',
   '  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);',
   '  setStick();',
   '}',
@@ -398,10 +400,10 @@ const POD_BAR_JS = [
   '})();',
 ].join('\n');
 
-const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']];
+const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons'], ['analysis.html', 'Analysis']];
 const navHtml = (active) => NAV_LINKS.map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
 function chrome(title, index, css, body, active, extraScript = '') {
-  const nav = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons']]
+  const nav = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons'], ['analysis.html', 'Analysis']]
     .map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
 <body class="menu"><header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${nav}</nav></header>
@@ -481,6 +483,30 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 }
 
 /** The walkthrough's own page: which tabs to play, after the setup has said which can run. */
+function analysisPage(about, index, css) {
+  const body = `
+<p class="eyebrow">${esc(about.workshop.title)}</p>
+<h1>Analysis</h1>
+<p class="lead">What the lessons used: rented RunPod pods, the steps you ran, and connections to your own computers. It is kept on this PC only.</p>
+<div class="hero warn usageoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
+<div id="usage" hidden>
+<section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
+<div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
+<div class="restable" data-table="account"><table><thead><tr><th>Pod</th><th>Started by</th><th>An hour</th><th>Running since</th><th>Running for</th></tr></thead><tbody></tbody></table></div>
+<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
+<section class="ui"><h2 class="ui-title">RunPod pods</h2><p class="ui-sub usagetotal"></p>
+<div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>GPU</th><th>An hour</th><th>Time</th><th>Cost</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
+<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Time and cost are RunPod's billing record once it arrives, some minutes later; until then an estimate marked "about" is shown. Pods started before this tab existed, or elsewhere, are only in the table below.</p></section>
+<section class="ui"><h2 class="ui-title">What RunPod billed, last 30 days</h2><p class="ui-sub billsays"></p>
+<div class="restable" data-table="bill"><table><thead><tr><th>Day (UTC)</th><th>Pod</th><th>Started by</th><th>Time billed</th><th>Billed</th></tr></thead><tbody></tbody></table></div></section>
+<section class="ui"><h2 class="ui-title">By tab and place</h2><p class="ui-sub">Time the steps themselves ran. Only RunPod time has a price; the rest of a pod's time is waiting and reading, and it is billed too. The time a model server stays up is not counted.</p>
+<div class="restable" data-table="tabs"><table><thead><tr><th>Tab</th><th>Where</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
+<section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
+<div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
+</div>`;
+  return chrome('Analysis', index, css, body, 'analysis.html', readText(path.join(HERE, 'usage.js')));
+}
+
 function walkPage(about, index, css) {
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p>
@@ -760,6 +786,7 @@ function main() {
   fs.writeFileSync(path.join(SITE, 'index.html'), introPage(about, index, css));
   fs.writeFileSync(path.join(SITE, 'setup.html'), setupPage(about, index, css));
   fs.writeFileSync(path.join(SITE, 'walk.html'), walkPage(about, index, css));
+  fs.writeFileSync(path.join(SITE, 'analysis.html'), analysisPage(about, index, css));
   if (!about.event.conductors?.length) console.log('  [info] event.json: no conductors given, none shown');
   if (!about.event.contact) console.log('  [info] event.json: no contact given, none shown');
   if (about.event.mode !== 'online' && !(about.event.date && about.event.venue)) console.log('  [info] event.json: an in-person session without a date and venue');

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Walkthrough | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Get set up | Local AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -180,31 +180,98 @@ body.menu .ui h2.ui-title{margin:0}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html" class="on">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Local AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="walk.html">Walkthrough</a><a href="start.html">Check my PC</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <main class="wrap">
-<p class="eyebrow">Local AI Learning</p>
-<h1>Walkthrough</h1>
-<p class="lead">Let the workshop play the lessons for you and check every step. A tab can be ticked once it is set up.</p>
-<div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
-<div id="la-rec" class="ui" hidden>
-<h2 class="ui-title">Walk through and verify</h2>
-<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Check my PC, about a minute: the website's picture comes from it.</p>
-<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button></div>
-<p class="ui-sub">Plays the lesson steps of the tabs you tick, checks each one and records it. No assistant tokens. Keep the browser window in view while it runs.</p>
-<span class="ui-label">Tabs to walk through</span><div class="rows rec-tabs"></div>
-<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
-<p class="rec-line" role="status"></p></div>
-<p class="ui-foot"><a href="setup.html">Get set up</a> saves computers and the RunPod key. <a href="start.html">Check my PC</a> finds this PC's GPUs.</p></main>
+<p class="eyebrow">Local AI Learning</p><h1>Get set up</h1>
+<p class="lead">Follow this once to run the lessons on your own PC. You do not need it just to read them.</p>
+
+<section id="canrun" class="ui" hidden><h2 class="ui-title">What you can run</h2>
+<p class="ui-sub">Follows what is saved below and what Check my PC found. It switches the lesson tabs and the walkthrough on and off.</p>
+<ul class="rows canrun" style="margin-top:14px"></ul></section>
+<section id="model" class="ui" hidden>
+<h2 class="ui-title">Which model?</h2>
+<p class="ui-sub">Used by every speed step and server, on every tab. The first three are Qwen2.5 Instruct, compressed to Q4_K_M, so their results compare fairly; you can add your own for a bigger GPU. A model is downloaded the first time a step needs it.</p>
+<div class="rows modellist" style="margin-top:14px"></div>
+<form class="modeladd" autocomplete="off"><div class="fields"><label class="field">Add your own: the Hugging Face address of a .gguf file<input type="text" name="url" spellcheck="false" placeholder="https://huggingface.co/owner/repository/resolve/main/model.gguf"><small>One open model in one file. It runs with the same commands, so it has to be a chat model that llama.cpp supports.</small></label></div>
+<div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
+<p class="macstate modelstate" role="status"></p>
+</section>
+<section id="runpod" class="ui" hidden>
+<h2 class="ui-title">RunPod (optional)</h2>
+<p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
+<p class="macstate rpstate" role="status"></p>
+<form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
+<div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
+<section id="pods" class="ui" hidden>
+<h2 class="ui-title">Which RunPod pod?</h2>
+<p class="ui-sub">What Start a pod on the NVIDIA tab rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<div class="rows podlist" style="margin-top:14px"></div>
+<form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
+<div class="fields">
+<label class="field w4">Name<input type="text" name="name" maxlength="40" spellcheck="false" placeholder="Big one"></label>
+<label class="field w6">GPU, memory and price an hour<select name="gpu" disabled><option value="">Needs a RunPod key</option></select></label>
+<label class="field w3">How many<select name="count"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<label class="field w3">Remove it after<select name="minutes"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
+<label class="field w4">Most to pay an hour, $<input type="number" name="maxPerHr" min="0.05" max="200" step="0.01"></label>
+</div>
+<div class="actions"><button type="submit" class="btn alt">Add the pod</button></div></form>
+<p class="macstate podsstate" role="status"></p>
+</section>
+<section id="ssh" class="ui" hidden>
+<h2 class="ui-title">Computers over SSH</h2>
+<p class="ui-sub">Only for lesson tabs that run on another computer (the Mac and NVIDIA tabs). It needs Linux or macOS with its SSH server on; on a Mac that is System Settings, General, Sharing, Remote Login.</p>
+<span class="ui-label sshsaved">Saved</span><ul class="rows sshlist"></ul>
+<form autocomplete="off">
+<span class="ui-label">Add a computer</span>
+<div class="seg" role="radiogroup" aria-label="How to connect">
+<label><input type="radio" name="type" value="alias" checked><span>SSH alias</span></label>
+<label><input type="radio" name="type" value="key"><span>Key file</span></label>
+<label><input type="radio" name="type" value="password"><span>Password</span></label>
+</div>
+<div class="fields">
+<label class="field w6" data-for="alias">Alias<input type="text" name="alias" spellcheck="false" placeholder="my-server"><small>A Host name from your SSH config.</small></label>
+<label class="field w6" data-for="key password">Host or address<input type="text" name="host" spellcheck="false" placeholder="my-server.local"></label>
+<label class="field w4" data-for="key password">User<input type="text" name="user" spellcheck="false"></label>
+<label class="field w3" data-for="key password">Port<input type="number" name="port" value="22" min="1" max="65535"></label>
+<label class="field" data-for="key">Key file<input type="text" name="keyPath" spellcheck="false" placeholder="~/.ssh/id_ed25519"><small>The private key, the file without .pub.</small></label>
+<label class="field w6" data-for="password">Password<input type="password" name="password" autocomplete="new-password"><small>Used once to add a key to that computer (a line ending in local-ai-learning in ~/.ssh/authorized_keys). Never saved.</small></label>
+</div>
+<div class="actions"><button type="submit" class="btn">Save and connect</button><button type="button" class="btn alt mactrust" hidden>Trust this computer and connect</button><a class="btn alt macnext" href="start.html" hidden>Check my PC</a></div>
+<p class="macstate" role="status"></p>
+</form></section>
+
+<h2>1. Check your preparation</h2>
+<ul><li><strong>One supported GPU for Module 0.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. The GPU can also be in another machine: a Linux NVIDIA or AMD computer or a Mac with an Apple chip over SSH, or a rented RunPod pod, which costs money while it exists. If your PC has both NVIDIA and Intel, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+<p>The workshop skill checks most of this for you in step 4 and tells you what to fix.</p>
+
+<h2>2. Get the launcher</h2>
+<p>The <a href="https://launcher.arshucs.com" target="_blank" rel="noopener noreferrer">Arshu Launcher</a> opens a browser beside your AI assistant, downloads the skill files it needs and shows the AI cost bar. Its source file runs with .NET: <strong>install the .NET SDK, version 10 or later, first</strong> (<code>winget install --id Microsoft.DotNet.SDK.10 -e</code>; check with <code>dotnet --version</code>). Put it in a new folder that will be your workshop workspace, for example <code>LocalAI</code> in your home folder.</p>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
+iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
+dotnet run runArshuLauncher.cs -- --doctor</code></pre></figure>
+<p>Every line of <code>--doctor</code> should say <code>[ok]</code>; it names anything missing (Claude Code, Node.js 20 or newer, a browser) with the fix. The first run takes longer while .NET compiles the file.</p>
+
+<h2>3. Start the workshop skill</h2>
+<p>In the workshop folder, run:</p>
+<figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill local-ai-learning</code></pre></figure>
+<p>The first run downloads what it needs and opens a browser window with these pages, served from your own PC. The skill itself comes from <a href="https://github.com/Arshu/arshu-local-ai" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
+
+<h2>4. What changes when the skill is running</h2>
+<ul><li><strong>Check my PC</strong> looks at your Windows, your GPU (NVIDIA, Intel or both) and its driver, memory, disk, internet and tools, says which Module 0 parts your PC can run, and says what to do about any problem. It changes nothing.</li><li><strong>Run buttons</strong> appear on the steps that can run, after the PC check passed. They run inside your workspace folder, in one PowerShell window that keeps its variables from step to step, as the lessons assume.</li></ul>
+<div class="row"><a class="btn" href="start.html">Check my PC</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
  const esc = (x) => String(x).replace(/[&<>"]/g, "");
 function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
 window.addEventListener("resize", setStick); setStick();
 const pod = document.getElementById("podbar");
 async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
-  if (!v.pod) { pod.hidden = true; setStick(); return; }
-  pod.hidden = false; pod.textContent = "A RunPod pod is rented: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. ";
+  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }
+  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");
+  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Local AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;
   const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
   setStick();
 }
@@ -259,66 +326,205 @@ pollBg(); setInterval(pollBg, 3000);
     refresh();
   }
 })();
-</script><script>// The Introduction page's walkthrough: which tabs can run from here (the helper says why not), then record.mjs plays the ticked ones.
+</script><script>// The Get set up page's list of computers reached over SSH, and the form that adds one. Only with the workshop helper: read online, the form stays hidden. The password goes to the
+// helper on this PC once and is not kept, here or there.
 (() => {
-  const H = window.__HELPER, box = document.getElementById('la-rec');
-  if (!H || !box) return;
-  box.hidden = false;
-  const off = document.querySelector('.walkoffline'); if (off) off.hidden = true;
-  const b = box.querySelector('#la-record'), line = box.querySelector('.rec-line'), list = box.querySelector('.rec-tabs');
-  const head = { 'x-helper-token': H.token, 'content-type': 'application/json' };
-  const w = box.querySelector('#la-walk');
-  let until = 0, walkUntil = 0, running = false;
-  const picked = () => [...list.querySelectorAll('input:checked')].map((i) => i.value);
-  const label = () => { b.textContent = Date.now() < until ? 'Press again to start' : 'Record Verification'; b.disabled = running || !picked().length; w.textContent = Date.now() < walkUntil ? 'Press again to start' : 'Record Walkthrough'; w.disabled = running; };
+  const box = document.getElementById('ssh');
+  const H = window.__HELPER;
+  if (!box || !H) return;
+  const $ = (s) => box.querySelector(s);
+  const form = $('form'), state = $('.macstate'), trust = $('.mactrust');
+  const call = (p, method = 'GET', body) => fetch(p, { method, headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
+  const type = () => form.elements.type.value;
+  const say = (text, cls) => { state.className = 'macstate ' + (cls || ''); state.textContent = text; };
+  const showFields = () => { for (const el of box.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(type()); trust.hidden = true; };
 
-  function row(t) {
-    const el = document.createElement('label'); el.className = 'row-opt' + (t.ok ? '' : ' off');
-    const c = document.createElement('input'); c.type = 'checkbox'; c.value = t.id; c.checked = t.ok; c.disabled = !t.ok; c.addEventListener('change', label);
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = t.title;
-    const why = document.createElement('span'); why.className = 'desc'; why.textContent = t.why;
-    el.append(c, name, why);
-    if (t.places && t.places.length) {
-      const side = document.createElement('span'); side.className = 'side-act';
-      const pick = document.createElement('select'); pick.className = 'rec-place'; pick.dataset.tab = t.id; pick.setAttribute('aria-label', 'Where to run ' + t.title);
-      for (const x of t.places) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; pick.append(o); }
-      if (t.places.some((x) => x.id === t.chosen)) pick.value = t.chosen;
-      side.append(pick); el.append(side);
+  async function send(extra) {
+    const f = form.elements;
+    const body = { type: type(), host: (type() === 'alias' ? f.alias : f.host).value, user: f.user.value, port: f.port.value, keyPath: f.keyPath.value, secret: f.password.value, ...extra };
+    trust.hidden = true; say('Connecting...');
+    let r; try { r = await call('/api/ssh/connect', 'POST', body); } catch (e) { return say('The helper did not answer: ' + e.message, 'bad'); }
+    if (r.error) return say(r.error, 'bad');
+    if (r.trust) {
+      say('This computer is new to this PC. Its fingerprint is ' + r.trust.fingerprint + '. To compare, run on that computer: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub', '');
+      trust.hidden = false; trust.onclick = () => send({ trust: r.trust.fingerprint });
+      return;
     }
-    return el;
+    f.password.value = '';
+    say('Saved: ' + r.label + (r.system ? ' (' + r.system + ')' : '') + '.' + (r.installedKey ? ' A key was added to that computer and the password was not kept.' : '') + ' Next: Check my PC.', 'good');
+    show();
   }
-  async function tabs() {
-    try { const r = await (await fetch('/api/tabs', { headers: head })).json(); list.replaceChildren(...r.tabs.map(row)); } catch (e) { line.textContent = 'The helper did not answer: ' + e.message; }
-    label();
+
+  box.hidden = false;
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'type') showFields(); });
+  async function show() {
+    const list = $('.sshlist');
+    const { computers = [] } = await call('/api/ssh');
+    list.textContent = '';
+    for (const c of computers) {
+      const li = document.createElement('li'), dot = document.createElement('span'), name = document.createElement('span'), sys = document.createElement('span'), side = document.createElement('span'), rm = document.createElement('button');
+      dot.className = 'dot'; name.className = 'name'; name.textContent = c.id; sys.className = 'desc'; sys.textContent = c.system || '';
+      side.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+      rm.addEventListener('click', async () => { await call('/api/ssh/remove', 'POST', { id: c.id }); show(); });
+      side.append(rm); li.append(dot, name, sys, side); list.append(li);
+    }
+    $('.sshsaved').hidden = !computers.length;
+    $('.macnext').hidden = !computers.length;
+    document.dispatchEvent(new Event('isw:setup'));
   }
-  async function poll() {
-    try { const s = await (await fetch('/api/record', { headers: head })).json(); running = !!s.running; if (s.line) line.textContent = 'Recording: ' + s.line; } catch (e) { /* the next poll tries again */ }
-    label();
-  }
-  b.addEventListener('click', async () => {
-    if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
-    until = 0; running = true; label();
-    const places = Object.fromEntries([...list.querySelectorAll('.rec-place')].map((s) => [s.dataset.tab, s.value]));
-    const r = await fetch('/api/record', { method: 'POST', headers: head, body: JSON.stringify({ tabs: picked(), places }) });
-    if (!r.ok) line.textContent = (await r.json()).error;
-    poll();
-  });
-  // two presses, as above
-  w.addEventListener('click', async () => {
-    if (Date.now() >= walkUntil) { walkUntil = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
-    walkUntil = 0; running = true; label();
-    const r = await fetch('/api/record', { method: 'POST', headers: head, body: JSON.stringify({ walkthrough: true }) });
-    if (!r.ok) line.textContent = (await r.json()).error;
-    poll();
-  });
-  tabs(); poll(); setInterval(poll, 3000);
+  show();
+  showFields();
 })();
 
-(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
-for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;
-  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };
-  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };
-  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
-    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });
-  poll(); setInterval(poll, 5000); }
-})();</script></body></html>
+// RunPod on the same page: which key is in use, and adding one. The key goes to the helper only and is never shown.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('runpod');
+  if (!H || !box) return;
+  box.hidden = false;
+  const state = box.querySelector('.rpstate'), form = box.querySelector('form'), forget = box.querySelector('.rpforget');
+  const call = async (p, body) => (await fetch(p, { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const show = (v, tested) => {
+    forget.hidden = v.source !== 'added';
+    state.className = 'macstate rpstate ' + (tested ? 'good' : '');
+    state.textContent = v.source ? (v.source === 'env' ? 'Using RUNPOD_API_KEY from this computer.' : 'Using the key you added.') + (tested ? ' RunPod accepted it.' : ' Press Save and test to try it.') : 'No key yet.';
+  };
+  const bad = (m) => { state.className = 'macstate rpstate bad'; state.textContent = m; };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = form.apikey.value; form.apikey.value = '';
+    state.className = 'macstate rpstate'; state.textContent = 'Asking RunPod...';
+    const r = await call('/api/runpod/key', { key });
+    if (r.error) bad(r.error); else show(r, true);
+    document.dispatchEvent(new Event('isw:setup'));
+  });
+  forget.addEventListener('click', async () => { const r = await call('/api/runpod/forget', {}); if (r.error) bad(r.error); else show(r); document.dispatchEvent(new Event('isw:setup')); });
+  call('/api/runpod').then((v) => show(v));
+})();
+
+// What the setup allows, on the same page; it follows every save and removal.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('canrun');
+  if (!H || !box) return;
+  const list = box.querySelector('.canrun');
+  const load = async () => {
+    let tabs = [];
+    try { tabs = (await (await fetch('/api/tabs', { headers: { 'x-helper-token': H.token } })).json()).lessons || []; } catch { return; }
+    list.textContent = '';
+    for (const x of tabs.filter((y) => y.id !== 'common')) {
+      const li = document.createElement('li'), dot = document.createElement('span'), name = document.createElement('span'), why = document.createElement('span');
+      dot.className = x.ok ? 'dot' : 'dot off'; name.className = 'name'; name.textContent = x.title; why.className = 'desc'; why.textContent = x.why;
+      li.append(dot, name, why); list.append(li);
+    }
+    box.hidden = false;
+  };
+  document.addEventListener('isw:setup', load);
+  load();
+})();
+
+// The model, on the same page.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('model');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.modellist'), state = box.querySelector('.modelstate'), form = box.querySelector('.modeladd');
+  const call = async (body) => (await fetch('/api/model', { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate modelstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, doing, done) => {
+    say(doing);
+    const r = await call(body);
+    if (r.error) { say(r.error, 'bad'); show(await call()); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const show = (v) => {
+    list.textContent = '';
+    for (const m of v.models) {
+      const row = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+      row.className = 'row-opt'; input.type = 'radio'; input.name = 'model'; input.value = m.id; input.checked = m.id === v.chosen;
+      name.className = 'name'; name.textContent = m.name; desc.className = 'desc'; desc.textContent = (m.bytes / 1e9).toFixed(1) + ' GB, a ' + m.gpuGb + ' GB GPU. ' + m.about;
+      input.addEventListener('change', () => send({ id: m.id }, 'Saving, and checking your saved places again...', 'The steps now use ' + m.name + '.'));
+      row.append(input, name, desc);
+      if (m.own) {
+        const side = document.createElement('span'), rm = document.createElement('button');
+        side.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+        rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: m.id }, 'Removing...', 'Removed from the list. A downloaded file stays until Reset Cache.'); });
+        side.append(rm); row.append(side);
+      }
+      list.append(row);
+    }
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await send({ add: form.elements.url.value }, 'Asking Hugging Face for its size...', 'Added. Pick it in the list to use it.')) form.reset();
+  });
+  call().then(show);
+})();
+
+// Which pod Start a pod rents, on the same page. Looking at GPUs and prices is free; nothing here rents.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('pods');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.podlist'), form = box.querySelector('.podadd'), state = box.querySelector('.podsstate'), gpu = form.elements.gpu;
+  const call = async (p, body) => (await fetch(p, { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate podsstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, done) => {
+    const r = await call('/api/pods', body);
+    if (r.error) { say(r.error, 'bad'); show(await call('/api/pods')); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const row = (id, title, text, chosen, extra) => {
+    const el = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+    el.className = 'row-opt'; input.type = 'radio'; input.name = 'podchoice'; input.value = id; input.checked = id === chosen;
+    name.className = 'name'; name.textContent = title; desc.className = 'desc'; desc.textContent = text;
+    input.addEventListener('change', () => send({ id }, 'Start a pod will rent: ' + title + '.'));
+    el.append(input, name, desc);
+    if (extra) el.append(extra);
+    list.append(el);
+  };
+  const show = (v) => {
+    list.textContent = '';
+    const side = document.createElement('span'), minutes = document.createElement('select');
+    side.className = 'side-act'; minutes.setAttribute('aria-label', 'Remove it after');
+    for (const [n, t] of [[30, '30 minutes'], [60, '60 minutes'], [120, '2 hours']]) { const o = document.createElement('option'); o.value = n; o.textContent = t; o.selected = n === v.minutes; minutes.append(o); }
+    minutes.addEventListener('change', () => send({ minutes: Number(minutes.value) }, 'Saved.'));
+    side.append(minutes);
+    row('auto', 'Cheapest that fits', 'The lowest priced single GPU that holds the chosen model. Removed after:', v.chosen, side);
+    for (const p of v.own) {
+      const act = document.createElement('span'), rm = document.createElement('button');
+      act.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+      rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: p.id }, 'Removed from the list.'); });
+      act.append(rm);
+      row(p.id, p.name, (p.count > 1 ? p.count + ' x ' : '') + p.gpuName + ', removed after ' + p.minutes + ' minutes, at most $' + p.maxPerHr.toFixed(2) + ' an hour.', v.chosen, act);
+    }
+  };
+  let offers = [];
+  const price = () => {
+    const o = offers.find((x) => x.id === gpu.value);
+    if (o) form.elements.maxPerHr.value = (o.perHr * Number(form.elements.count.value)).toFixed(2);
+  };
+  const load = async () => {
+    const r = await call('/api/runpod/offers', {});
+    gpu.textContent = '';
+    offers = r.offers || [];
+    for (const o of offers) { const el = document.createElement('option'); el.value = o.id; el.textContent = o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); gpu.append(el); }
+    if (!offers.length) { const el = document.createElement('option'); el.value = ''; el.textContent = r.error || 'No GPU is free right now'; gpu.append(el); }
+    gpu.disabled = !offers.length;
+    price();
+  };
+  gpu.addEventListener('change', price);
+  form.elements.count.addEventListener('change', price);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = form.elements, o = offers.find((x) => x.id === gpu.value);
+    const add = { name: f.name.value, gpu: gpu.value, gpuName: o ? o.name : '', count: Number(f.count.value), minutes: Number(f.minutes.value), maxPerHr: Number(f.maxPerHr.value) };
+    if (await send({ add }, 'Added. Pick it in the list to use it.')) f.name.value = '';
+  });
+  call('/api/pods').then(show);
+  load();
+  // a key added above fills the GPU list
+  document.addEventListener('isw:setup', load);
+})();
+</script></body></html>

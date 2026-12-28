@@ -6,7 +6,7 @@ set "rc=1"
 set "major=0"
 for /f "delims=." %%v in ('dotnet --version 2^>nul') do set "major=%%v"
 if %major% LSS 10 (echo .NET 10 or newer is needed: see https://launcher.arshucs.com/docs/INSTALL-WITH-CLAUDE.html & goto end)
-if not exist "%cs%" curl -fsSL https://raw.githubusercontent.com/Arshu/LocalAI/main/runArshuLauncherLocalAI.cs -o "%cs%" || goto end
+if not exist "%cs%" curl -fsSL https://raw.githubusercontent.com/Arshu/arshu-local-ai/main/runArshuLauncherLocalAI.cs -o "%cs%" || goto end
 dotnet run "%cs%" -- %*
 set "rc=%errorlevel%"
 :end

@@ -8,10 +8,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planPod } from './pods.mjs';
+import { note, noteSeen } from './usage.mjs';
 
 const API = 'https://api.runpod.io/v2';
 const PREFIX = 'local-ai-learning-';
 const IMAGE = 'runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404';
+
+/** Which skill started a pod, from its name. */
+export const startedBy = (name) => [['local-ai-learning-', 'Local AI Learning'], ['edge-ai-learning-', 'Edge AI Learning']].find(([p]) => String(name || '').startsWith(p))?.[1] || 'Not a workshop';
 
 export class RunPod {
   constructor(localDir, book) { this.dir = localDir; this.file = path.join(localDir, 'runpod.json'); this.book = book; this.fromUser = undefined; }
@@ -42,6 +46,29 @@ export class RunPod {
     return j;
   }
   async mine() { return ((await this.api('GET', '/pods')).pods || []).filter((x) => String(x.name || '').startsWith(PREFIX)); }
+
+  /** Every pod on the account now, whoever started it. Read only: Remove the pod still removes this workshop's pods only. */
+  async account() {
+    if (!this.key()) return [];
+    const pods = ((await this.api('GET', '/pods')).pods || []).map((x) => ({ id: x.id, name: String(x.name || ''), startedBy: startedBy(x.name), perHr: Number(x.cost) || 0, since: Date.parse(x.startedAt || x.createdAt) || 0 }));
+    noteSeen(this.dir, pods);
+    return pods;
+  }
+
+  /** What RunPod itself billed, per pod, over the last 30 days (free, read only). Records arrive some minutes after the use. */
+  async billing() {
+    if (!this.key()) return [];
+    if (this.billed && Date.now() - this.billed.at < 60000) return this.billed.pods;
+    const pods = new Map();
+    for (const x of (await this.api('GET', '/billing/pods?bucketSize=day&lastN=30')).records || []) {
+      const p = pods.get(x.podId) || { id: x.podId, day: x.startTime, usd: 0, seconds: 0 };
+      p.usd += Number(x.totalAmount) || 0; p.seconds += (Number(x.timeBilledMs) || 0) / 1000;
+      if (x.startTime < p.day) p.day = x.startTime;
+      pods.set(x.podId, p);
+    }
+    this.billed = { at: Date.now(), pods: [...pods.values()].sort((a, b) => b.day.localeCompare(a.day)) };
+    return this.billed.pods;
+  }
 
   /** The key works (a free, read-only call). Adds it when one is given. */
   async setKey(key) {
@@ -91,6 +118,7 @@ export class RunPod {
     const pod = await this.api('POST', '/pods', { name: `${PREFIX}${until.toString(36)}`, image: IMAGE, cloud: 'SECURE', gpu: { id: plan.gpu, count: plan.count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(30, Math.ceil(model.gib) + 20) });
     // saved at once, so it can be removed whatever happens next
     this.save({ ...this.load(), pod: { id: pod.id, gpu: plan.count > 1 ? `${plan.count} x ${plan.gpuName}` : plan.gpuName, perHr: plan.perHr, until } });
+    note(this.dir, { kind: 'pod', id: pod.id, name: `${PREFIX}${until.toString(36)}`, gpu: plan.count > 1 ? `${plan.count} x ${plan.gpuName}` : plan.gpuName, perHr: plan.perHr });
     spawn(process.execPath, [fileURLToPath(import.meta.url), 'reap', this.dir, pod.id, String(Math.floor(until / 1000))], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
     return this.view();
   }
@@ -101,7 +129,7 @@ export class RunPod {
     if (!p) return this.view();
     if (Date.now() > p.until) return this.remove();
     let pod;
-    try { pod = await this.api('GET', `/pods/${encodeURIComponent(p.id)}`); } catch (e) { if (e.status !== 404) throw e; this.clear(); return this.view(); }
+    try { pod = await this.api('GET', `/pods/${encodeURIComponent(p.id)}`); } catch (e) { if (e.status !== 404) throw e; this.clear(Math.min(Date.now(), p.until), true); return this.view(); }
     const ssh = pod.ssh?.direct;
     if (ssh?.host && ssh.port && !p.conn) {
       const conn = { type: 'key', pod: true, host: ssh.host, port: Number(ssh.port), user: ssh.username || 'root', keyFile: this.book.keyFile };
@@ -110,7 +138,11 @@ export class RunPod {
     }
     return this.view();
   }
-  clear() { const d = this.load(); delete d.pod; this.save(d); }
+  clear(end = Date.now(), estimated = false) {
+    const d = this.load();
+    if (d.pod) note(this.dir, { kind: 'pod-end', id: d.pod.id, end, estimated });
+    delete d.pod; this.save(d);
+  }
 
   /** Terminates every pod of this workshop on the account, and only those. */
   async remove() {

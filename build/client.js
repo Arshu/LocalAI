@@ -198,12 +198,22 @@
     let view = helper.nvidia || {}, plan = null, timer = 0, armed = 0;
     const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const say2 = (el, cls, text) => { el.className = 'macstate ' + (el === podState ? 'podstate ' : 'nvstate ') + cls; el.textContent = text; };
+    // pods on the account that are not the one in this box, so nobody removes one another workshop is using
+    const others = async (own) => {
+      const el = box.querySelector('.podothers');
+      let a;
+      try { a = await (await call('/api/runpod/account')).json(); } catch { return; }
+      const rest = (a.pods || []).filter((x) => x.id !== own);
+      el.hidden = !rest.length;
+      el.textContent = rest.length ? 'Also on your RunPod account: ' + rest.map((x) => x.name + ' (started by ' + x.startedBy + ', $' + x.perHr.toFixed(2) + ' an hour)').join('; ') + '.' : '';
+    };
     const pod = (rp) => {
       const p = rp?.pod;
+      if (rp?.source) others(p?.id);
       panel.hidden = picked() !== 'runpod' && !p;
       box.querySelector('.podnew').hidden = !!p;
       box.querySelector('.podlive').hidden = !p;
-      if (p) box.querySelector('.podsays').textContent = p.gpu + ' at $' + p.perHr.toFixed(2) + ' an hour. ' + (p.ready ? 'Ready.' : 'Starting: this takes a few minutes.') + ' Removed at ' + clock(p.until) + ' at the latest.';
+      if (p) box.querySelector('.podsays').textContent = 'Started by Local AI Learning: ' + p.gpu + ' at $' + p.perHr.toFixed(2) + ' an hour. ' + (p.ready ? 'Ready.' : 'Starting: this takes a few minutes.') + ' Removed at ' + clock(p.until) + ' at the latest.';
       clearTimeout(timer);
       if (p && !p.ready) timer = setTimeout(async () => { view.runpod = await (await call('/api/runpod')).json(); if (view.runpod.pod?.ready && picked() === 'runpod') pick(); else pod(view.runpod); }, 10000);
     };

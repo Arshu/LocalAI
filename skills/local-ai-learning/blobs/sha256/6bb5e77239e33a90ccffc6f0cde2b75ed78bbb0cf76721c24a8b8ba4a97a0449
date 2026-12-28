@@ -34,6 +34,10 @@ On **Get set up**, **Which RunPod pod?** says what **Start a pod** rents: the ch
 
 **AMD (Local or SSH)** is a tab with the same eight steps (A1 to A8), using llama.cpp's Vulkan build on a Linux computer with an AMD GPU.
 
+The **Analysis** page shows what the lessons used: RunPod pods with their estimated cost, steps by tab and place, and SSH connections (kept in `.local/usage.jsonl`).
+
+The helper prints a `RunPod pod running:` line for every pod on the account, whoever started it. Tell the learner about each one; remove none yourself unless they ask.
+
 ## Record the walkthrough and the verification
 
 The **Walkthrough** page has two recording buttons, each pressed twice. **Record Walkthrough** records the introduction and Check my PC

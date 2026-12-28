@@ -26,7 +26,7 @@ This is Module 0: running a model locally, on the GPU you already have.
 
 ## See it run
 
-The measurements below are from my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so there are all three tabs. The recordings of the steps are being re-made in Claude Desktop, one section at a time; the first, Start, is below.
+The measurements below are from my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so there are all three tabs. Every step is also recorded and listed further down; the first, Start, is shown below.
 
 <sub>Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</sub>
 
@@ -308,6 +308,9 @@ Wrapping up the comparison.
 Needs Windows 11 with an NVIDIA or Intel GPU (or one of the other machines below), and Claude Code installed and signed in.
 
 **Walkthrough** (its own page, after Get set up) plays the tabs you tick and records them; the **Compare** tab lists every speed result from every machine.
+
+**Analysis** (its own page) shows the time and estimated cost of every RunPod pod, the steps you ran by tab and place, and your connections
+over SSH. It is kept on your PC only.
 
 **NVIDIA on another machine:** the NVIDIA tab offers **Local**, **SSH** (a computer with an NVIDIA GPU saved on Get set up: Linux, Ubuntu 24.04 or newer, or Windows with such a WSL distribution) and **RunPod** (a rented GPU: it needs a RunPod API key, from `RUNPOD_API_KEY` or added on Get set up, and it costs money while a pod exists). SSH and RunPod use the Linux steps L1 to L8. A pod is started only after you confirm its price, is removed when you press Remove the pod, and otherwise at the time limit you chose, as long as this PC stays on. Check the RunPod console if the PC slept or shut down.
 

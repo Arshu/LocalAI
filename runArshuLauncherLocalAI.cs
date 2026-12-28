@@ -8,7 +8,7 @@ using System.Diagnostics;
 using System.Text.Json;
 
 const string Launcher = "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main";
-const string LocalAI = "https://raw.githubusercontent.com/Arshu/LocalAI/main";
+const string LocalAI = "https://raw.githubusercontent.com/Arshu/arshu-local-ai/main";
 // arshu-browser comes from the launcher's repository, local-ai-learning from this one. The workshop's files are those its skill.json lists.
 string[] browserFiles = { "SKILL.md", "browser.mjs" };
 
