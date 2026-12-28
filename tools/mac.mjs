@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BashShell } from './ssh.mjs';
+import { chosenModel } from './models.mjs';
 
 export class MacTarget {
   constructor(localDir, book) { this.dir = localDir; this.file = path.join(localDir, 'mac.json'); this.book = book; this.shells = new Map(); }
@@ -51,11 +52,12 @@ export class MacTarget {
     else if (mode !== 'ssh') throw new Error('Choose Local or SSH.');
     else if (!this.book.get(id)) throw new Error('Choose a saved computer (add one on the Get set up page).');
     const cfg = { ...saved, mode, computer: id };
+    const model = chosenModel(this.dir);
     const r = await this.once([
       'echo "os=$(uname -s)"; echo "arch=$(uname -m)"; echo "macos=$(sw_vers -productVersion 2>/dev/null)"',
       'echo "chip=$(sysctl -n machdep.cpu.brand_string 2>/dev/null)"; echo "ram=$(sysctl -n hw.memsize 2>/dev/null)"',
       'echo "freekb=$(df -k "$HOME" | awk \'NR==2 {print $4}\')"',
-      'echo "model=$(stat -f%z "$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf" 2>/dev/null || echo 0)"',
+      `echo "model=$(stat -f%z "$HOME/local-ai-learning/lab/module-0/${model.file}" 2>/dev/null || echo 0)"`,
       'for t in curl tar; do command -v $t > /dev/null || echo "missing=$t"; done',
     ].join('\n'), { cfg, timeoutMs: 30000 });
     const fact = Object.fromEntries(r.out.split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)));
@@ -65,11 +67,12 @@ export class MacTarget {
     else if (fact.arch !== 'arm64') problems.push('This Mac has an Intel processor. The Mac tab needs an Apple chip (M1 or later).');
     const gb = (n, unit) => Number(n || 0) * unit / 2 ** 30;
     if (!problems.length) {
-      const free = gb(fact.freekb, 1024), ram = gb(fact.ram, 1), haveModel = Number(fact.model) > 4.6e9;
+      const free = gb(fact.freekb, 1024), ram = gb(fact.ram, 1), haveModel = Number(fact.model) >= model.bytes;
+      const need = Math.ceil(model.gib + 1.5);
       notes.push(`${fact.chip}, macOS ${fact.macos}, ${ram.toFixed(0)} GB memory, ${free.toFixed(1)} GB free${haveModel ? ', the model is already there' : ''}.`);
-      if (!haveModel && free < 6) problems.push(`Only ${free.toFixed(1)} GB is free and the model needs about 6 GB. Free up space on the Mac.`);
-      else if (!haveModel && free < 8) notes.push('Disk space is tight: the model leaves little room.');
-      if (ram < 15.5) notes.push('Under 16 GB of memory: the model may run slowly. Close other programs first.');
+      if (!haveModel && free < need) problems.push(`Only ${free.toFixed(1)} GB is free and the model needs about ${need} GB. Free up space on the Mac.`);
+      else if (!haveModel && free < need + 2) notes.push('Disk space is tight: the model leaves little room.');
+      if (ram < model.ramGb - 0.5) notes.push(`Under ${model.ramGb} GB of memory: ${model.name} may run slowly or not fit. Close other programs first, or choose a smaller model.`);
       if (fact.missing) problems.push(`${fact.missing} was not found on the Mac.`);
     }
     const result = { ...cfg, ok: !problems.length, notes, problems, checked: new Date().toISOString() };

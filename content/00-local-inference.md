@@ -18,7 +18,7 @@ You do this part once. The NVIDIA and Intel tabs both start from this folder.
 
 ## S2. Get the model
 
-A model is one large file. This module uses Qwen2.5-7B-Instruct in the GGUF format, compressed ("quantized") to Q4_K_M: 4.7 GB (Windows reports it as 4.36 GB, because it counts in units of 1024), small enough for an 8 GB GPU, and published under the Apache 2.0 license. The command below skips the download when the file is already here and complete. If an earlier download stopped half way, it continues where it stopped:
+A model is one large file. You can choose a smaller or larger Qwen2.5 on Get set up, and the steps then use that one. This module is written for Qwen2.5-7B-Instruct in the GGUF format, compressed ("quantized") to Q4_K_M: 4.7 GB (Windows reports it as 4.36 GB, because it counts in units of 1024), small enough for an 8 GB GPU, and published under the Apache 2.0 license. The command below skips the download when the file is already here and complete. If an earlier download stopped half way, it continues where it stopped:
 
 ```powershell
 $Model = "$PWD\Qwen2.5-7B-Instruct-Q4_K_M.gguf"
@@ -675,6 +675,176 @@ On a rented pod, also remove the pod when you have finished: it costs money for 
 - how to choose the llama.cpp build that matches the driver
 - how to check that `llama.cpp` sees the GPU as `CUDA0`
 - how to run a model, read its two speeds and confirm the GPU is doing the work
+- how to benchmark with `pp512` and `tg128` and keep the result in a file
+- how to serve a model over HTTP and stop the server again
+
+## A1. Meet your AMD GPU
+
+These steps run on a Linux computer with an AMD GPU: this one, or one you reach over SSH. The driver is part of Linux itself, so there is nothing to install for it. Ask what the computer has:
+
+```bash
+lspci | grep -Ei 'vga|3d|display'
+```
+
+A GPU built into the processor has little memory of its own and borrows the computer's. See both:
+
+```bash
+grep MemTotal /proc/meminfo
+for c in /sys/class/drm/card*/device; do
+  if [ "$(cat $c/vendor 2>/dev/null)" = 0x1002 ]; then
+    echo "GPU's own memory: $(( $(cat $c/mem_info_vram_total) / 1048576 )) MB, can borrow: $(( $(cat $c/mem_info_gtt_total) / 1048576 )) MB"
+  fi
+done
+```
+
+This is the stack you will touch. It has the same shape as with an NVIDIA GPU, with Vulkan in place of CUDA:
+
+```text
+your question
+      |
+llama.cpp         reads the model file and does the arithmetic
+      |
+Vulkan            a graphics library that can also run that arithmetic
+      |
+amdgpu driver     part of Linux
+      |
+your AMD GPU      does the work in parallel
+```
+
+## A2. Choose and get the right llama.cpp build
+
+Everything goes in one folder, `local-ai-learning/lab/module-0` in the home folder of that computer. This makes it (nothing happens if it is already there):
+
+```bash
+mkdir -p "$HOME/local-ai-learning/lab/module-0"
+cd "$HOME/local-ai-learning/lab/module-0"
+pwd
+```
+
+AMD has its own library for this, ROCm, which covers only some of its GPUs. This module uses the Vulkan build instead, which works on any recent AMD GPU, built in or not. It is a small compressed file. Download it and unpack it into its own folder, `llama-vulkan`:
+
+```bash
+FILE=llama-b12858-bin-ubuntu-vulkan-x64.tar.gz
+[ -f "$FILE.done" ] || { curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$FILE" "https://github.com/ggml-org/llama.cpp/releases/download/b12858/$FILE" && mkdir -p llama-vulkan && tar -xzf "$FILE" -C llama-vulkan --strip-components=1 && touch "$FILE.done" && rm "$FILE"; }
+ls llama-vulkan/llama-cli
+```
+
+## A3. Check that llama.cpp sees your AMD GPU
+
+First prove the program starts:
+
+```bash
+./llama-vulkan/llama-cli --version
+```
+
+Then ask which devices it can use:
+
+```bash
+./llama-vulkan/llama-cli --list-devices
+```
+
+You should see a line that starts with `Vulkan0:` and names your AMD GPU. A computer may have more than one GPU, so pick the AMD one by name and keep it in `DEV`:
+
+```bash
+DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')
+echo "The AMD GPU is $DEV"
+```
+
+## A4. Get a model
+
+That computer needs its own copy of the model: Qwen2.5-7B-Instruct, Q4_K_M. It is 4.7 GB, so check the free space first (the `Avail` column should show at least 6):
+
+```bash
+df -h "$HOME"
+```
+
+This downloads it, skips the download when the file is already complete, and continues one that stopped half way:
+
+```bash
+MODEL="$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+if [ -f "$MODEL" ] && [ "$(stat -c%s "$MODEL")" -gt 4600000000 ]; then echo "The model is already here: nothing to download."
+else curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o "$MODEL" "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf"; fi
+ls -lh "$MODEL"
+```
+
+## A5. Run it once
+
+Ask the model one question. `-dev "$DEV"` names the GPU, `-ngl 99` puts all of the model's layers on it, `-st` makes it answer once and stop, and `-n 120` limits the answer's length:
+
+```bash
+./llama-vulkan/llama-cli -m "$MODEL" -dev "$DEV" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+Read the two speeds at the end. Now run it again while asking the driver once a second how busy the GPU is:
+
+```bash
+( while true; do cat $(grep -l 0x1002 /sys/class/drm/card*/device/vendor | head -1 | xargs dirname)/gpu_busy_percent; sleep 1; done ) > gpu-load.txt &
+WATCH=$!
+./llama-vulkan/llama-cli -m "$MODEL" -dev "$DEV" -ngl 99 -st -n 120 -p "In two sentences, what does a GPU do?" > /dev/null 2>&1
+kill $WATCH
+echo "Peak GPU load: $(sort -n gpu-load.txt | tail -1) %"
+```
+
+Finally, run the same question on the processor alone (`-ngl 0 -dev none` keeps the work off the GPU) and compare the two speeds. With a small built-in GPU, the processor may well win:
+
+```bash
+./llama-vulkan/llama-cli -m "$MODEL" -ngl 0 -dev none -st -n 120 -p "In two sentences, what does a GPU do?"
+```
+
+## A6. Measure its speed
+
+The same two tests as everywhere in this module: `pp512` reads a 512-token prompt and `tg128` writes 128 tokens, each twice and averaged. The first command saves the data to a file:
+
+```bash
+./llama-vulkan/llama-bench -m "$MODEL" -dev "$DEV" -ngl 99 -p 512 -n 128 -r 2 -o jsonl 2>/dev/null > results-amd-vulkan.jsonl
+wc -l results-amd-vulkan.jsonl
+```
+
+Show the two numbers from the saved file, in tokens per second:
+
+```bash
+sed -E 's/.*"n_prompt": *([0-9]+).*"n_gen": *([0-9]+).*"avg_ts": *([0-9.]+).*/\1 \2 \3/' results-amd-vulkan.jsonl | awk '{ printf "%s  %.1f\n", ($2 > 0 ? "tg" $2 : "pp" $1), $3 }'
+```
+
+## A7. Serve it to other programs
+
+`llama-server` loads the model once and answers HTTP requests. Start it (it keeps running until you stop it, and listens on that computer only):
+
+```bash
+./llama-vulkan/llama-server -m "$MODEL" -dev "$DEV" -ngl 99 -c 8192 --host 127.0.0.1 --port 8080
+```
+
+When it says it is ready, check its health from a second terminal on that computer:
+
+```bash
+curl -s http://127.0.0.1:8080/health; echo
+```
+
+Then send it a chat request, the same way any program would:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"local","messages":[{"role":"user","content":"Say hello in five words."}],"max_tokens":40}'; echo
+```
+
+The answer comes back as JSON: the model's words are in `content`.
+
+## A8. Stop the server
+
+The server keeps the model in memory for as long as it runs. When you are done, stop it: press the red **Stop it** button below, or the red bar at the top of the page. Then check that no server is left:
+
+```bash
+sleep 2
+if pgrep -x llama-server > /dev/null; then echo "A llama-server is still running."; else echo "No llama-server is running: the memory is free."; fi
+```
+
+To give the disk space back later, delete the folder `local-ai-learning` in your home folder there.
+
+## What you learned
+
+- how to read an AMD GPU's name and memory on Linux
+- that the Vulkan build runs on an AMD GPU without ROCm
+- how to check that `llama.cpp` sees the GPU and pick it by name with `-dev`
+- how to run a model, read its two speeds and see how busy the GPU is
 - how to benchmark with `pp512` and `tg128` and keep the result in a file
 - how to serve a model over HTTP and stop the server again
 

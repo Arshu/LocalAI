@@ -24,6 +24,16 @@ The **NVIDIA (Local, SSH or RunPod)** tab has a box to choose where it runs. **L
 
 **Mac (Local or SSH)** is one more tab with the same eight steps, for a Mac with an Apple chip. For a Mac over SSH the learner first saves that computer on **Get set up** (a generic list of computers over SSH, for any tab that runs elsewhere) (an SSH config alias, a key file, or a password that is used once to add a key and not kept); **Check my PC** then shows a row for each saved computer, and at the top of the tab they choose **Local** (only when the helper runs on a Mac) or **SSH** and the computer. Everything on that Mac stays in `~/local-ai-learning`. The Mac tab needs neither Common nor the PC check. **Never type the learner's connection details or password, and never press Save or Trust for them**, and never put a host name in a lesson file.
 
+## Choosing the model
+
+On **Get set up**, the learner picks the model every tab uses: Qwen2.5 3B, **7B (default, which the lesson text names)** or 14B, or their own, added by the Hugging Face address of one `.gguf` file (open models only, no split files). The steps, the disk and GPU memory checks and the RunPod list follow the choice; the Compare table names the model of each result.
+
+## Choosing the pod and the AMD tab
+
+On **Get set up**, **Which RunPod pod?** says what **Start a pod** rents: the cheapest single GPU that holds the model (default), or a pod the learner saved (GPU, how many, time limit, most to pay an hour). One that is not free or too dear is refused, never swapped. The NVIDIA tab offers only Local, SSH or RunPod. Looking up prices is free; **renting is the learner's press.**
+
+**AMD (Local or SSH)** is a tab with the same eight steps (A1 to A8), using llama.cpp's Vulkan build on a Linux computer with an AMD GPU.
+
 ## Record the walkthrough and the verification
 
 The **Walkthrough** page has two recording buttons, each pressed twice. **Record Walkthrough** records the introduction and Check my PC

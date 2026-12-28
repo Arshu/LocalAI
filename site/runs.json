@@ -932,6 +932,236 @@
       "codeZero": true
     }
   ],
+  "a1-meet-your-amd-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "lspci | grep -Ei 'vga|3d|display'",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a1-meet-your-amd-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "grep MemTotal /proc/meminfo\nfor c in /sys/class/drm/card*/device; do\n  if [ \"$(cat $c/vendor 2>/dev/null)\" = 0x1002 ]; then\n    echo \"GPU's own memory: $(( $(cat $c/mem_info_vram_total) / 1048576 )) MB, can borrow: $(( $(cat $c/mem_info_gtt_total) / 1048576 )) MB\"\n  fi\ndone",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a2-choose-and-get-the-right-llamacpp-build.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "mkdir -p \"$HOME/local-ai-learning/lab/module-0\"\ncd \"$HOME/local-ai-learning/lab/module-0\"\npwd",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a2-choose-and-get-the-right-llamacpp-build.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nFILE=llama-b12858-bin-ubuntu-vulkan-x64.tar.gz\n[ -f \"$FILE.done\" ] || { curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o \"$FILE\" \"https://github.com/ggml-org/llama.cpp/releases/download/b12858/$FILE\" && mkdir -p llama-vulkan && tar -xzf \"$FILE\" -C llama-vulkan --strip-components=1 && touch \"$FILE.done\" && rm \"$FILE\"; }\nls llama-vulkan/llama-cli",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": true,
+    "where": "amd"
+  },
+  "a3-check-that-llamacpp-sees-your-amd-gpu.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\n./llama-vulkan/llama-cli --version",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a3-check-that-llamacpp-sees-your-amd-gpu.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\n./llama-vulkan/llama-cli --list-devices",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "amd"
+  },
+  "a3-check-that-llamacpp-sees-your-amd-gpu.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\necho \"The AMD GPU is $DEV\"",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "amd"
+  },
+  "a4-get-a-model.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "df -h \"$HOME\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a4-get-a-model.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nif [ -f \"$MODEL\" ] && [ \"$(stat -c%s \"$MODEL\")\" -gt 4600000000 ]; then echo \"The model is already here: nothing to download.\"\nelse curl -L --fail --retry 3 --retry-all-errors -C - --progress-bar -o \"$MODEL\" \"https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"; fi\nls -lh \"$MODEL\"",
+    "requires": [],
+    "timeoutSec": 3600,
+    "long": true,
+    "where": "amd"
+  },
+  "a5-run-it-once.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\n./llama-vulkan/llama-cli -m \"$MODEL\" -dev \"$DEV\" -ngl 99 -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": false,
+    "where": "amd"
+  },
+  "a5-run-it-once.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\n( while true; do cat $(grep -l 0x1002 /sys/class/drm/card*/device/vendor | head -1 | xargs dirname)/gpu_busy_percent; sleep 1; done ) > gpu-load.txt &\nWATCH=$!\n./llama-vulkan/llama-cli -m \"$MODEL\" -dev \"$DEV\" -ngl 99 -st -n 120 -p \"In two sentences, what does a GPU do?\" > /dev/null 2>&1\nkill $WATCH\necho \"Peak GPU load: $(sort -n gpu-load.txt | tail -1) %\"",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": false,
+    "where": "amd"
+  },
+  "a5-run-it-once.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\n./llama-vulkan/llama-cli -m \"$MODEL\" -ngl 0 -dev none -st -n 120 -p \"In two sentences, what does a GPU do?\"",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": false,
+    "where": "amd"
+  },
+  "a6-measure-its-speed.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\n./llama-vulkan/llama-bench -m \"$MODEL\" -dev \"$DEV\" -ngl 99 -p 512 -n 128 -r 2 -o jsonl 2>/dev/null > results-amd-vulkan.jsonl\nwc -l results-amd-vulkan.jsonl",
+    "requires": [],
+    "timeoutSec": 1800,
+    "long": true,
+    "where": "amd"
+  },
+  "a6-measure-its-speed.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nsed -E 's/.*\"n_prompt\": *([0-9]+).*\"n_gen\": *([0-9]+).*\"avg_ts\": *([0-9.]+).*/\\1 \\2 \\3/' results-amd-vulkan.jsonl | awk '{ printf \"%s  %.1f\\n\", ($2 > 0 ? \"tg\" $2 : \"pp\" $1), $3 }'",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "a7-serve-it-to-other-programs.c1": {
+    "lesson": "module-0",
+    "where": "amd",
+    "background": true,
+    "name": "llama-server-amd",
+    "readyPort": 0,
+    "readyUrl": "http://127.0.0.1:8080/health",
+    "script": "cd \"$HOME/local-ai-learning/lab/module-0\"\nMODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"\nDEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')\n./llama-vulkan/llama-server -m \"$MODEL\" -dev \"$DEV\" -ngl 99 -c 8192 --host 127.0.0.1 --port 8080",
+    "requires": []
+  },
+  "a7-serve-it-to-other-programs.c2": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "curl -s http://127.0.0.1:8080/health; echo",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8080/health",
+        "say": "The server is not running yet. Start the previous step and wait until it says ready."
+      }
+    ],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "amd"
+  },
+  "a7-serve-it-to-other-programs.c3": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "curl -s http://127.0.0.1:8080/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\":\"local\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello in five words.\"}],\"max_tokens\":40}'; echo",
+    "requires": [
+      {
+        "url": "http://127.0.0.1:8080/health",
+        "say": "The server is not running yet. Start the step above first."
+      }
+    ],
+    "timeoutSec": 300,
+    "long": false,
+    "where": "amd"
+  },
+  "a8-stop-the-server.c1": {
+    "lesson": "module-0",
+    "session": 1,
+    "script": "sleep 2\nif pgrep -x llama-server > /dev/null; then echo \"A llama-server is still running.\"; else echo \"No llama-server is running: the memory is free.\"; fi",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "amd"
+  },
+  "__evidence:module-0:what-you-learned-4": [
+    {
+      "label": "you read the GPU name",
+      "block": "a1-meet-your-amd-gpu.c1",
+      "contains": [],
+      "codeZero": true
+    },
+    {
+      "label": "llama.cpp downloaded and unpacked",
+      "block": "a2-choose-and-get-the-right-llamacpp-build.c2",
+      "contains": [
+        "llama-cli"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "llama.cpp can see your GPU",
+      "block": "a3-check-that-llamacpp-sees-your-amd-gpu.c2",
+      "contains": [
+        "Vulkan"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model is on disk",
+      "block": "a4-get-a-model.c2",
+      "contains": [
+        ".gguf"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you saw how busy the GPU was",
+      "block": "a5-run-it-once.c2",
+      "contains": [
+        "Peak GPU load"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you measured pp512 and tg128",
+      "block": "a6-measure-its-speed.c2",
+      "contains": [
+        "pp512",
+        "tg128"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you called the server like a hosted API",
+      "block": "a7-serve-it-to-other-programs.c3",
+      "contains": [
+        "content"
+      ],
+      "codeZero": true
+    }
+  ],
   "c1-measure-the-nvidia-gpu-the-same-way.c1": {
     "lesson": "module-0",
     "session": 1,

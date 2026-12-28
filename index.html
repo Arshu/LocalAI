@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local AI Learning: run a language model on your own GPU</title>
-<meta name="description" content="A hands-on, self-paced learning path: run, benchmark and serve a language model with llama.cpp on your own NVIDIA (CUDA) or Intel (Vulkan) GPU, step by step. Free and open source (0BSD).">
+<meta name="description" content="A hands-on, self-paced learning path: run, benchmark and serve a language model with llama.cpp on an NVIDIA, Intel, AMD or Apple GPU, on your PC, over SSH or rented on RunPod, step by step. Free and open source (0BSD).">
 <link rel="canonical" href="https://localai.arshucs.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Local AI Learning: run a language model on your own GPU">
-<meta property="og:description" content="Run, benchmark and serve a language model with llama.cpp on your own NVIDIA or Intel GPU, step by step.">
+<meta property="og:description" content="Run, benchmark and serve a language model with llama.cpp on an NVIDIA, Intel, AMD or Apple GPU, step by step.">
 <meta property="og:url" content="https://localai.arshucs.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M11 6v3M16 6v3M21 6v3M11 23v3M16 23v3M21 23v3' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -70,14 +70,14 @@
 <body>
 <div role="note" style="max-width:52rem;margin:16px auto;padding:12px 16px;border:1px solid #d9a400;border-left-width:6px;border-radius:8px"><!-- disclaimer:start v=2 base=https://github.com/Arshu/LocalAI/blob/main/ -->
 <p><strong>Fully vibe engineered and verified.</strong> This software was written entirely with an AI coding assistant, Claude, and verified in two ways. <a href="https://launcher.arshucs.com/Verification/behaviour-report.html">Behaviour Verification</a> is the screen recordings made with the <a href="https://launcher.arshucs.com">C# Launcher</a>, listed in the Verification Index, and the tests that apply. <a href="https://launcher.arshucs.com/Verification/structure-report.html">Structure Verification</a> is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the <a href="https://launcher.arshucs.com/license.html">0BSD License</a>): use it at your own risk.</p>
-<p><strong>Verification index:</strong> <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">Verification/README.md</a> lists 32 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 13 min 29 s, the clips 11 min 47 s (GIF 52.9 MB, MP4 26.7 MB).</p>
+<p><strong>Verification index:</strong> <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">Verification/README.md</a> lists 59 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 32 min 51 s, the clips 23 min 8 s (GIF 87.5 MB, MP4 45.7 MB).</p>
 <p><strong>Working today, not perfect.</strong> Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the <a href="https://launcher.arshucs.com/Verification/verification-report.html">verification report</a>.</p>
 <p><strong>Contributing:</strong> code contributions are not accepted; see <a href="#contributing">Contributing</a>.</p>
 <!-- disclaimer:end --></div>
 <header class="wrap">
   <p class="kicker">Active Learning &middot; a skill for Arshu Launcher</p>
   <h1>Run a language model on your own GPU</h1>
-  <p class="lead">Learn to run a language model with <code>llama.cpp</code> on your own NVIDIA or Intel GPU, measure how fast it is, and serve it to other programs. Each step asks you to guess first, then shows you what really happens. With the skill, your AI assistant teaches it beside you and runs each step on your PC.</p>
+  <p class="lead">Learn to run a language model with <code>llama.cpp</code> on a GPU (NVIDIA, Intel, AMD or Apple), measure how fast it is, and serve it to other programs. Each step asks you to guess first, then shows you what really happens. With the skill, your AI assistant teaches it beside you and runs each step on your PC.</p>
   <div class="row">
     <a class="btn" href="site/index.html">Open the lessons</a>
     <a class="btn alt" href="#see-it-run">See it run</a>
@@ -92,7 +92,9 @@
     <div class="cards">
       <div class="card"><h3>Read online</h3><p>Open the lessons in any browser and follow along. You copy the commands yourself; nothing runs for you.</p></div>
       <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. The pages check your PC first, and every step gets a <strong>Run on this PC</strong> button.</p></div>
-      <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel will do. If you have both, the Compare part puts them head to head on the same model.</p></div>
+      <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel in your Windows PC will do. If you have both, the Compare part puts them head to head on the same model.</p></div>
+      <div class="card"><h3>Or another machine</h3><p>Run the same steps over SSH on a Linux NVIDIA or AMD computer or a Mac with an Apple chip, or the NVIDIA ones on a rented RunPod GPU, which costs money while the pod exists.</p></div>
+      <div class="card"><h3>Pick the model</h3><p>Qwen2.5 3B, 7B (the default) or 14B, or your own single <code>.gguf</code> file from Hugging Face.</p></div>
     </div>
   </section>
 
@@ -121,10 +123,20 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --n
     </table></div>
     <p class="note">The NVIDIA card reads a prompt about 76 times faster than the built-in Intel graphics, and writes about 12 times faster. On the NVIDIA card, CUDA and Vulkan write at the same speed; CUDA is about 12% quicker at reading. So the GPU you have matters far more than which back end you pick.</p>
     <p class="note">Your numbers will be different. The Compare tab builds this table from your own runs.</p>
+    <h3>On other machines, over SSH</h3>
+    <p class="note">The same speed test and model (Qwen2.5-7B-Instruct Q4_K_M), run from the lesson pages on 27 December 2026.</p>
+    <div class="tablewrap"><table class="results">
+      <thead><tr><th>GPU</th><th>Back end</th><th>Prompt (pp512)</th><th>Writing (tg128)</th></tr></thead>
+      <tbody>
+        <tr><td>NVIDIA RTX 3060</td><td>CUDA</td><td>2004</td><td>66.1</td></tr>
+        <tr><td>Apple M4</td><td>Metal</td><td>246</td><td>21.6</td></tr>
+        <tr><td>AMD Radeon (built into a Ryzen 9 9955HX)</td><td>Vulkan</td><td>42</td><td>5.0</td></tr>
+      </tbody>
+    </table></div>
     <h3>The steps</h3>
-    <p class="note">The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself. (12 s, 1.4 MB)</p>
+    <p class="note">The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself. (12 s, 1.5 MB)</p>
     <p><img src="assets/localai-start.gif" width="800" height="656" alt="A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0" style="display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)" loading="lazy"></p>
-    <p class="note">Every step is recorded in the <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">verification index</a>: 32 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 13 min 29 s, the clips 11 min 47 s (GIF 52.9 MB, MP4 26.7 MB).</p>
+    <p class="note">Every step is recorded in the <a href="https://github.com/Arshu/LocalAI/blob/main/Verification/README.md">verification index</a>: 59 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 32 min 51 s, the clips 23 min 8 s (GIF 87.5 MB, MP4 45.7 MB).</p>
   </section>
 
   <section>
@@ -154,7 +166,7 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --n
 </section>
 <footer class="wrap">
   <p>By Sridharan Srinivasan. 0BSD licensed. The outline follows the <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026">Intel SG AI Workshop 2026</a> by Chan, Malcolm Hao Xian; all lesson text is original.</p>
-  <p>An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation.</p>
+  <p>An independent personal learning project, not affiliated with or endorsed by NVIDIA, Intel, AMD, Apple or RunPod. Their names and marks, including CUDA, belong to their owners.</p>
 </footer>
 </body>
 </html>

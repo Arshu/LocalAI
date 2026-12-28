@@ -3,6 +3,7 @@
   const H = window.__HELPER, box = document.getElementById('la-rec');
   if (!H || !box) return;
   box.hidden = false;
+  box.querySelector('.la-results').href = 'results/README.md';   // the helper serves it; the published pages have no such file
   const off = document.querySelector('.walkoffline'); if (off) off.hidden = true;
   const b = box.querySelector('#la-record'), line = box.querySelector('.rec-line'), list = box.querySelector('.rec-tabs');
   const head = { 'x-helper-token': H.token, 'content-type': 'application/json' };

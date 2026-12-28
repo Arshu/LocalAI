@@ -93,3 +93,109 @@
   document.addEventListener('isw:setup', load);
   load();
 })();
+
+// The model, on the same page.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('model');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.modellist'), state = box.querySelector('.modelstate'), form = box.querySelector('.modeladd');
+  const call = async (body) => (await fetch('/api/model', { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate modelstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, doing, done) => {
+    say(doing);
+    const r = await call(body);
+    if (r.error) { say(r.error, 'bad'); show(await call()); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const show = (v) => {
+    list.textContent = '';
+    for (const m of v.models) {
+      const row = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+      row.className = 'row-opt'; input.type = 'radio'; input.name = 'model'; input.value = m.id; input.checked = m.id === v.chosen;
+      name.className = 'name'; name.textContent = m.name; desc.className = 'desc'; desc.textContent = (m.bytes / 1e9).toFixed(1) + ' GB, a ' + m.gpuGb + ' GB GPU. ' + m.about;
+      input.addEventListener('change', () => send({ id: m.id }, 'Saving, and checking your saved places again...', 'The steps now use ' + m.name + '.'));
+      row.append(input, name, desc);
+      if (m.own) {
+        const side = document.createElement('span'), rm = document.createElement('button');
+        side.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+        rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: m.id }, 'Removing...', 'Removed from the list. A downloaded file stays until Reset Cache.'); });
+        side.append(rm); row.append(side);
+      }
+      list.append(row);
+    }
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await send({ add: form.elements.url.value }, 'Asking Hugging Face for its size...', 'Added. Pick it in the list to use it.')) form.reset();
+  });
+  call().then(show);
+})();
+
+// Which pod Start a pod rents, on the same page. Looking at GPUs and prices is free; nothing here rents.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('pods');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.podlist'), form = box.querySelector('.podadd'), state = box.querySelector('.podsstate'), gpu = form.elements.gpu;
+  const call = async (p, body) => (await fetch(p, { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate podsstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, done) => {
+    const r = await call('/api/pods', body);
+    if (r.error) { say(r.error, 'bad'); show(await call('/api/pods')); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const row = (id, title, text, chosen, extra) => {
+    const el = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+    el.className = 'row-opt'; input.type = 'radio'; input.name = 'podchoice'; input.value = id; input.checked = id === chosen;
+    name.className = 'name'; name.textContent = title; desc.className = 'desc'; desc.textContent = text;
+    input.addEventListener('change', () => send({ id }, 'Start a pod will rent: ' + title + '.'));
+    el.append(input, name, desc);
+    if (extra) el.append(extra);
+    list.append(el);
+  };
+  const show = (v) => {
+    list.textContent = '';
+    const side = document.createElement('span'), minutes = document.createElement('select');
+    side.className = 'side-act'; minutes.setAttribute('aria-label', 'Remove it after');
+    for (const [n, t] of [[30, '30 minutes'], [60, '60 minutes'], [120, '2 hours']]) { const o = document.createElement('option'); o.value = n; o.textContent = t; o.selected = n === v.minutes; minutes.append(o); }
+    minutes.addEventListener('change', () => send({ minutes: Number(minutes.value) }, 'Saved.'));
+    side.append(minutes);
+    row('auto', 'Cheapest that fits', 'The lowest priced single GPU that holds the chosen model. Removed after:', v.chosen, side);
+    for (const p of v.own) {
+      const act = document.createElement('span'), rm = document.createElement('button');
+      act.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+      rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: p.id }, 'Removed from the list.'); });
+      act.append(rm);
+      row(p.id, p.name, (p.count > 1 ? p.count + ' x ' : '') + p.gpuName + ', removed after ' + p.minutes + ' minutes, at most $' + p.maxPerHr.toFixed(2) + ' an hour.', v.chosen, act);
+    }
+  };
+  let offers = [];
+  const price = () => {
+    const o = offers.find((x) => x.id === gpu.value);
+    if (o) form.elements.maxPerHr.value = (o.perHr * Number(form.elements.count.value)).toFixed(2);
+  };
+  const load = async () => {
+    const r = await call('/api/runpod/offers', {});
+    gpu.textContent = '';
+    offers = r.offers || [];
+    for (const o of offers) { const el = document.createElement('option'); el.value = o.id; el.textContent = o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); gpu.append(el); }
+    if (!offers.length) { const el = document.createElement('option'); el.value = ''; el.textContent = r.error || 'No GPU is free right now'; gpu.append(el); }
+    gpu.disabled = !offers.length;
+    price();
+  };
+  gpu.addEventListener('change', price);
+  form.elements.count.addEventListener('change', price);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = form.elements, o = offers.find((x) => x.id === gpu.value);
+    const add = { name: f.name.value, gpu: gpu.value, gpuName: o ? o.name : '', count: Number(f.count.value), minutes: Number(f.minutes.value), maxPerHr: Number(f.maxPerHr.value) };
+    if (await send({ add }, 'Added. Pick it in the list to use it.')) f.name.value = '';
+  });
+  call('/api/pods').then(show);
+  load();
+  // a key added above fills the GPU list
+  document.addEventListener('isw:setup', load);
+})();

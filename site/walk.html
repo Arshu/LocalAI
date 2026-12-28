@@ -194,7 +194,7 @@ body.menu .ui h2.ui-title{margin:0}
 <div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button></div>
 <p class="ui-sub">Plays the lesson steps of the tabs you tick, checks each one and records it. No assistant tokens. Keep the browser window in view while it runs.</p>
 <span class="ui-label">Tabs to walk through</span><div class="rows rec-tabs"></div>
-<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt la-results" href="#" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
 <p class="rec-line" role="status"></p></div>
 <p class="ui-foot"><a href="setup.html">Get set up</a> saves computers and the RunPod key. <a href="start.html">Check my PC</a> finds this PC's GPUs.</p></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
@@ -264,6 +264,7 @@ pollBg(); setInterval(pollBg, 3000);
   const H = window.__HELPER, box = document.getElementById('la-rec');
   if (!H || !box) return;
   box.hidden = false;
+  box.querySelector('.la-results').href = 'results/README.md';   // the helper serves it; the published pages have no such file
   const off = document.querySelector('.walkoffline'); if (off) off.hidden = true;
   const b = box.querySelector('#la-record'), line = box.querySelector('.rec-line'), list = box.querySelector('.rec-tabs');
   const head = { 'x-helper-token': H.token, 'content-type': 'application/json' };

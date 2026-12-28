@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A hands-on learning path for running, benchmarking and serving language models on your own NVIDIA or Intel GPU, as a skill for the Arshu Launcher.",
+  "description": "A hands-on learning path for running, benchmarking and serving language models on NVIDIA, Intel, AMD or Apple GPUs, as a skill for the Arshu Launcher.",
   "scripts": {
     "build": "node build/build.mjs",
     "verify": "node build/build.mjs --verify",

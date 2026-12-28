@@ -190,12 +190,35 @@ body.menu .ui h2.ui-title{margin:0}
 <section id="canrun" class="ui" hidden><h2 class="ui-title">What you can run</h2>
 <p class="ui-sub">Follows what is saved below and what Check my PC found. It switches the lesson tabs and the walkthrough on and off.</p>
 <ul class="rows canrun" style="margin-top:14px"></ul></section>
+<section id="model" class="ui" hidden>
+<h2 class="ui-title">Which model?</h2>
+<p class="ui-sub">Used by every speed step and server, on every tab. The first three are Qwen2.5 Instruct, compressed to Q4_K_M, so their results compare fairly; you can add your own for a bigger GPU. A model is downloaded the first time a step needs it.</p>
+<div class="rows modellist" style="margin-top:14px"></div>
+<form class="modeladd" autocomplete="off"><div class="fields"><label class="field">Add your own: the Hugging Face address of a .gguf file<input type="text" name="url" spellcheck="false" placeholder="https://huggingface.co/owner/repository/resolve/main/model.gguf"><small>One open model in one file. It runs with the same commands, so it has to be a chat model that llama.cpp supports.</small></label></div>
+<div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
+<p class="macstate modelstate" role="status"></p>
+</section>
 <section id="runpod" class="ui" hidden>
 <h2 class="ui-title">RunPod (optional)</h2>
 <p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
 <p class="macstate rpstate" role="status"></p>
 <form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
 <div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
+<section id="pods" class="ui" hidden>
+<h2 class="ui-title">Which RunPod pod?</h2>
+<p class="ui-sub">What Start a pod on the NVIDIA tab rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<div class="rows podlist" style="margin-top:14px"></div>
+<form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
+<div class="fields">
+<label class="field w4">Name<input type="text" name="name" maxlength="40" spellcheck="false" placeholder="Big one"></label>
+<label class="field w6">GPU, memory and price an hour<select name="gpu" disabled><option value="">Needs a RunPod key</option></select></label>
+<label class="field w3">How many<select name="count"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<label class="field w3">Remove it after<select name="minutes"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
+<label class="field w4">Most to pay an hour, $<input type="number" name="maxPerHr" min="0.05" max="200" step="0.01"></label>
+</div>
+<div class="actions"><button type="submit" class="btn alt">Add the pod</button></div></form>
+<p class="macstate podsstate" role="status"></p>
 </section>
 <section id="ssh" class="ui" hidden>
 <h2 class="ui-title">Computers over SSH</h2>
@@ -221,7 +244,7 @@ body.menu .ui h2.ui-title{margin:0}
 </form></section>
 
 <h2>1. Check your preparation</h2>
-<ul><li><strong>One supported GPU for Module 0: NVIDIA or Intel.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. If you have both, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+<ul><li><strong>One supported GPU for Module 0.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. The GPU can also be in another machine: a Linux NVIDIA or AMD computer or a Mac with an Apple chip over SSH, or a rented RunPod pod, which costs money while it exists. If your PC has both NVIDIA and Intel, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
 <p>The workshop skill checks most of this for you in step 4 and tells you what to fix.</p>
 
 <h2>2. Get the launcher</h2>
@@ -395,5 +418,111 @@ pollBg(); setInterval(pollBg, 3000);
   };
   document.addEventListener('isw:setup', load);
   load();
+})();
+
+// The model, on the same page.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('model');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.modellist'), state = box.querySelector('.modelstate'), form = box.querySelector('.modeladd');
+  const call = async (body) => (await fetch('/api/model', { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate modelstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, doing, done) => {
+    say(doing);
+    const r = await call(body);
+    if (r.error) { say(r.error, 'bad'); show(await call()); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const show = (v) => {
+    list.textContent = '';
+    for (const m of v.models) {
+      const row = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+      row.className = 'row-opt'; input.type = 'radio'; input.name = 'model'; input.value = m.id; input.checked = m.id === v.chosen;
+      name.className = 'name'; name.textContent = m.name; desc.className = 'desc'; desc.textContent = (m.bytes / 1e9).toFixed(1) + ' GB, a ' + m.gpuGb + ' GB GPU. ' + m.about;
+      input.addEventListener('change', () => send({ id: m.id }, 'Saving, and checking your saved places again...', 'The steps now use ' + m.name + '.'));
+      row.append(input, name, desc);
+      if (m.own) {
+        const side = document.createElement('span'), rm = document.createElement('button');
+        side.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+        rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: m.id }, 'Removing...', 'Removed from the list. A downloaded file stays until Reset Cache.'); });
+        side.append(rm); row.append(side);
+      }
+      list.append(row);
+    }
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await send({ add: form.elements.url.value }, 'Asking Hugging Face for its size...', 'Added. Pick it in the list to use it.')) form.reset();
+  });
+  call().then(show);
+})();
+
+// Which pod Start a pod rents, on the same page. Looking at GPUs and prices is free; nothing here rents.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('pods');
+  if (!H || !box) return;
+  box.hidden = false;
+  const list = box.querySelector('.podlist'), form = box.querySelector('.podadd'), state = box.querySelector('.podsstate'), gpu = form.elements.gpu;
+  const call = async (p, body) => (await fetch(p, { method: body ? 'POST' : 'GET', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+  const say = (text, cls) => { state.className = 'macstate podsstate ' + (cls || ''); state.textContent = text; };
+  const send = async (body, done) => {
+    const r = await call('/api/pods', body);
+    if (r.error) { say(r.error, 'bad'); show(await call('/api/pods')); return false; }
+    show(r); say(done, 'good');
+    return true;
+  };
+  const row = (id, title, text, chosen, extra) => {
+    const el = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span'), desc = document.createElement('span');
+    el.className = 'row-opt'; input.type = 'radio'; input.name = 'podchoice'; input.value = id; input.checked = id === chosen;
+    name.className = 'name'; name.textContent = title; desc.className = 'desc'; desc.textContent = text;
+    input.addEventListener('change', () => send({ id }, 'Start a pod will rent: ' + title + '.'));
+    el.append(input, name, desc);
+    if (extra) el.append(extra);
+    list.append(el);
+  };
+  const show = (v) => {
+    list.textContent = '';
+    const side = document.createElement('span'), minutes = document.createElement('select');
+    side.className = 'side-act'; minutes.setAttribute('aria-label', 'Remove it after');
+    for (const [n, t] of [[30, '30 minutes'], [60, '60 minutes'], [120, '2 hours']]) { const o = document.createElement('option'); o.value = n; o.textContent = t; o.selected = n === v.minutes; minutes.append(o); }
+    minutes.addEventListener('change', () => send({ minutes: Number(minutes.value) }, 'Saved.'));
+    side.append(minutes);
+    row('auto', 'Cheapest that fits', 'The lowest priced single GPU that holds the chosen model. Removed after:', v.chosen, side);
+    for (const p of v.own) {
+      const act = document.createElement('span'), rm = document.createElement('button');
+      act.className = 'side-act'; rm.type = 'button'; rm.className = 'quiet'; rm.textContent = 'Remove';
+      rm.addEventListener('click', (e) => { e.preventDefault(); send({ remove: p.id }, 'Removed from the list.'); });
+      act.append(rm);
+      row(p.id, p.name, (p.count > 1 ? p.count + ' x ' : '') + p.gpuName + ', removed after ' + p.minutes + ' minutes, at most $' + p.maxPerHr.toFixed(2) + ' an hour.', v.chosen, act);
+    }
+  };
+  let offers = [];
+  const price = () => {
+    const o = offers.find((x) => x.id === gpu.value);
+    if (o) form.elements.maxPerHr.value = (o.perHr * Number(form.elements.count.value)).toFixed(2);
+  };
+  const load = async () => {
+    const r = await call('/api/runpod/offers', {});
+    gpu.textContent = '';
+    offers = r.offers || [];
+    for (const o of offers) { const el = document.createElement('option'); el.value = o.id; el.textContent = o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); gpu.append(el); }
+    if (!offers.length) { const el = document.createElement('option'); el.value = ''; el.textContent = r.error || 'No GPU is free right now'; gpu.append(el); }
+    gpu.disabled = !offers.length;
+    price();
+  };
+  gpu.addEventListener('change', price);
+  form.elements.count.addEventListener('change', price);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = form.elements, o = offers.find((x) => x.id === gpu.value);
+    const add = { name: f.name.value, gpu: gpu.value, gpuName: o ? o.name : '', count: Number(f.count.value), minutes: Number(f.minutes.value), maxPerHr: Number(f.maxPerHr.value) };
+    if (await send({ add }, 'Added. Pick it in the list to use it.')) f.name.value = '';
+  });
+  call('/api/pods').then(show);
+  load();
+  // a key added above fills the GPU list
+  document.addEventListener('isw:setup', load);
 })();
 </script></body></html>

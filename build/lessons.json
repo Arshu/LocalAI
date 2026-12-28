@@ -12,11 +12,11 @@
   "lessons": [
     {
       "id": "module-0",
-      "title": "Module 0: Local inference on your GPU (NVIDIA, Intel and Mac)",
+      "title": "Module 0: Local inference on your GPU (NVIDIA, Intel, AMD and Mac)",
       "short": "Meet your GPU",
       "file": "00-local-inference.md",
       "enhance": "../enhance/module-0.json",
-      "runsOn": "your PC with an NVIDIA or Intel GPU, or a Mac (also over SSH)",
+      "runsOn": "your PC with an NVIDIA or Intel GPU, a Mac (also over SSH), or a Linux computer with an AMD GPU",
       "minutes": 30,
       "minutesNote": "mostly downloading",
       "needs": [

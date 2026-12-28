@@ -2,8 +2,7 @@
 // computer when it runs Linux, on a computer saved for SSH, or on a rented RunPod pod.
 import path from 'node:path';
 import { MacTarget } from './mac.mjs';
-
-const MODEL = '$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf';
+import { chosenModel } from './models.mjs';
 
 export class NvTarget extends MacTarget {
   constructor(localDir, book, pod) { super(localDir, book); this.file = path.join(localDir, 'nvidia.json'); this.pod = pod; }
@@ -36,12 +35,14 @@ export class NvTarget extends MacTarget {
     const notes = [], problems = [];
     if (mode === 'local' && process.platform === 'win32') notes.push('The Windows steps run on this PC.');
     else {
+      const model = chosenModel(this.dir);
       const r = await this.once([
         'echo "os=$(uname -s)"; echo "arch=$(uname -m)"',
         'echo "gpu=$(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null | head -1)"',
+        'echo "gpumib=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | awk \'{s+=$1} END {print s}\')"',
         'echo "cuda=$(nvidia-smi 2>/dev/null | grep -o \'CUDA[^:]*Version: *[0-9.]*\' | grep -o \'[0-9.]*$\')"',
         'echo "freekb=$(df -k "$HOME" | awk \'NR==2 {print $4}\')"',
-        `echo "model=$(stat -c%s "${MODEL}" 2>/dev/null || echo 0)"`,
+        `echo "model=$(stat -c%s "$HOME/local-ai-learning/lab/module-0/${model.file}" 2>/dev/null || echo 0)"`,
         'echo "glibc=$(ldd --version 2>/dev/null | head -1 | grep -o \'[0-9.]*$\')"',
         'for t in curl tar; do command -v $t > /dev/null || echo "missing=$t"; done',
       ].join('\n'), { cfg, timeoutMs: 30000 });
@@ -51,10 +52,12 @@ export class NvTarget extends MacTarget {
       else if (f.arch !== 'x86_64') problems.push(`That computer is ${f.arch}. The lesson uses the x86_64 build.`);
       else if (!f.gpu) problems.push('No NVIDIA GPU or driver was found there (nvidia-smi gives nothing).');
       else {
-        const free = Number(f.freekb || 0) / 2 ** 20, haveModel = Number(f.model) > 4.6e9;
+        const free = Number(f.freekb || 0) / 2 ** 20, haveModel = Number(f.model) >= model.bytes;
+        const need = Math.ceil(model.gib + 3.5), gpuMiB = Number(f.gpumib || 0);   // all the GPUs: llama.cpp splits a model over them
+        if (gpuMiB && gpuMiB < model.gpuGb * 1000) problems.push(`${model.name} needs a ${model.gpuGb} GB GPU: choose a smaller model on Get set up.`);
         notes.push(`${f.gpu}, CUDA ${f.cuda || 'unknown'}, ${free.toFixed(1)} GB free${haveModel ? ', the model is already there' : ''}.`);
         if (f.cuda && parseFloat(f.cuda) < 12.8) problems.push(`The driver supports CUDA ${f.cuda}. The Linux build needs 12.8 or newer: update the driver.`);
-        if (!haveModel && free < 8) problems.push(`Only ${free.toFixed(1)} GB is free and the model and llama.cpp need about 8 GB.`);
+        if (!haveModel && free < need) problems.push(`Only ${free.toFixed(1)} GB is free and the model and llama.cpp need about ${need} GB.`);
         if (f.glibc && parseFloat(f.glibc) < 2.38) problems.push(`The system is too old for the build (glibc ${f.glibc}): it needs Ubuntu 24.04 or newer, or an equivalent.`);
         if (f.missing) problems.push(`${f.missing} was not found there.`);
       }

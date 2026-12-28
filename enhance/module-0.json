@@ -586,6 +586,141 @@
       "where": "nv",
       "timeoutSec": 60,
       "stopFirst": "llama-server-nv"
+    },
+    "a1-meet-your-amd-gpu.c1": {
+      "where": "amd",
+      "timeoutSec": 60
+    },
+    "a1-meet-your-amd-gpu.c2": {
+      "where": "amd",
+      "timeoutSec": 60
+    },
+    "a2-choose-and-get-the-right-llamacpp-build.c1": {
+      "where": "amd",
+      "timeoutSec": 60
+    },
+    "a2-choose-and-get-the-right-llamacpp-build.c2": {
+      "where": "amd",
+      "timeoutSec": 900,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "long": true
+    },
+    "a3-check-that-llamacpp-sees-your-amd-gpu.c1": {
+      "where": "amd",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "a3-check-that-llamacpp-sees-your-amd-gpu.c2": {
+      "where": "amd",
+      "timeoutSec": 120,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "a3-check-that-llamacpp-sees-your-amd-gpu.c3": {
+      "where": "amd",
+      "timeoutSec": 120,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "a4-get-a-model.c1": {
+      "where": "amd",
+      "timeoutSec": 60
+    },
+    "a4-get-a-model.c2": {
+      "where": "amd",
+      "timeoutSec": 3600,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ],
+      "long": true,
+      "note": "4.7 GB the first time."
+    },
+    "a5-run-it-once.c1": {
+      "where": "amd",
+      "timeoutSec": 900,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')"
+      ]
+    },
+    "a5-run-it-once.c2": {
+      "where": "amd",
+      "timeoutSec": 900,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')"
+      ]
+    },
+    "a5-run-it-once.c3": {
+      "where": "amd",
+      "timeoutSec": 900,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')"
+      ]
+    },
+    "a6-measure-its-speed.c1": {
+      "where": "amd",
+      "timeoutSec": 1800,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')"
+      ],
+      "long": true
+    },
+    "a6-measure-its-speed.c2": {
+      "where": "amd",
+      "timeoutSec": 60,
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\""
+      ]
+    },
+    "a7-serve-it-to-other-programs.c1": {
+      "where": "amd",
+      "background": true,
+      "name": "llama-server-amd",
+      "readyUrl": "http://127.0.0.1:8080/health",
+      "prefix": [
+        "cd \"$HOME/local-ai-learning/lab/module-0\"",
+        "MODEL=\"$HOME/local-ai-learning/lab/module-0/Qwen2.5-7B-Instruct-Q4_K_M.gguf\"",
+        "DEV=$(./llama-vulkan/llama-cli --list-devices 2>&1 | grep -E 'Vulkan[0-9]+:.*(AMD|Radeon)' | head -1 | grep -oE 'Vulkan[0-9]+')"
+      ],
+      "note": "Starts the server on that computer and leaves it running. Press Stop when you are done."
+    },
+    "a7-serve-it-to-other-programs.c2": {
+      "where": "amd",
+      "timeoutSec": 30,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the previous step and wait until it says ready."
+        }
+      ]
+    },
+    "a7-serve-it-to-other-programs.c3": {
+      "where": "amd",
+      "timeoutSec": 300,
+      "requires": [
+        {
+          "url": "http://127.0.0.1:8080/health",
+          "say": "The server is not running yet. Start the step above first."
+        }
+      ]
+    },
+    "a8-stop-the-server.c1": {
+      "where": "amd",
+      "timeoutSec": 60,
+      "stopFirst": "llama-server-amd"
     }
   },
   "sections": {
@@ -654,7 +789,7 @@
           "why": "The file is smaller than a finished model, so the command downloads again, and curl continues from the bytes already saved."
         }
       ],
-      "sourceHash": "c73e24880cdb"
+      "sourceHash": "1aeda0c3747b"
     },
     "1-meet-your-gpu": {
       "predict": {
@@ -1698,6 +1833,235 @@
       ],
       "explain": "Seven ticks are your proof that the build, the model and the server all work on that machine.",
       "sourceHash": "975493a29806"
+    },
+    "a1-meet-your-amd-gpu": {
+      "predict": {
+        "q": "Does a GPU built into the processor have memory of its own?",
+        "expect": "A little. It borrows most of what it needs from the computer."
+      },
+      "explain": "The same memory serves the processor and a built-in GPU, so the GPU gains no faster memory.",
+      "checks": [
+        {
+          "q": "What do you install to use the AMD GPU with Vulkan on Ubuntu desktop?",
+          "choices": [
+            "A driver from AMD",
+            "Usually nothing: the driver comes with Linux",
+            "CUDA",
+            "A new kernel"
+          ],
+          "answer": 1,
+          "why": "The amdgpu driver is part of Linux, and Mesa provides Vulkan."
+        }
+      ],
+      "sourceHash": "778fae9fd025"
+    },
+    "a2-choose-and-get-the-right-llamacpp-build": {
+      "predict": {
+        "q": "Is there a CUDA build for an AMD GPU?",
+        "expect": "No: CUDA is NVIDIA only."
+      },
+      "explain": "Vulkan is a common language for GPUs of different makers, so one build serves many.",
+      "checks": [
+        {
+          "q": "Why does this module use Vulkan and not ROCm?",
+          "choices": [
+            "ROCm is not free",
+            "Vulkan works on any recent AMD GPU, ROCm only on some",
+            "Vulkan is always faster",
+            "ROCm needs Windows"
+          ],
+          "answer": 1,
+          "why": "ROCm supports a list of GPUs; Vulkan needs only the graphics driver."
+        }
+      ],
+      "sourceHash": "442601846d7a"
+    },
+    "a3-check-that-llamacpp-sees-your-amd-gpu": {
+      "predict": {
+        "q": "What will the device be called?",
+        "expect": "Vulkan0, followed by the GPU name."
+      },
+      "explain": "Vulkan numbers the GPUs it finds, so the steps pick yours by name.",
+      "checks": [
+        {
+          "q": "Why pick the device by name?",
+          "choices": [
+            "It is faster",
+            "A computer can have several GPUs, and their numbers can differ",
+            "The name is shorter",
+            "It saves memory"
+          ],
+          "answer": 1,
+          "why": "The number depends on the computer; the name says which GPU it is."
+        }
+      ],
+      "sourceHash": "47631dcf5d7d"
+    },
+    "a4-get-a-model": {
+      "predict": {
+        "q": "Is this the same model file the other tabs use?",
+        "expect": "Yes."
+      },
+      "explain": "The same file is what lets you set the numbers side by side.",
+      "checks": [
+        {
+          "q": "The download stopped half way. What happens when you run the step again?",
+          "choices": [
+            "It starts over",
+            "It continues where it stopped",
+            "It fails",
+            "It deletes the file"
+          ],
+          "answer": 1,
+          "why": "`-C -` tells curl to continue."
+        }
+      ],
+      "sourceHash": "5395c90c6012"
+    },
+    "a5-run-it-once": {
+      "predict": {
+        "q": "Will a small built-in GPU beat the processor?",
+        "expect": "Perhaps not. Measure it."
+      },
+      "explain": "Using a GPU does not by itself make a model fast: a small one shares slow memory and has few compute units.",
+      "checks": [
+        {
+          "q": "Which option keeps the work off the GPU?",
+          "choices": [
+            "-ngl 0 -dev none",
+            "-st",
+            "-n 120",
+            "-c 8192"
+          ],
+          "answer": 0,
+          "why": "No layers on the GPU and no device: the processor does it all."
+        }
+      ],
+      "sourceHash": "7673a1764b61"
+    },
+    "a6-measure-its-speed": {
+      "predict": {
+        "q": "Which number will be higher, pp512 or tg128?",
+        "expect": "pp512: reading a prompt is done in batches."
+      },
+      "explain": "Keep these numbers: the Compare tab lists them beside your other GPUs.",
+      "checks": [
+        {
+          "q": "What does tg128 measure?",
+          "choices": [
+            "Reading 128 tokens",
+            "Writing 128 tokens",
+            "Loading the model",
+            "Free memory"
+          ],
+          "answer": 1,
+          "why": "tg is text generation."
+        }
+      ],
+      "sourceHash": "392cb420a47d"
+    },
+    "a7-serve-it-to-other-programs": {
+      "predict": {
+        "q": "Can another computer on your network reach this server?",
+        "expect": "No: it listens on 127.0.0.1 only."
+      },
+      "explain": "The server speaks the same API as hosted models.",
+      "checks": [
+        {
+          "q": "Who can reach a server on 127.0.0.1?",
+          "choices": [
+            "Anyone",
+            "Only programs on that computer",
+            "Only the local network",
+            "Only the browser"
+          ],
+          "answer": 1,
+          "why": "127.0.0.1 is the computer itself."
+        }
+      ],
+      "sourceHash": "6582a7ce3df1"
+    },
+    "a8-stop-the-server": {
+      "predict": {
+        "q": "What should the check say after stopping?",
+        "expect": "That no server is running."
+      },
+      "explain": "A running server holds the model in memory until it stops.",
+      "checks": [
+        {
+          "q": "What frees the memory?",
+          "choices": [
+            "Closing the browser tab",
+            "Stopping the server",
+            "Deleting the model",
+            "Waiting"
+          ],
+          "answer": 1,
+          "why": "Stopping the program releases it."
+        }
+      ],
+      "sourceHash": "b9ca1229b070"
+    },
+    "what-you-learned-4": {
+      "evidence": [
+        {
+          "label": "you read the GPU name",
+          "block": "a1-meet-your-amd-gpu.c1",
+          "contains": [],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp downloaded and unpacked",
+          "block": "a2-choose-and-get-the-right-llamacpp-build.c2",
+          "contains": [
+            "llama-cli"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "llama.cpp can see your GPU",
+          "block": "a3-check-that-llamacpp-sees-your-amd-gpu.c2",
+          "contains": [
+            "Vulkan"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is on disk",
+          "block": "a4-get-a-model.c2",
+          "contains": [
+            ".gguf"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you saw how busy the GPU was",
+          "block": "a5-run-it-once.c2",
+          "contains": [
+            "Peak GPU load"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured pp512 and tg128",
+          "block": "a6-measure-its-speed.c2",
+          "contains": [
+            "pp512",
+            "tg128"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called the server like a hosted API",
+          "block": "a7-serve-it-to-other-programs.c3",
+          "contains": [
+            "content"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "Seven ticks are your proof that the build, the model and the server all work on the AMD GPU.",
+      "sourceHash": "5b5b1e4b8de6"
     }
   },
   "recap": {
@@ -1834,6 +2198,24 @@
         "what-you-learned-2"
       ],
       "hint": "The Mac tab has the same eight steps. It runs on the Mac you choose below and needs nothing from the Common tab or your PC's GPU."
+    },
+    {
+      "id": "amd",
+      "title": "AMD (Local or SSH)",
+      "vendor": true,
+      "target": "amd",
+      "sections": [
+        "a1-meet-your-amd-gpu",
+        "a2-choose-and-get-the-right-llamacpp-build",
+        "a3-check-that-llamacpp-sees-your-amd-gpu",
+        "a4-get-a-model",
+        "a5-run-it-once",
+        "a6-measure-its-speed",
+        "a7-serve-it-to-other-programs",
+        "a8-stop-the-server",
+        "what-you-learned-4"
+      ],
+      "hint": "The AMD tab has the same eight steps. It runs on the Linux computer you choose below and needs nothing from the Common tab or your PC's GPU."
     },
     {
       "id": "compare",

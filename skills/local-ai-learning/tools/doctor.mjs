@@ -61,7 +61,7 @@ function findBrowser() {
 }
 
 /** @returns {Promise<{when:string, workspace:string, lab:string, checks:object[], lessons:Record<string,{ok:boolean,blockedBy:string[]}>, summary:{ok:number,warn:number,fail:number}}>} */
-export async function runDoctor({ workspace }) {
+export async function runDoctor({ workspace, model }) {
   const lab = path.join(workspace, 'lab');
   const checks = [];
   const add = (c) => checks.push({ status: 'ok', blocks: [], fix: '', ...c });
@@ -148,9 +148,10 @@ export async function runDoctor({ workspace }) {
     fs.mkdirSync(workspace, { recursive: true });
     const st = fs.statfsSync(workspace);
     const free = (st.bavail * st.bsize) / 2 ** 30;
-    add({ id: 'disk', label: 'Free disk space for the lab folder', detail: `${free.toFixed(1)} GB free on the drive of ${lab} (Module 0 needs about 6 GB)`,
-      status: free >= 8 ? 'ok' : (free >= 6 ? 'warn' : 'fail'), blocks: free >= 6 ? [] : LOCAL_LESSONS,
-      fix: free >= 8 ? '' : 'Module 0 downloads about 5 GB (the model) plus the llama.cpp program, so it needs about 6 GB, and a little more is comfortable. Free up space, or move this workspace folder to a bigger drive.' });
+    const need = model ? Math.ceil(model.gib + 1.5) : 6;
+    add({ id: 'disk', label: 'Free disk space for the lab folder', detail: `${free.toFixed(1)} GB free on the drive of ${lab} (Module 0 needs about ${need} GB)`,
+      status: free >= need + 2 ? 'ok' : (free >= need ? 'warn' : 'fail'), blocks: free >= need ? [] : LOCAL_LESSONS,
+      fix: free >= need + 2 ? '' : `Module 0 downloads the model and the llama.cpp program, so it needs about ${need} GB, and a little more is comfortable. Free up space, choose a smaller model on Get set up, or move this workspace folder to a bigger drive.` });
   } catch (e) {
     add({ id: 'disk', label: 'Free disk space for the lab folder', status: 'warn', detail: `Could not read free space (${e.message}).`, fix: 'Make sure you have at least 8 GB free on this drive (Module 0 needs about 6 GB).' });
   }

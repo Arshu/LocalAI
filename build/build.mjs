@@ -191,14 +191,14 @@ function runbarHtml(id, text, ctx) {
 
 /** A Stop button for a program an earlier step started (stopFirst: its name), shown above the step's code block. */
 function stopbarMarkup(name) {
-  return `<div class="runbar bgbar stoponly"${/-mac$/.test(name) ? ' data-where="mac"' : /-nv$/.test(name) ? ' data-where="nv"' : ''} data-name="${esc(name)}">
+  return `<div class="runbar bgbar stoponly"${/-(mac|nv|amd)$/.test(name) ? ` data-where="${/[a-z]+$/.exec(name)[0]}"` : ''} data-name="${esc(name)}">
 <button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><span class="bgstate runnote"></span></div>`;
 }
 
 /** A program the step starts and leaves running (a server): Start and Stop buttons, its state and the tail of its log. */
 function bgbarMarkup(id, script, cfg, note) {
   return `<div class="runbar bgbar"${cfg.where ? ` data-where="${cfg.where}"` : ''} data-bg="${esc(id)}" data-name="${esc(cfg.name || id)}" data-port="${cfg.readyPort || ''}">
-<button type="button" class="btn bgstart" hidden>${cfg.where === 'mac' ? 'Start it on the Mac' : cfg.where === 'nv' ? 'Start it there' : 'Start it on this PC'}</button><button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="bgstate runnote"></span>${note}
+<button type="button" class="btn bgstart" hidden>${cfg.where === 'mac' ? 'Start it on the Mac' : cfg.where === 'nv' || cfg.where === 'amd' ? 'Start it there' : 'Start it on this PC'}</button><button type="button" class="btn danger bgstop" hidden disabled>Stop it</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="bgstate runnote"></span>${note}
 <details class="preview"><summary>What will run</summary><pre><code class="script">${esc(script)}</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div>`;
 }
@@ -214,7 +214,7 @@ function evidenceHtml(rules, lesson, runs, secId) {
 
 function runbarMarkup(id, script, cfg, note, runnable = true) {
   return `<div class="runbar${runnable ? '' : ' copy-only'}"${cfg.where ? ` data-where="${cfg.where}"` : ''} data-run="${esc(id)}" data-session="${cfg.session ?? 1}">
-${runnable ? '<button type="button" class="btn run" hidden>' + (cfg.where === 'mac' ? 'Run on the Mac' : cfg.where === 'nv' ? 'Run there' : 'Run on this PC') + '</button>' : ''}<button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>${note}
+${runnable ? '<button type="button" class="btn run" hidden>' + (cfg.where === 'mac' ? 'Run on the Mac' : cfg.where === 'nv' || cfg.where === 'amd' ? 'Run there' : 'Run on this PC') + '</button>' : ''}<button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>${note}
 <details class="preview"><summary>What will run</summary><pre><code class="script">${esc(script)}</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div>`;
 }
@@ -281,15 +281,27 @@ function nvBox(g) {
 </div>
 <div class="podpanel" hidden>
 <span class="ui-label">RunPod pod</span>
-<div class="podnew"><div class="fields">
-<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the prices first</option></select></label>
-<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
-</div><div class="actions"><button type="button" class="btn alt podprices">Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<div class="podnew"><p class="podplan">Looking up what would be rented...</p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices">Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
 <p class="macstate podstate" role="status"></p>
 </div>
 <div class="actions"><button type="button" class="btn alt maccheck" disabled>Check again</button></div>
 <p class="macstate nvstate" role="status">Choosing and running work only with the workshop skill running.</p></div>`;
+}
+
+/** The box at the top of the AMD tab: Local or SSH. client.js fills it in. */
+function amdBox(g) {
+  return `<div class="ui mactarget amdtarget" data-group="${esc(g.id)}">
+<h2 class="ui-title">Which computer with an AMD GPU?</h2>
+<p class="ui-sub">The steps below are the same either way, and keep everything in <code>~/local-ai-learning</code> on that computer.</p>
+<div class="rows" style="margin-top:14px">
+<label class="row-opt"><input type="radio" name="amdmode" value="local" disabled><span class="name">Local</span><span class="desc maclocalwhy">This computer.</span></label>
+<label class="row-opt"><input type="radio" name="amdmode" value="ssh" disabled><span class="name">SSH</span><span class="desc">A Linux computer saved on <a href="setup.html#ssh">Get set up</a>.</span><span class="side-act"><select class="machost" disabled aria-label="Saved computer"></select></span></label>
+</div>
+<div class="actions"><button type="button" class="btn alt maccheck" disabled>Check again</button></div>
+<p class="macstate" role="status">Choosing and running work only with the workshop skill running.</p></div>`;
 }
 
 function lessonPage(lesson, sections, enhFile, src, css, js, index, runs) {
@@ -309,7 +321,7 @@ function lessonPage(lesson, sections, enhFile, src, css, js, index, runs) {
   const recapGroup = groups && groups.find((g) => g.recap);
   const tabsHtml = groups ? `<div class="grptabs" role="tablist" aria-label="Parts of this lesson">${groups.map((g) => `<button type="button" role="tab" class="grptab" data-tab="${esc(g.id)}"${g.needs ? ` data-needs="${esc(JSON.stringify(g.needs))}"` : ''}${g.hint ? ` data-hint="${esc(g.hint)}"` : ''}>${esc(g.title)}</button>`).join('')}</div><div class="grpnote" id="grpnote" hidden></div>` : '';
   // A part that runs on another machine (the Mac tab) has a box, above its sections, to choose that machine.
-  const targetHtml = (groups || []).filter((g) => g.target).map((g) => g.target === 'nvidia' ? nvBox(g) : `<div class="ui mactarget" data-group="${esc(g.id)}">
+  const targetHtml = (groups || []).filter((g) => g.target).map((g) => g.target === 'nvidia' ? nvBox(g) : g.target === 'amd' ? amdBox(g) : `<div class="ui mactarget" data-group="${esc(g.id)}">
 <h2 class="ui-title">Which Mac?</h2>
 <p class="ui-sub">The steps below are the same either way, and keep everything in <code>~/local-ai-learning</code> on that Mac.</p>
 <div class="rows" style="margin-top:14px">
@@ -457,7 +469,7 @@ ${history}
 ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 
 <h2>Two ways to take it</h2>
-<p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
+<p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel or AMD (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
 <div class="two">
 <div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
 <div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
@@ -481,7 +493,7 @@ function walkPage(about, index, css) {
 <div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button></div>
 <p class="ui-sub">Plays the lesson steps of the tabs you tick, checks each one and records it. No assistant tokens. Keep the browser window in view while it runs.</p>
 <span class="ui-label">Tabs to walk through</span><div class="rows rec-tabs"></div>
-<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<div class="actions"><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt la-results" href="#" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
 <p class="rec-line" role="status"></p></div>
 <p class="ui-foot"><a href="setup.html">Get set up</a> saves computers and the RunPod key. <a href="start.html">Check my PC</a> finds this PC's GPUs.</p>`;
   return chrome('Walkthrough', index, css, body, 'walk.html', RECORD_JS + '\n' + CLEAR_JS);
@@ -496,12 +508,35 @@ function setupPage(about, index, css) {
 <section id="canrun" class="ui" hidden><h2 class="ui-title">What you can run</h2>
 <p class="ui-sub">Follows what is saved below and what Check my PC found. It switches the lesson tabs and the walkthrough on and off.</p>
 <ul class="rows canrun" style="margin-top:14px"></ul></section>
+<section id="model" class="ui" hidden>
+<h2 class="ui-title">Which model?</h2>
+<p class="ui-sub">Used by every speed step and server, on every tab. The first three are Qwen2.5 Instruct, compressed to Q4_K_M, so their results compare fairly; you can add your own for a bigger GPU. A model is downloaded the first time a step needs it.</p>
+<div class="rows modellist" style="margin-top:14px"></div>
+<form class="modeladd" autocomplete="off"><div class="fields"><label class="field">Add your own: the Hugging Face address of a .gguf file<input type="text" name="url" spellcheck="false" placeholder="https://huggingface.co/owner/repository/resolve/main/model.gguf"><small>One open model in one file. It runs with the same commands, so it has to be a chat model that llama.cpp supports.</small></label></div>
+<div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
+<p class="macstate modelstate" role="status"></p>
+</section>
 <section id="runpod" class="ui" hidden>
 <h2 class="ui-title">RunPod (optional)</h2>
 <p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
 <p class="macstate rpstate" role="status"></p>
 <form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
 <div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
+<section id="pods" class="ui" hidden>
+<h2 class="ui-title">Which RunPod pod?</h2>
+<p class="ui-sub">What Start a pod on the NVIDIA tab rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<div class="rows podlist" style="margin-top:14px"></div>
+<form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
+<div class="fields">
+<label class="field w4">Name<input type="text" name="name" maxlength="40" spellcheck="false" placeholder="Big one"></label>
+<label class="field w6">GPU, memory and price an hour<select name="gpu" disabled><option value="">Needs a RunPod key</option></select></label>
+<label class="field w3">How many<select name="count"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<label class="field w3">Remove it after<select name="minutes"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
+<label class="field w4">Most to pay an hour, $<input type="number" name="maxPerHr" min="0.05" max="200" step="0.01"></label>
+</div>
+<div class="actions"><button type="submit" class="btn alt">Add the pod</button></div></form>
+<p class="macstate podsstate" role="status"></p>
 </section>
 <section id="ssh" class="ui" hidden>
 <h2 class="ui-title">Computers over SSH</h2>

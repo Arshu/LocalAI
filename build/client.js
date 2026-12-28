@@ -94,9 +94,14 @@
   const banner = document.getElementById('helper-banner');
   let helper = null;
   let ready = false;      // this PC passed its check
-  let macReady = false;   // the chosen Mac passed its check
   const call = (p, method = 'GET', body) => fetch(p, { method, headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const fill = (t) => (helper ? t.replaceAll('{{LAB}}', helper.lab).replaceAll('{{WORKSPACE}}', helper.workspace) : t);
+
+  // the lesson's commands name the default model: show the chosen one, as the helper runs it
+  const withModel = (t) => {
+    const base = 'Qwen2.5-7B-Instruct', file = base + '-Q4_K_M.gguf', m = helper.model;
+    return t.replaceAll('https://huggingface.co/bartowski/' + base + '-GGUF/resolve/main/' + file, () => m.url).replaceAll(file, () => m.file).replaceAll(base, () => m.name);
+  };
 
   function say(html, cls) { if (banner) { banner.className = 'banner ' + (cls || ''); banner.innerHTML = html; } }
 
@@ -127,12 +132,12 @@
       let rows = []; try { rows = (await (await call('/api/results')).json()).rows || []; } catch { return; }
       if (!rows.length) { box.textContent = 'Nothing measured yet. Run a "Measure its speed" step on any tab.'; return; }
       const table = document.createElement('table'), head = document.createElement('tr');
-      for (const t of ['Tab', 'Ran on', 'GPU or chip', 'pp512', 'tg128', 'Measured']) head.append(cell('th', t));
+      for (const t of ['Tab', 'Ran on', 'GPU or chip', 'Model', 'pp512', 'tg128', 'Measured']) head.append(cell('th', t));
       table.append(head);
       const best = { pp: Math.max(...rows.map((r) => r.pp)), tg: Math.max(...rows.map((r) => r.tg)) };
       for (const r of rows) {
         const tr = document.createElement('tr');
-        tr.append(cell('td', r.tab + ' (' + r.backend + ')'), cell('td', r.where), cell('td', r.gpu), cell('td', r.pp.toFixed(1), r.pp === best.pp ? 'num best' : 'num'), cell('td', r.tg.toFixed(1), r.tg === best.tg ? 'num best' : 'num'), cell('td', new Date(r.at).toLocaleDateString()));
+        tr.append(cell('td', r.tab + ' (' + r.backend + ')'), cell('td', r.where), cell('td', r.gpu), cell('td', String(r.model || '').replace('-Instruct', '')), cell('td', r.pp.toFixed(1), r.pp === best.pp ? 'num best' : 'num'), cell('td', r.tg.toFixed(1), r.tg === best.tg ? 'num best' : 'num'), cell('td', new Date(r.at).toLocaleDateString()));
         table.append(tr);
       }
       box.replaceChildren(table);
@@ -141,36 +146,41 @@
     document.addEventListener('isw:ran', load);
   }
 
+  // the Mac tab and the AMD tab: the same box, Local or a saved computer
   function initMac() {
-    const box = document.querySelector('.mactarget:not(.nvtarget)');
+    initPlace('.mactarget:not(.nvtarget):not(.amdtarget)', 'mac', /^macOS/, { it: 'the Mac', steps: 'Mac steps', local: 'this Mac', localWhy: 'Only when the workshop runs on a Mac.', none: 'no Mac saved yet', save: 'Save your Mac on the Get set up page first.' });
+    initPlace('.amdtarget', 'amd', /Radeon|AMD\/ATI|Instinct/i, { it: 'the computer', steps: 'AMD steps', local: 'this computer', localWhy: 'Only when the workshop runs on Linux.', none: 'no computer with an AMD GPU saved', save: 'Save a computer with an AMD GPU on the Get set up page first.' });
+  }
+
+  function initPlace(selector, kind, systems, words) {
+    const box = document.querySelector(selector);
     if (!box || !helper) return;
     const state = box.querySelector('.macstate'), btn = box.querySelector('.maccheck');
-    const radio = (v) => box.querySelector(`input[name="macmode"][value="${v}"]`);
+    const radio = (v) => box.querySelector(`input[name="${kind}mode"][value="${v}"]`);
     const list = box.querySelector('.machost');
     const show = (m) => {
-      const has = fillHosts(list, (m.computers || []).filter((x) => /^macOS/.test(x.system || '')), m.computer, 'no Mac saved yet');
+      const has = fillHosts(list, (m.computers || []).filter((x) => systems.test(x.system || '')), m.computer, words.none);
       radio('local').disabled = !m.canLocal; radio('ssh').disabled = !has; list.disabled = !has;
-      box.querySelector('.maclocalwhy').textContent = m.canLocal ? 'This computer.' : 'Only when the workshop runs on a Mac.';
+      box.querySelector('.maclocalwhy').textContent = m.canLocal ? 'This computer.' : words.localWhy;
       for (const v of ['local', 'ssh']) radio(v).closest('.row-opt').classList.toggle('off', radio(v).disabled);
       if (m.mode && !radio(m.mode).disabled) radio(m.mode).checked = true;
       btn.disabled = !m.mode;
-      macReady = !!m.ok;
       const said = [...(m.notes || []), ...(m.problems || [])].join(' ');
       state.className = 'macstate ' + (m.ok ? 'good' : (said ? 'bad' : ''));
-      state.textContent = m.ok ? 'Ready. The Mac steps run on ' + (m.mode === 'local' ? 'this Mac' : 'the Mac ' + m.computer) + '. ' + said
-        : said ? 'Not ready. ' + said : (has || m.canLocal ? 'Choose where the Mac steps run.' : 'Save your Mac on the Get set up page first.');
+      state.textContent = m.ok ? 'Ready. The ' + words.steps + ' run on ' + (m.mode === 'local' ? words.local : words.it + ' ' + m.computer) + '. ' + said
+        : said ? 'Not ready. ' + said : (has || m.canLocal ? 'Choose where the ' + words.steps + ' run.' : words.save);
     };
     const pick = async () => {
-      const mode = box.querySelector('input[name="macmode"]:checked')?.value;
+      const mode = box.querySelector(`input[name="${kind}mode"]:checked`)?.value;
       if (!mode) return;
-      btn.disabled = true; state.className = 'macstate'; state.textContent = 'Checking the Mac...';
-      try { const r = await (await call('/api/mac', 'POST', { mode, computer: list.disabled ? undefined : list.value })).json(); if (r.error) { state.className = 'macstate bad'; state.textContent = r.error; } else show(r); }
+      btn.disabled = true; state.className = 'macstate'; state.textContent = 'Checking ' + words.it + '...';
+      try { const r = await (await call('/api/' + kind, 'POST', { mode, computer: list.disabled ? undefined : list.value })).json(); if (r.error) { state.className = 'macstate bad'; state.textContent = r.error; } else show(r); }
       catch (e) { state.className = 'macstate bad'; state.textContent = 'The helper did not answer: ' + e.message; }
       btn.disabled = false;
       document.dispatchEvent(new Event('isw:ran'));
     };
-    show(helper.mac || {});
-    for (const r of box.querySelectorAll('input[name="macmode"]')) r.addEventListener('change', pick);
+    show(helper[kind] || {});
+    for (const r of box.querySelectorAll(`input[name="${kind}mode"]`)) r.addEventListener('change', pick);
     list.addEventListener('change', () => { radio('ssh').checked = true; pick(); });
     btn.addEventListener('click', pick);
   }
@@ -182,10 +192,10 @@
     if (!box || !helper) return;
     const setOs = (os) => { document.body.dataset.os = os; document.dispatchEvent(new Event('isw:os')); };
     const state = box.querySelector('.nvstate'), btn = box.querySelector('.maccheck'), list = box.querySelector('.nvhost');
-    const panel = box.querySelector('.podpanel'), podState = box.querySelector('.podstate'), gpu = box.querySelector('.podgpu'), start = box.querySelector('.podstart');
+    const panel = box.querySelector('.podpanel'), podState = box.querySelector('.podstate'), line = box.querySelector('.podplan'), start = box.querySelector('.podstart');
     const radio = (v) => box.querySelector(`input[name="nvmode"][value="${v}"]`);
     const picked = () => box.querySelector('input[name="nvmode"]:checked')?.value;
-    let view = helper.nvidia || {}, offers = [], timer = 0, armed = 0;
+    let view = helper.nvidia || {}, plan = null, timer = 0, armed = 0;
     const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const say2 = (el, cls, text) => { el.className = 'macstate ' + (el === podState ? 'podstate ' : 'nvstate ') + cls; el.textContent = text; };
     const pod = (rp) => {
@@ -226,31 +236,31 @@
       document.dispatchEvent(new Event('isw:ran'));
     }
     show(view);
-    for (const r of box.querySelectorAll('input[name="nvmode"]')) r.addEventListener('change', async () => { pod(view.runpod); await pick(); if (picked() === 'runpod' && !view.runpod?.pod && !offers.length) box.querySelector('.podprices').click(); });
+    const look = async () => {
+      armed = 0; plan = null; start.disabled = true; start.textContent = 'Start a pod';
+      line.textContent = 'Looking up what would be rented...';
+      const r = await (await call('/api/runpod/plan', 'POST', {})).json();
+      if (r.error) { line.textContent = ''; return say2(podState, 'bad', r.error); }
+      plan = r.plan;
+      line.textContent = plan.name + ': ' + (plan.gpuName ? (plan.count > 1 ? plan.count + ' x ' : '') + plan.gpuName + (plan.memory ? ', ' + plan.memory + ' GB' : '') + (plan.perHr ? ', $' + plan.perHr.toFixed(2) + ' an hour' : '') + ', ' : '') + 'removed after ' + plan.minutes + ' minutes.';
+      start.disabled = !!plan.problem;
+      say2(podState, plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
+    };
+    for (const r of box.querySelectorAll('input[name="nvmode"]')) r.addEventListener('change', async () => { pod(view.runpod); await pick(); if (picked() === 'runpod' && !view.runpod?.pod) look(); });
     list.addEventListener('change', () => { radio('ssh').checked = true; pod(view.runpod); pick(); });
     btn.addEventListener('click', pick);
 
-    box.querySelector('.podprices').addEventListener('click', async () => {
-      say2(podState, '', 'Asking RunPod...');
-      const r = await (await call('/api/runpod/offers', 'POST', {})).json();
-      if (r.error) return say2(podState, 'bad', r.error);
-      offers = r.offers; gpu.textContent = '';
-      for (const o of offers) { const el = document.createElement('option'); el.value = o.id; el.textContent = o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); gpu.append(el); }
-      gpu.disabled = !offers.length; start.disabled = !offers.length; start.textContent = 'Start a pod'; armed = 0;
-      say2(podState, '', offers.length ? 'Prices now. Nothing is rented yet.' : 'No suitable GPU is free right now. Try again later.');
-    });
+    box.querySelector('.podprices').addEventListener('click', look);
     // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
-      const o = offers.find((x) => x.id === gpu.value), minutes = Number(box.querySelector('.podmin').value);
-      if (!o) return;
-      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (o.perHr * minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      if (!plan || plan.problem) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (plan.perHr * plan.minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2(podState, '', 'Renting...');
-      const r = await (await call('/api/runpod/start', 'POST', { gpu: o.id, minutes, maxPerHr: o.perHr })).json();
+      const r = await (await call('/api/runpod/start', 'POST', { maxPerHr: plan.perHr })).json();
       start.disabled = false;
       if (r.error) return say2(podState, 'bad', r.error);
       say2(podState, '', ''); view.runpod = r; pod(r); document.dispatchEvent(new Event('isw:podnew'));
     });
-    for (const s of [gpu, box.querySelector('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });
     const gone = (r) => { view.runpod = r; pod(r); document.dispatchEvent(new Event('isw:podnew')); if (picked() === 'runpod') say2(state, '', 'Start a pod first. The Linux steps are shown below to read.'); };
     box.querySelector('.podremove').addEventListener('click', async () => {
       say2(podState, '', 'Removing...');
@@ -259,11 +269,11 @@
       say2(podState, 'good', 'The pod is removed.'); gone(r);
     });
     document.addEventListener('isw:pod', async () => { gone(await (await call('/api/runpod')).json()); });
-    if (picked() === 'runpod') pick().then(() => { if (!view.runpod?.pod) box.querySelector('.podprices').click(); });
+    if (picked() === 'runpod') pick().then(() => { if (!view.runpod?.pod) look(); });
   }
 
   function showBars() {
-    for (const code of document.querySelectorAll('.runbar code.script')) code.textContent = fill(code.textContent);
+    for (const code of document.querySelectorAll('.runbar code.script')) code.textContent = withModel(fill(code.textContent));
     for (const bar of document.querySelectorAll('.runbar[data-run]')) {
       if (!bar.dataset.where && !ready) continue;   // a step that runs elsewhere is gated by the helper
       const runBtn = bar.querySelector('.run');
@@ -284,6 +294,11 @@
     initMac();
     initNvidia();
     initResults();
+    const chosen = document.createElement('p');
+    chosen.className = 'runnote';
+    chosen.textContent = 'Model: ' + helper.model.name + ' (' + helper.model.gb.toFixed(1) + ' GB). ';
+    const change = document.createElement('a'); change.href = 'setup.html#model'; change.textContent = 'Change it on Get set up';
+    chosen.append(change); banner?.after(chosen);
     const d = helper.doctor, mine = d && d.lessons ? d.lessons[lesson] : null;
     if (helper.platform !== 'win32') { say('The helper is running on this computer. The Windows steps need a Windows PC: use the <strong>Mac</strong> tab, or the Linux steps of the <strong>NVIDIA</strong> tab.', 'info'); return; }
     if (!d) { say('Before you can run the NVIDIA or Intel steps, <a href="start.html">check your PC</a> (it takes about 10 seconds).', 'warn'); return; }

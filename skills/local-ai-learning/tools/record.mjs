@@ -23,14 +23,15 @@ const OUT = path.join(WORKSPACE, 'ArshuCaptures', WALK ? 'la-walkthrough' : 'la-
 const option = (name) => { const i = argv.indexOf(`--${name}`); return i < 0 ? '' : argv.splice(i, 2)[1] || ''; };
 const TABS = option('tabs').split(',').filter(Boolean);   // none named: every tab of this PC, as before
 const MAC = option('mac');                                // 'local', or the saved computer the Mac tab runs on
+const AMD = option('amd');                                // 'local', or the saved computer the AMD tab runs on
 const NV = option('nvidia') || 'local';                   // 'local', 'runpod' or 'ssh:<saved computer>'
 const NV_LINUX = NV !== 'local' || process.platform !== 'win32';
 const only = WALK ? ['00'] : argv;
-const tabOf = (p) => (p.checks || p.intro ? '' : p.gpu === 'intel' ? 'intel' : p.gpu === 'both' ? 'compare' : p.gpu === 'mac' ? 'mac' : p.gpu === 'nvlinux' ? 'nvidia' : /^0[12]$/.test(p.id) ? 'common' : 'nvidia');
+const tabOf = (p) => (p.checks || p.intro ? '' : p.gpu === 'intel' ? 'intel' : p.gpu === 'both' ? 'compare' : p.gpu === 'mac' ? 'mac' : p.gpu === 'amd' ? 'amd' : p.gpu === 'nvlinux' ? 'nvidia' : /^0[12]$/.test(p.id) ? 'common' : 'nvidia');
 const wantedTab = (p) => {
   const t = tabOf(p);
   if (!t) return true;
-  if (!TABS.length) return p.gpu !== 'mac' && p.gpu !== 'nvlinux';
+  if (!TABS.length) return p.gpu !== 'mac' && p.gpu !== 'amd' && p.gpu !== 'nvlinux';
   if (t === 'common') return TABS.includes('intel') || (TABS.includes('nvidia') && !NV_LINUX);
   return TABS.includes(t) && (t !== 'nvidia' || (p.gpu === 'nvlinux') === NV_LINUX);
 };
@@ -73,7 +74,7 @@ function writeIndex(results) {
 }
 
 // ------------------------------------------------------------------ what the helper kept is set aside, so the run starts clean
-const KEPT = ['.local/evidence.json', '.local/doctor.json', 'lab/module-0/results-intel.json', 'lab/module-0/results-nvidia-cuda.json', 'lab/module-0/results-nvidia-vulkan.json', '.local/mac.json', '.local/nvidia.json'];
+const KEPT = ['.local/evidence.json', '.local/doctor.json', 'lab/module-0/results-intel.json', 'lab/module-0/results-nvidia-cuda.json', 'lab/module-0/results-nvidia-vulkan.json', '.local/mac.json', '.local/amd.json', '.local/nvidia.json'];
 const ASIDE = path.join(LOCAL, 'record-aside');
 function setAside() {
   if (fs.existsSync(path.join(ASIDE, 'files.json'))) putBack();   // a run that was killed: its saved files first
@@ -324,6 +325,13 @@ try {
     await page.addInitScript(masking(pairs));
     await page.reload();
   }
+  if (run.some((p) => p.gpu === 'amd')) {
+    const checked = await page.evaluate(async (m) => (await (await fetch('/api/amd', { method: 'POST', headers: { 'x-helper-token': window.__HELPER.token, 'content-type': 'application/json' }, body: JSON.stringify(m === 'local' ? { mode: 'local' } : { mode: 'ssh', computer: m }) })).json()), AMD);
+    if (!checked.ok) throw new Error('the AMD computer is not ready: ' + (checked.error || (checked.problems || []).join(' ')));
+    if (AMD !== 'local') pairs.push([`the computer ${AMD}`, 'the computer <name>'], [`run on ${AMD}`, 'run on <name>'], [`${AMD} (`, '<name> (']);
+    await page.addInitScript(masking(pairs));
+    await page.reload();
+  }
   // the NVIDIA tab remembers its choice: set it for this run, Local when the Windows steps are played
   if (run.some((p) => tabOf(p) === 'nvidia')) {
     const body = NV.startsWith('ssh:') ? { mode: 'ssh', computer: NV.slice(4) } : { mode: NV };
@@ -340,7 +348,7 @@ try {
     results.push(r);
     const started = Date.now();
     try {
-      if (p.gpu && p.gpu !== 'mac' && p.gpu !== 'nvlinux' && tabs && !(p.gpu === 'both' ? tabs.intel && tabs.nvidia : tabs[p.gpu])) { r.result = 'skipped'; r.note = `this PC has not the GPU for it (${p.gpu})`; }
+      if (p.gpu && p.gpu !== 'mac' && p.gpu !== 'amd' && p.gpu !== 'nvlinux' && tabs && !(p.gpu === 'both' ? tabs.intel && tabs.nvidia : tabs[p.gpu])) { r.result = 'skipped'; r.note = `this PC has not the GPU for it (${p.gpu})`; }
       else if (p.checks) {
         if (!page.url().startsWith(base)) await page.goto(base + 'index.html');
         for (const c of p.checks) if (!(await page.evaluate(c.eval))) throw new Error('not so: ' + c.name);
