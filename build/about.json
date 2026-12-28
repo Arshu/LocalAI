@@ -2,7 +2,7 @@
   "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
   "skillRepo": "https://github.com/Arshu/arshu-local-ai",
   "skillsRemote": "https://raw.githubusercontent.com/Arshu/arshu-local-ai/main/skills",
-  "skillName": "local-ai-learning",
+  "skillName": "arshu-local-ai",
   "workshop": {
     "title": "Local AI Learning",
     "subtitle": "Run and benchmark a language model on your own GPU (NVIDIA, Intel, AMD or Apple), and serve it to other programs, step by step",

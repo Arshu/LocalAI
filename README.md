@@ -298,7 +298,7 @@ Wrapping up the comparison.
 | `enhance/module-0.json` | predictions, explanations, warnings, questions, and which steps can run |
 | `build/` | the builder (`build.mjs`), page script and styles, and the data files `lessons.json`, `about.json`, `event.json` |
 | `tools/` | the local helper (`helper.mjs`), the PC check (`doctor.mjs`), the PowerShell session engine and its test |
-| `skills/local-ai-learning/SKILL.md` | the skill the launcher starts |
+| `skills/arshu-local-ai/SKILL.md` | the skill the launcher starts |
 | `runArshuLauncherLocalAI.cs` (`.bat`, `.sh`, `.command`) | the start scripts: they download the launcher and the published skill into `~/LocalAI` and start it |
 | `site/` | the generated pages |
 | `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://localai.arshucs.com>) |
@@ -326,17 +326,17 @@ own, so the command also works from inside Claude Code:
 ```
 mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal
+dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai --newterminal
 ```
 
-Already have the launcher? Pick **local-ai-learning** on its first page. See
+Already have the launcher? Pick **arshu-local-ai** on its first page. See
 [Get set up](https://localai.arshucs.com/site/setup.html).
 
 **With the start script:** double-click `runArshuLauncherLocalAI.bat` (macOS: `runArshuLauncherLocalAI.command`; a shell: `sh runArshuLauncherLocalAI.sh`). It needs the .NET SDK 10+ (`winget install --id Microsoft.DotNet.SDK.10 -e`) and Node.js 20+
 (`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` and the skill from GitHub into `~/LocalAI` (it uses the published skill, not the files in a clone), then runs there:
 
 ```
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning
+dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai
 ```
 
 From inside an assistant session it adds `--newterminal`.
@@ -349,6 +349,12 @@ npm run build      # builds site/ and checks it
 npm test           # the PowerShell session engine test
 node tools/helper.mjs   # serve the pages yourself, then open the printed URL
 ```
+
+## The website is the skill, simulated
+
+The published pages in `site/` are the ones the skill serves. With no helper behind them, `build/offline.js` stands in: Run replays the output a recorded
+run printed (`build/replay.json`), a pod or server starts and stops in the browser tab only, and the fields that take a key or a password are locked.
+After a new recorded run, `npm run capture` keeps what it printed (personal details replaced, and it stops if one is left), then `npm run build`.
 
 ## Reference and credit
 

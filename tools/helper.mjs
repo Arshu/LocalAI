@@ -28,7 +28,7 @@ import { RunPod } from './runpod.mjs';
 import { loadPods, addPod, removePod, choosePod, setMinutes } from './pods.mjs';
 import { Results } from './speeds.mjs';
 import { allModels, addModel, removeModel, chosenModel, chooseModel, withModel } from './models.mjs';
-import { note, summary, tabOf, withBilling, seenPods } from './usage.mjs';
+import { note, summary, billing } from './usage.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt; };
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +52,9 @@ const amd = new AmdTarget(LOCAL, book);
 const targets = { mac, nv, amd };
 const results = new Results(LOCAL, LAB);
 const gpuName = (id) => String(lastDoctor()?.checks?.find((c) => c.id === id && c.status === 'ok')?.detail || '').split(',')[0];
+/** The lesson tab of a step, from its id: s Common, 1-8 and l NVIDIA, i Intel, m Mac, a AMD, c Compare. */
+const tabOf = (block) => (/^\d/.test(block) ? 'NVIDIA' : { s: 'Common', l: 'NVIDIA', i: 'Intel', m: 'Mac', a: 'AMD', c: 'Compare' }[block[0]] || 'Other');
+let billedAt = 0, billedError = '';
 /** Where a step runs, for the Analysis tab: this PC, or what its tab has chosen (with the pod, so its cost can be counted). */
 function placeOf(entry) {
   const cfg = entry.where ? targets[entry.where]?.load() : null;
@@ -359,10 +362,12 @@ async function api(req, res, port) {
     } catch (e) { return send(res, 400, { error: e.message }); }
   }
   if (url === '/api/usage') {
-    let bill = [], billError = '';
-    if (new URL(req.url, 'http://x').searchParams.has('fresh')) runpod.billed = null;
-    try { bill = await runpod.billing(); } catch (e) { billError = e.message; }
-    return send(res, 200, { ...withBilling(summary(LOCAL), bill, 'Local AI Learning', seenPods(LOCAL)), billError });
+    // RunPod's billing is asked at most once a minute, or when the page's check button asks
+    if (runpod.key() && (new URL(req.url, 'http://x').searchParams.has('fresh') || Date.now() - billedAt > 60000)) {
+      billedAt = Date.now();
+      try { await billing(LOCAL, (from, to) => runpod.billed(from, to)); billedError = ''; } catch (e) { billedError = e.message; }
+    }
+    return send(res, 200, { ...summary(LOCAL), billedError });
   }
   if (url === '/api/results') return send(res, 200, { rows: results.all({ nvidia: gpuName('gpu'), intel: gpuName('intelgpu') }) });
   if (url === '/api/tabs') return send(res, 200, { tabs: walkTabs(), lessons: lessonTabs() });
@@ -428,7 +433,7 @@ async function api(req, res, port) {
     const seen = [], began = Date.now(), place = placeOf(entry);
     const result = await s.run(at ? entry.script : resolve(entry.script), (line, stream, replace) => { if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); }, { timeoutMs: (entry.timeoutSec || 600) * 1000 });
     const ev = loadEvidence(); ev[block] = { ...(entry.edited ? { edited: true } : {}), code: result.code, at: new Date().toISOString(), text: seen.join('\n').slice(-24000) }; saveEvidence(ev);
-    note(LOCAL, { kind: 'step', tab: tabOf(block), ...place, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
+    note(LOCAL, { kind: 'step', group: tabOf(block), ...place, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
     if (result.code === 0) noteSpeed(block, entry, seen);
     emit({ t: 'end', code: result.code, ms: result.ms });
     return res.end();

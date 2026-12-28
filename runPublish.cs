@@ -35,7 +35,7 @@ if (!File.Exists(Path.Combine(verify, "results.json"))) return Stop($"no verific
 var rows = JsonNode.Parse(File.ReadAllText(Path.Combine(verify, "results.json")))!.AsArray().Select(n => n!.AsObject()).ToList();
 var bad = rows.Where(r => Text(r, "result") != "pass").Select(r => Text(r, "id")).ToList();
 if (bad.Count > 0) return Stop("the verification has parts that did not pass: " + string.Join(", ", bad));
-var parts = JsonNode.Parse(File.ReadAllText(Path.Combine(repo, "skills", "local-ai-learning", "verification.json")))!.AsArray();
+var parts = JsonNode.Parse(File.ReadAllText(Path.Combine(repo, "skills", "arshu-local-ai", "verification.json")))!.AsArray();
 // the Mac and Linux lessons need another computer: they are published when they were recorded, not required
 var missing = parts.Where(p => (string?)p!["gpu"] is not ("mac" or "nvlinux")).Select(p => (string)p!["id"]!).Where(id => !rows.Any(r => Text(r, "id") == id)).ToList();
 if (missing.Count > 0) return Stop("the verification was not run for: " + string.Join(", ", missing));

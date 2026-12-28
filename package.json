@@ -1,5 +1,5 @@
 {
-  "name": "local-ai-learning",
+  "name": "arshu-local-ai",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,7 @@
     "verify": "node build/build.mjs --verify",
     "stamp": "node build/build.mjs --stamp",
     "skill": "node build/skill.mjs",
+    "capture": "node build/capture.mjs",
     "test": "node tools/test-session.mjs"
   },
   "license": "0BSD",

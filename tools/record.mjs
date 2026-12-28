@@ -1,4 +1,4 @@
-// local-ai-learning: runs the verification and records it. The Record Verification button of the first page starts it, or:
+// arshu-local-ai: runs the verification and records it. The Record Verification button of the first page starts it, or:
 //   node record.mjs [part id ...]          (in the workspace folder, with the helper and the session's browser open)
 // No assistant drives or answers it, so it costs no tokens. It plays the lessons in a new tab of the session's browser, pressing Run itself,
 // and checks each part. What the helper kept before (PC check, step evidence, benchmark results) is set aside and put back, also after a
@@ -132,7 +132,7 @@ document.documentElement?start():addEventListener('DOMContentLoaded',start)})()`
 
 // ------------------------------------------------------------------ main
 // the parts: beside tools/ in the downloaded skill, under skills/ in a copy of the repository
-const LIST = [path.join(HERE, '..', 'verification.json'), path.join(HERE, '..', 'skills', 'local-ai-learning', 'verification.json')].find((f) => fs.existsSync(f));
+const LIST = [path.join(HERE, '..', 'verification.json'), path.join(HERE, '..', 'skills', 'arshu-local-ai', 'verification.json')].find((f) => fs.existsSync(f));
 const parts = JSON.parse(fs.readFileSync(LIST, 'utf8'));
 const results = [];
 let page, base, saved = false, stored = null, browser;

@@ -1,7 +1,7 @@
 // Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
 // text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
 (() => {
-  const H = !!window.__HELPER, MODE = H ? 'h' : 'r';
+  const H = !!window.__HELPER && !window.__HELPER.offline, MODE = H ? 'h' : 'r';
   const page = location.pathname.split('/').pop() || 'index.html';
   const key = (id) => 'nvl-edit:' + page + ':' + MODE + ':' + id;
   const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } } };

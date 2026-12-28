@@ -18,6 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { MODELS, chosenModel } from '../tools/models.mjs';
 import { Marked } from 'marked';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -342,7 +343,7 @@ ${enhFile.recap.reflect ? `<div class="box predict"><div class="box-h">Reflect</
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(lesson.title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
-<body class="lesson" data-lesson="${esc(lesson.id)}"${lesson.pod ? ' data-server="1"' : ''}>
+<body class="lesson" data-lesson="${esc(lesson.id)}"${lesson.pod ? ' data-server="1"' : ''}>${offlineHtml()}
 <header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml('lessons.html')}</nav></header>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <div class="shell">
@@ -406,11 +407,11 @@ function chrome(title, index, css, body, active, extraScript = '') {
   const nav = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['start.html', 'Check my PC'], ['lessons.html', 'Lessons'], ['analysis.html', 'Analysis']]
     .map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
-<body class="menu"><header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${nav}</nav></header>
+<body class="menu">${offlineHtml()}<header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${nav}</nav></header>
 <div class="modebar" id="modebar">Workshop pages. The PC check and the Run buttons need the workshop helper running on your PC.</div>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div><div class="podbar" id="bgbar" hidden></div></div>
 <main class="wrap">${body}</main>
-<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on your own PC, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>${POD_BAR_JS}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script>${extraScript ? `<script>${extraScript}</script>` : ''}</body></html>`;
+<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H && !H.offline) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> The PC check, saving your logins and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online: simulated.</strong> These are the skill’s own pages. Run replays what a recorded run printed: nothing runs on any computer, and nothing is saved, configured or rented. To run the steps on your own PC and see your own results, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>${POD_BAR_JS}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script>${extraScript ? `<script>${extraScript}</script>` : ''}</body></html>`;
 }
 
 function personLine(p) {
@@ -473,7 +474,7 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 <h2>Two ways to take it</h2>
 <p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel or AMD (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
 <div class="two">
-<div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
+<div class="card static"><h3>Read online</h3><p>Open the pages in any browser: they are the pages the skill serves, simulated. Read each lesson, predict, answer the check questions, and press <strong>Run</strong> to see what a recorded run printed. Nothing runs on any computer, nothing is rented, and nothing leaves your browser.</p></div>
 <div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
 </div>
 
@@ -483,26 +484,27 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 }
 
 /** The walkthrough's own page: which tabs to play, after the setup has said which can run. */
+/** Analysis: the pods on the account, and the time and money the lessons used. Filled by build/usage.js from the helper.
+ * This function is the same in Local AI Learning and Edge AI Learning: change both together. */
 function analysisPage(about, index, css) {
+  const table = (name, heads) => `<div class="restable" data-table="${name}"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p>
 <h1>Analysis</h1>
-<p class="lead">What the lessons used: rented RunPod pods, the steps you ran, and connections to your own computers. It is kept on this PC only.</p>
+<p class="lead">The RunPod pods on your account now, and what the lessons used: pods, steps and connections to your own computers. The record is kept on this PC only.</p>
 <div class="hero warn usageoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
 <div id="usage" hidden>
 <section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
 <div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
-<div class="restable" data-table="account"><table><thead><tr><th>Pod</th><th>Started by</th><th>An hour</th><th>Running since</th><th>Running for</th></tr></thead><tbody></tbody></table></div>
+${table('account', ['Pod', 'Started by', 'GPU', 'An hour', 'Running since', 'Running for'])}
 <p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
-<section class="ui"><h2 class="ui-title">RunPod pods</h2><p class="ui-sub usagetotal"></p>
-<div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>GPU</th><th>An hour</th><th>Time</th><th>Cost</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Time and cost are RunPod's billing record once it arrives, some minutes later; until then an estimate marked "about" is shown. Pods started before this tab existed, or elsewhere, are only in the table below.</p></section>
-<section class="ui"><h2 class="ui-title">What RunPod billed, last 30 days</h2><p class="ui-sub billsays"></p>
-<div class="restable" data-table="bill"><table><thead><tr><th>Day (UTC)</th><th>Pod</th><th>Started by</th><th>Time billed</th><th>Billed</th></tr></thead><tbody></tbody></table></div></section>
-<section class="ui"><h2 class="ui-title">By tab and place</h2><p class="ui-sub">Time the steps themselves ran. Only RunPod time has a price; the rest of a pod's time is waiting and reading, and it is billed too. The time a model server stays up is not counted.</p>
-<div class="restable" data-table="tabs"><table><thead><tr><th>Tab</th><th>Where</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
+<section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
+${table('pods', ['Started', 'Pod', 'Started by', 'GPU', 'An hour', 'Time limit', 'Existed for', 'Estimated cost', 'Billed by RunPod', 'Steps run'])}
+<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
+<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
+${table('steps', ['Lesson or tab', 'Where', 'Steps run', 'Failed', 'Time running', 'Cost while running'])}</section>
 <section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
-<div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
+${table('ssh', ['Computer', 'Connections', 'Failed', 'Time connecting', 'Last'])}</section>
 </div>`;
   return chrome('Analysis', index, css, body, 'analysis.html', readText(path.join(HERE, 'usage.js')));
 }
@@ -708,6 +710,27 @@ function verifyLesson(lesson, srcText, sections, enhFile, siteFile) {
 // ---------- no secrets, no addresses in what we publish ----------
 // Our own files and the generated pages (outside the owner's text, which carries its own documented example addresses) must hold no IP
 // address and no password-like value: logins are typed into the local helper and kept in artifact/.local, never in a file we ship.
+// Read online there is no helper: offline.js stands in for it, with the recorded runs (build/replay.json) and this skill's defaults.
+const offlineHtml = () => `<script src="replay.js"></script><script>${readText(path.join(HERE, 'offline.js'))}</script>`;
+function offlineSite(runs) {
+  const model = chosenModel(path.join(HERE, 'no-saved-model'));
+  const steps = Object.fromEntries(Object.entries(runs).filter(([id]) => !id.startsWith('__')).map(([id, r]) => [id, { lesson: r.lesson, where: r.where, name: r.name, port: r.readyPort }]));
+  const evidence = Object.fromEntries(Object.entries(runs).filter(([id]) => id.startsWith('__evidence:')).map(([id, rules]) => [id.slice(11), rules.map((r) => ({ block: r.block }))]));
+  const tab = (id, title, why) => ({ id, title, ok: true, why });
+  const lessonTabs = [tab('nvidia', 'NVIDIA', 'This PC, SSH or RunPod.'), tab('intel', 'Intel', 'This PC.'), tab('mac', 'Mac', 'This Mac or SSH.'),
+    tab('amd', 'AMD', 'This computer or SSH.'), tab('common', 'Common', 'For the Windows NVIDIA and Intel steps.'), tab('compare', 'Compare', 'Sets your results side by side.')];
+  const walkTabs = [['nvidia', 'NVIDIA (Local, SSH or RunPod)'], ['intel', 'Intel (Local)'], ['mac', 'Mac (Local or SSH)'], ['amd', 'AMD (Local or SSH)'], ['compare', 'Compare']]
+    .map(([id, title]) => ({ id, title }));
+  return { name: 'local-ai', title: 'Local AI Learning', prefix: 'local-ai-learning-', walkGif: '../assets/localai-start.gif', results: 'https://github.com/Arshu/arshu-local-ai/blob/main/Verification/README.md',
+    steps, evidence, model, modelView: { chosen: model.id, models: MODELS }, pods: { chosen: 'auto', minutes: 60, own: [] }, lessonTabs, walkTabs };
+}
+function writeReplay(runs) {
+  const file = path.join(HERE, 'replay.json');
+  const recorded = fs.existsSync(file) ? JSON.parse(readText(file)) : { steps: {} };
+  const data = JSON.stringify({ ...recorded, site: offlineSite(runs) }).replace(/</g, '\\u003c');
+  fs.writeFileSync(path.join(SITE, 'replay.js'), `window.__REPLAY = ${data};\n`);
+}
+
 function scanSecrets() {
   const ip = /\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}\b/;
   const pw = /\b(?:p\/w|passwd|password|pwd)\b\s*[:=]\s*["'`]?(?![<{$"'`\s]|student(?:NN|\d\d)\b)[^\s"'`,;)]{3,}/i;
@@ -792,6 +815,7 @@ function main() {
   if (about.event.mode !== 'online' && !(about.event.date && about.event.venue)) console.log('  [info] event.json: an in-person session without a date and venue');
   fs.writeFileSync(path.join(SITE, 'start.html'), startPage(index, css, readText(path.join(HERE, 'start.js'))));
   fs.writeFileSync(path.join(SITE, 'runs.json'), JSON.stringify(allRuns, null, 2));
+  writeReplay(allRuns);
   scanSecrets();
   check(Object.keys(allRuns).length > 0, 'runs.json lists the blocks that can run', 'none');
   if (VERBOSE) for (const c of checks) console.log(`  [${c.ok ? 'PASS' : 'FAIL'}] ${c.what}${c.ok || !c.detail ? '' : ' -- ' + c.detail}`);

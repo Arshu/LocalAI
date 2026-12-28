@@ -90,7 +90,7 @@
   <section>
     <h2>How to take it</h2>
     <div class="cards">
-      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser and follow along. You copy the commands yourself; nothing runs for you.</p></div>
+      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser. They look and behave like the skill, simulated: <strong>Run</strong> shows what a recorded run printed, and pods and servers start and stop without renting or running anything. Your own results need the skill.</p></div>
       <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. The pages check your PC first, and every step gets a <strong>Run on this PC</strong> button.</p></div>
       <div class="card"><h3>One GPU is enough</h3><p>NVIDIA or Intel in your Windows PC will do. If you have both, the Compare part puts them head to head on the same model.</p></div>
       <div class="card"><h3>Or another machine</h3><p>Run the same steps over SSH on a Linux NVIDIA or AMD computer or a Mac with an Apple chip, or the NVIDIA ones on a rented RunPod GPU, which costs money while the pod exists.</p></div>
@@ -103,8 +103,8 @@
     <p class="note">Windows 11 with an NVIDIA or Intel GPU, your AI assistant (Claude Code) installed and signed in, .NET 10 and Node.js 20 or newer. In PowerShell:</p>
     <pre class="cmd"><code>mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
-dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --newterminal</code></pre>
-    <p class="note">The launcher downloads the skill and opens your assistant in a terminal of its own, with the lessons beside it. Already have the launcher? Pick <strong>local-ai-learning</strong> on its first page. Every step, and the program to use without .NET, is on <a href="site/setup.html">Get set up</a>.</p>
+dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai --newterminal</code></pre>
+    <p class="note">The launcher downloads the skill and opens your assistant in a terminal of its own, with the lessons beside it. Already have the launcher? Pick <strong>arshu-local-ai</strong> on its first page. Every step, and the program to use without .NET, is on <a href="site/setup.html">Get set up</a>.</p>
   </section>
 
   <section id="see-it-run">
@@ -143,9 +143,9 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill local-ai-learning --n
     <h2>Part of Arshu Launcher</h2>
     <p class="note"><a href="https://launcher.arshucs.com">Arshu Launcher</a> puts your AI assistant's terminal and a shared browser side by side. This course is its <strong>Active Learning</strong> example.</p>
     <div class="cards">
-      <div class="card"><h3>Active Browsing</h3><p>Browse a site together; the page gets new options as you read. <a href="https://github.com/Arshu/arshu-hackernews">arshu-hackernews</a></p></div>
+      <div class="card"><h3>Active Browsing</h3><p>Browse a site together; the page gets new options as you read. <a href="https://hackernews.arshucs.com/">arshu-hackernews</a></p></div>
       <div class="card"><h3>Active Learning</h3><p>A hands-on lesson your assistant teaches and checks on your own machine. You are here.</p></div>
-      <div class="card"><h3>Active Testing</h3><p>Run test scenarios and watch every step live, with recordings and a report. <a href="https://github.com/Arshu/arshu-launcher-verify">arshu-launcher-verify</a></p></div>
+      <div class="card"><h3>Active Testing</h3><p>Run test scenarios and watch every step live, with recordings and a report. <a href="https://launcherverify.arshucs.com/">arshu-launcher-verify</a></p></div>
     </div>
   </section>
 </main>

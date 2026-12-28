@@ -1,0 +1,30 @@
+{
+  "kind": "node",
+  "files": {
+    "SKILL.md": "d40e3a98bce1d3696822a46d6f1663790e1d61dffaebaa2ba671b808d70e3d70",
+    "site/analysis.html": "4dd2e2bd19fef00b89aec669a1d01e366bcb32ff0b643167f9129afc33d6b736",
+    "site/index.html": "0e568ff2c039226de6c65f2d409f6381e594b94770de0e5e5701a85326550142",
+    "site/lessons.html": "07a4aa1c299cf87445d9ef15f3d194e8862024b15a722de2a26263631b65c5ea",
+    "site/module-0.html": "3206c9619c2fc7a8afcf5e165ca091b874fd52b22c333f6c5b27756d7b46ffd0",
+    "site/replay.js": "f5753862628011302b2ca28c03ad781755cef832db2b76a9501f37c8d6ca86b4",
+    "site/runs.json": "f1f213d0fbb22742db815560e1ad7ce96dff6f5c4c469a4e43baec3ba742d1d9",
+    "site/setup.html": "f3349fcbd24c51069e00a4bf1e2530e516f24e423bedb09535c24678e2b6dccb",
+    "site/start.html": "602eeb970f2603c5e3bf4adbe21c150143df51fcad31a1cd5a9addaef4afe348",
+    "site/walk.html": "2b41a773277817f577f386ecd22fc4794b1c060472d4ef5ce055027eaf1f408c",
+    "tools/amd.mjs": "54d5a31b05325acfd42d9de172d425466ff2a4f2ffa8f980673ddd70612f8b86",
+    "tools/doctor.mjs": "c96f972f8bb2a3b50173fd143fe4c4e1684fc858e519bedb6d17e805ab0921ec",
+    "tools/helper.mjs": "93953742eed8ed6cb173292804aece0e9cd759566bd064ee2f6d9ee4684b45d6",
+    "tools/mac.mjs": "eed29f892e83ff5ca02b39086b3413fb0c2c16e0a8a3cc4e42594d46ec40ddde",
+    "tools/models.mjs": "1cff00d5f894066884ea52db1f74064bf69c597371ebba78dbb59e996c81216a",
+    "tools/nvidia.mjs": "9a5ac81cfdf0fb6393fba1de778b20979f0949366e15aa3cb7cf99f042d6db62",
+    "tools/pods.mjs": "f57605ac5a5de2d6d600a4390009bbcc95d9b61142148ad906953771a4bc9273",
+    "tools/record.mjs": "5ae21f5d3cf3c14dbc669c38b1dd1e6b39cd2b09f9bbdd23ffa71803198a8cf1",
+    "tools/results.mjs": "6df01eea73c220478196726d74868cdf50f7f3a76e28a824cc58b249c143ad7e",
+    "tools/runpod.mjs": "cf63ad3bc5d30becbd202f73f94548338e2e310eb8625f622442eedd8dd0765e",
+    "tools/session.mjs": "a7e8fb8a8ff46e56217acdf81bf28e6c10c8f581e33b6316a5036ae1a72c8414",
+    "tools/speeds.mjs": "60246efb8aeee6c4af0044d9c0eef0609a6b8d862adfd220d10e975c8f35bc55",
+    "tools/ssh.mjs": "8082e643a31605d358d180c55176638ce8989e550b4277b58022bae2e4a55ef3",
+    "tools/usage.mjs": "b10d99e505dcebcfa510941088c3c127ce577be78fffc8f0e261fcc11e60c5ce",
+    "verification.json": "46ae89a8d6268e8d0a6f792bde2e4958069037158cf34626b64f38f035c63b19"
+  }
+}

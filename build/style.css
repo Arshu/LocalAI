@@ -179,3 +179,6 @@ body.menu .ui h2.ui-title{margin:0}
 .restable table{width:100%;border-collapse:collapse}.restable th,.restable td{padding:8px 10px;text-align:left;border-top:1px solid var(--line)}.restable th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
+.simnote{margin:0 0 10px;padding:6px 10px;border-radius:8px;border:1px dashed var(--line);font-size:13px;background:var(--pred-bg)}
+body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::before{content:"Simulated, nothing is rented or billed. ";font-weight:700}
+.simgif{margin:14px 0 0}.simgif figcaption{font-size:13px;color:var(--muted)}

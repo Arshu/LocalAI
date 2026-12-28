@@ -309,6 +309,11 @@
     chosen.textContent = 'Model: ' + helper.model.name + ' (' + helper.model.gb.toFixed(1) + ' GB). ';
     const change = document.createElement('a'); change.href = 'setup.html#model'; change.textContent = 'Change it on Get set up';
     chosen.append(change); banner?.after(chosen);
+    if (H.offline) {
+      say('Simulated: <strong>Run</strong> replays what a recorded run printed. In the downloaded skill it runs on your own computer.', 'info');
+      for (const b of document.querySelectorAll('.runbar .run')) b.textContent += ' (simulated)';
+      ready = true; return;
+    }
     const d = helper.doctor, mine = d && d.lessons ? d.lessons[lesson] : null;
     if (helper.platform !== 'win32') { say('The helper is running on this computer. The Windows steps need a Windows PC: use the <strong>Mac</strong> tab, or the Linux steps of the <strong>NVIDIA</strong> tab.', 'info'); return; }
     if (!d) { say('Before you can run the NVIDIA or Intel steps, <a href="start.html">check your PC</a> (it takes about 10 seconds).', 'warn'); return; }
@@ -365,7 +370,7 @@
     const box = bar.closest('.box.action');
     let again = false;
     if (box && !skipAsk && !(await askFirst(bar, box))) return;
-    out.hidden = false; pre.textContent = ''; head.className = 'out-h'; head.textContent = 'Running...'; btn.disabled = true;
+    out.hidden = false; pre.textContent = ''; head.className = 'out-h'; head.textContent = H.offline ? 'Replaying a recorded run...' : 'Running...'; btn.disabled = true;
     const lineEls = []; let lastWasRedraw = false;
     const add = (text, isErr, redraw) => {
       if (redraw && lastWasRedraw && lineEls.length) { lineEls[lineEls.length - 1].textContent = text + '\n'; return; }
@@ -387,6 +392,7 @@
           const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line) continue;
           const ev = JSON.parse(line);
           if (ev.t === 'out') add(ev.s, ev.e, ev.r);
+          else if (ev.t === 'end' && H.offline) { head.className = 'out-h good'; head.textContent = 'Simulated: what a recorded run printed on ' + ev.at + '. Nothing ran on your computer. Run the downloaded skill to see your own results.'; }
           else if (ev.t === 'end') { const secs = (ev.ms / 1000).toFixed(1); head.className = 'out-h ' + (ev.code === 0 ? 'good' : 'bad'); head.textContent = ev.code === 0 ? 'Finished OK (' + secs + ' s)' : 'Finished with a problem (code ' + ev.code + ', ' + secs + ' s): read the output above'; }
         }
       }

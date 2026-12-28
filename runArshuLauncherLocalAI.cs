@@ -9,7 +9,7 @@ using System.Text.Json;
 
 const string Launcher = "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main";
 const string LocalAI = "https://raw.githubusercontent.com/Arshu/arshu-local-ai/main";
-// arshu-browser comes from the launcher's repository, local-ai-learning from this one. The workshop's files are those its skill.json lists.
+// arshu-browser comes from the launcher's repository, arshu-local-ai from this one. The workshop's files are those its skill.json lists.
 string[] browserFiles = { "SKILL.md", "browser.mjs" };
 
 bool setupOnly = args.Contains("--setup-only");
@@ -30,11 +30,11 @@ using (var web = new HttpClient())
         // the launcher is its one source file
         await Get($"{Launcher}/csharp/Tools/ArshuLauncher/runArshuLauncher.cs", "runArshuLauncher.cs");
         foreach (string f in browserFiles) await Get($"{Launcher}/skills/arshu-browser/{f}", "skills", "arshu-browser", f);
-        const string skill = "skills/local-ai-learning";
-        await Get($"{LocalAI}/{skill}/skill.json", "skills", "local-ai-learning", "skill.json");
-        using var list = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "skills", "local-ai-learning", "skill.json")));
+        const string skill = "skills/arshu-local-ai";
+        await Get($"{LocalAI}/{skill}/skill.json", "skills", "arshu-local-ai", "skill.json");
+        using var list = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "skills", "arshu-local-ai", "skill.json")));
         foreach (var f in list.RootElement.GetProperty("files").EnumerateObject())
-            await Get($"{LocalAI}/{skill}/{f.Name}", f.Name.Split('/').Prepend("local-ai-learning").Prepend("skills").ToArray());
+            await Get($"{LocalAI}/{skill}/{f.Name}", f.Name.Split('/').Prepend("arshu-local-ai").Prepend("skills").ToArray());
     }
     catch (HttpRequestException e) { Console.Error.WriteLine("the download failed: " + e.Message); return 1; }
 }
@@ -47,7 +47,7 @@ if (!File.Exists(config))
           "DefaultPosition": "left:right",
           "DefaultRatio": "1:2",
           "DefaultBrowser": "",
-          "Skills": { "local-ai-learning": "skills/local-ai-learning/SKILL.md" }
+          "Skills": { "arshu-local-ai": "skills/arshu-local-ai/SKILL.md" }
         }
 
         """);
@@ -55,7 +55,7 @@ Console.WriteLine("Folder: " + dir);
 if (setupOnly) return 0;
 
 var run = new ProcessStartInfo("dotnet") { WorkingDirectory = dir };
-foreach (string a in new[] { "run", "runArshuLauncher.cs", "--", "--harness", harness, "--skill", "local-ai-learning" }) run.ArgumentList.Add(a);
+foreach (string a in new[] { "run", "runArshuLauncher.cs", "--", "--harness", harness, "--skill", "arshu-local-ai" }) run.ArgumentList.Add(a);
 // Run from inside an assistant session (or any program whose input is no console) the launcher refuses --skill: open a terminal of its own.
 if (InsideAssistant()) run.ArgumentList.Add("--newterminal");
 using var launched = Process.Start(run)!;
