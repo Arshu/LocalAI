@@ -366,7 +366,7 @@ ${recap}
 
 function startPage(index, css, js) {
   const body = `<p class="eyebrow">${esc(index.eyebrow || index.title)}</p><h1>Check my PC</h1>
-<p class="lead">Before the lessons, a quick look at this computer: Windows, your GPU (NVIDIA, Intel or both) and its driver, which Module 0 parts this PC can run, memory, disk space, internet and a few tools. Each problem comes with what to do about it.</p>
+<p class="lead">Checks Windows, your GPU and driver, memory, disk, internet and tools, with a fix for each problem.</p>
 <div id="app"></div>`;
   return chrome('Check my PC', index, css, body, 'start.html', js);
 }
@@ -452,16 +452,12 @@ function introPage(about, index, css) {
     w.repoUrl && `<strong>${esc(w.repoLabel || 'Material')}:</strong> ${link(w.repoUrl, w.sourceRepo)}${w.repoNote ? ` (${esc(w.repoNote)})` : ''}`,
   ].filter(Boolean);
   const history = ev.previous?.length ? `<h2>Earlier sessions</h2>${list(ev.previous.map((p) => [p.date, p.time, p.venue, p.format].filter(Boolean).map(esc).join(', ')))}` : '';
-  const hero = ev.mode === 'online' ? about.edition.text : [ev.kind, when && `${when}.`, ev.venue && `${ev.venue}.`].filter(Boolean).join(' ');
   const body = `
 <p class="eyebrow">${esc(ev.mode === 'online' ? about.edition.title : modeLabel)}</p>
 <h1>${esc(ev.title || w.title)}</h1>
-<p class="lead">${esc(w.title)}: ${esc(w.subtitle)}</p>
-<div class="hero good"><p>${esc(hero)}</p></div>
 ${ev.notes?.length ? list(ev.notes.map(esc)) : ''}
 
-<h2>What you will do</h2>
-<p>${esc(about.overview.text)}${ev.mode === 'online' ? '' : ` ${esc(about.edition.text)}`}</p>
+<p class="lead">${esc(about.overview.text)}${ev.mode === 'online' ? '' : ` ${esc(about.edition.text)}`}</p>
 ${list((about.overview.modules || []).map((m) => `<strong>${esc(m.name)}</strong>: ${esc(m.text)}`))}
 
 <h2>About this session and the workshop</h2>${list(facts)}
@@ -472,10 +468,9 @@ ${history}
 ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 
 <h2>Two ways to take it</h2>
-<p>Everything runs on your own computers and their GPUs: NVIDIA (CUDA), Intel or AMD (Vulkan) or a Mac with an Apple chip (Metal, on that Mac or over SSH), with a Compare part for NVIDIA and Intel. No server and no cloud account are needed.</p>
 <div class="two">
-<div class="card static"><h3>Read online</h3><p>Open the pages in any browser: they are the pages the skill serves, simulated. Read each lesson, predict, answer the check questions, and press <strong>Run</strong> to see what a recorded run printed. Nothing runs on any computer, nothing is rented, and nothing leaves your browser.</p></div>
-<div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: it <strong>checks your computer</strong>, lets you <strong>save your workshop logins</strong> on your PC, and adds a <strong>Run</strong> button to each step. Everything is created inside one workspace folder, never on your Desktop.</p></div>
+<div class="card static"><h3>Read online</h3><p>Predict and answer in any browser. <strong>Run</strong> shows a recorded run's output; nothing runs or is rented.</p></div>
+<div class="card static"><h3>With the workshop skill</h3><p><a href="setup.html">Get set up</a>, then the pages <strong>check your computer</strong> and <strong>Run</strong> each step inside one workspace folder.</p></div>
 </div>
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
@@ -497,11 +492,11 @@ function analysisPage(about, index, css) {
 <section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
 <div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
 ${table('account', ['Pod', 'Started by', 'GPU', 'An hour', 'Running since', 'Running for'])}
-<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
+<p class="ui-sub">Another workshop may be using a pod; each removes only its own. Pods over an hour old are flagged.</p></section>
 <section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
 ${table('pods', ['Started', 'Pod', 'Started by', 'GPU', 'An hour', 'Time limit', 'Existed for', 'Estimated cost', 'Billed by RunPod', 'Steps run'])}
-<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
-<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
+<p class="ui-sub">Estimate: hourly price times the time the pod existed. RunPod's bill arrives later and includes storage. "At most": removal was not seen.</p></section>
+<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps ran. A pod's idle time is billed too.</p>
 ${table('steps', ['Lesson or tab', 'Where', 'Steps run', 'Failed', 'Time running', 'Cost while running'])}</section>
 <section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
 ${table('ssh', ['Computer', 'Connections', 'Failed', 'Time connecting', 'Last'])}</section>
@@ -538,7 +533,7 @@ function setupPage(about, index, css) {
 <ul class="rows canrun" style="margin-top:14px"></ul></section>
 <section id="model" class="ui" hidden>
 <h2 class="ui-title">Which model?</h2>
-<p class="ui-sub">Used by every speed step and server, on every tab. The first three are Qwen2.5 Instruct, compressed to Q4_K_M, so their results compare fairly; you can add your own for a bigger GPU. A model is downloaded the first time a step needs it.</p>
+<p class="ui-sub">Used by every speed step and server; downloaded on first use. The built-in Qwen2.5 models compare fairly.</p>
 <div class="rows modellist" style="margin-top:14px"></div>
 <form class="modeladd" autocomplete="off"><div class="fields"><label class="field">Add your own: the Hugging Face address of a .gguf file<input type="text" name="url" spellcheck="false" placeholder="https://huggingface.co/owner/repository/resolve/main/model.gguf"><small>One open model in one file. It runs with the same commands, so it has to be a chat model that llama.cpp supports.</small></label></div>
 <div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
@@ -546,14 +541,14 @@ function setupPage(about, index, css) {
 </section>
 <section id="runpod" class="ui" hidden>
 <h2 class="ui-title">RunPod (optional)</h2>
-<p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
+<p class="ui-sub">Only for a rented GPU. Paid while a pod exists; nothing is rented on this page.</p>
 <p class="macstate rpstate" role="status"></p>
 <form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
 <div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
 </section>
 <section id="pods" class="ui" hidden>
 <h2 class="ui-title">Which RunPod pod?</h2>
-<p class="ui-sub">What Start a pod on the NVIDIA tab rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<p class="ui-sub">What Start a pod rents. If that GPU is not free or costs over your limit, nothing is rented.</p>
 <div class="rows podlist" style="margin-top:14px"></div>
 <form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
 <div class="fields">
@@ -568,7 +563,7 @@ function setupPage(about, index, css) {
 </section>
 <section id="ssh" class="ui" hidden>
 <h2 class="ui-title">Computers over SSH</h2>
-<p class="ui-sub">Only for lesson tabs that run on another computer (the Mac and NVIDIA tabs). It needs Linux or macOS with its SSH server on; on a Mac that is System Settings, General, Sharing, Remote Login.</p>
+<p class="ui-sub">For the Mac and NVIDIA tabs. Needs Linux or macOS with SSH on (Mac: System Settings, General, Sharing, Remote Login).</p>
 <span class="ui-label sshsaved">Saved</span><ul class="rows sshlist"></ul>
 <form autocomplete="off">
 <span class="ui-label">Add a computer</span>
@@ -623,7 +618,7 @@ function lessonsPage(index, lessons, css) {
   const cards = lessons.map((l) => `<a class="card" href="${esc(l.id)}.html"><h2>${esc(l.title)}</h2><p>${esc(l.outcome)}</p>
 <p class="meta"><span>Runs on: ${esc(l.runsOn)}</span><span>About ${l.minutes} minutes${l.minutesNote && l.minutesNote !== 'estimate' ? ` (${esc(l.minutesNote)})` : ''}</span></p>${l.pod ? `<p class="meta"><span>${esc(podNote[l.pod])}</span></p>` : ''}<p class="prog" data-prog="${esc(l.id)}">Not started</p></a>`).join('\n');
   const body = `<p class="eyebrow">${esc(index.eyebrow || index.title)}</p><h1>Lessons</h1>
-<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. Module 0 needs your own PC with an NVIDIA or Intel GPU, or a Mac with an Apple chip. Do <a href="start.html">Check my PC</a> first.</p>
+<p class="lead">Predict, run, then check yourself. Module 0 needs an NVIDIA or Intel GPU, or an Apple-chip Mac. Do <a href="start.html">Check my PC</a> first.</p>
 <div class="cards">${cards}</div>`;
   const script = `(async () => { const H = window.__HELPER; if (!H) return;
 const hd = { 'x-helper-token': H.token };

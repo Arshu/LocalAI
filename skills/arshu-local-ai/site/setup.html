@@ -441,7 +441,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 <ul class="rows canrun" style="margin-top:14px"></ul></section>
 <section id="model" class="ui" hidden>
 <h2 class="ui-title">Which model?</h2>
-<p class="ui-sub">Used by every speed step and server, on every tab. The first three are Qwen2.5 Instruct, compressed to Q4_K_M, so their results compare fairly; you can add your own for a bigger GPU. A model is downloaded the first time a step needs it.</p>
+<p class="ui-sub">Used by every speed step and server; downloaded on first use. The built-in Qwen2.5 models compare fairly.</p>
 <div class="rows modellist" style="margin-top:14px"></div>
 <form class="modeladd" autocomplete="off"><div class="fields"><label class="field">Add your own: the Hugging Face address of a .gguf file<input type="text" name="url" spellcheck="false" placeholder="https://huggingface.co/owner/repository/resolve/main/model.gguf"><small>One open model in one file. It runs with the same commands, so it has to be a chat model that llama.cpp supports.</small></label></div>
 <div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
@@ -449,14 +449,14 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 </section>
 <section id="runpod" class="ui" hidden>
 <h2 class="ui-title">RunPod (optional)</h2>
-<p class="ui-sub">Only to run the NVIDIA steps on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from the NVIDIA tab, after seeing its price.</p>
+<p class="ui-sub">Only for a rented GPU. Paid while a pod exists; nothing is rented on this page.</p>
 <p class="macstate rpstate" role="status"></p>
 <form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
 <div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
 </section>
 <section id="pods" class="ui" hidden>
 <h2 class="ui-title">Which RunPod pod?</h2>
-<p class="ui-sub">What Start a pod on the NVIDIA tab rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<p class="ui-sub">What Start a pod rents. If that GPU is not free or costs over your limit, nothing is rented.</p>
 <div class="rows podlist" style="margin-top:14px"></div>
 <form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
 <div class="fields">
@@ -471,7 +471,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 </section>
 <section id="ssh" class="ui" hidden>
 <h2 class="ui-title">Computers over SSH</h2>
-<p class="ui-sub">Only for lesson tabs that run on another computer (the Mac and NVIDIA tabs). It needs Linux or macOS with its SSH server on; on a Mac that is System Settings, General, Sharing, Remote Login.</p>
+<p class="ui-sub">For the Mac and NVIDIA tabs. Needs Linux or macOS with SSH on (Mac: System Settings, General, Sharing, Remote Login).</p>
 <span class="ui-label sshsaved">Saved</span><ul class="rows sshlist"></ul>
 <form autocomplete="off">
 <span class="ui-label">Add a computer</span>
@@ -493,7 +493,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 </form></section>
 
 <h2>1. Check your preparation</h2>
-<ul><li><strong>One supported GPU for Module 0.</strong> Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU&#39;s tab works on its own, so you do not need the other GPU. The GPU can also be in another machine: a Linux NVIDIA or AMD computer or a Mac with an Apple chip over SSH, or a rented RunPod pod, which costs money while it exists. If your PC has both NVIDIA and Intel, a Compare part lets you measure them side by side. The PC check tells you which your computer can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
+<ul><li><strong>One supported GPU for Module 0.</strong> NVIDIA (CUDA) or Intel (Vulkan) with a current driver; or AMD, a Mac or another machine over SSH, or a paid RunPod pod. The PC check says what yours can run.</li><li><strong>Permission to install tools.</strong> The lessons download and run AI software on your computer. If your device is managed by an employer, check that you may.</li><li><strong>Disk space and internet.</strong> Models are large (several gigabytes). Keep tens of gigabytes free and a decent connection.</li></ul>
 <p>The workshop skill checks most of this for you in step 4 and tells you what to fix.</p>
 
 <h2>2. Get the launcher</h2>

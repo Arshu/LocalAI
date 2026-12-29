@@ -441,11 +441,11 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 <section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
 <div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
 <div class="restable" data-table="account"><table><thead><tr><th>Pod</th><th>Started by</th><th>GPU</th><th>An hour</th><th>Running since</th><th>Running for</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
+<p class="ui-sub">Another workshop may be using a pod; each removes only its own. Pods over an hour old are flagged.</p></section>
 <section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
 <div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>Pod</th><th>Started by</th><th>GPU</th><th>An hour</th><th>Time limit</th><th>Existed for</th><th>Estimated cost</th><th>Billed by RunPod</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
-<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
+<p class="ui-sub">Estimate: hourly price times the time the pod existed. RunPod's bill arrives later and includes storage. "At most": removal was not seen.</p></section>
+<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps ran. A pod's idle time is billed too.</p>
 <div class="restable" data-table="steps"><table><thead><tr><th>Lesson or tab</th><th>Where</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
 <section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
 <div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>

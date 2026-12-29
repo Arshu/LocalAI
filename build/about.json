@@ -20,17 +20,17 @@
   },
   "edition": {
     "title": "Hands-on, self-paced",
-    "text": "A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder."
+    "text": "Predict each step, run it, then check what you learned."
   },
   "overview": {
-    "text": "You start with a language model running on a GPU (NVIDIA, Intel, AMD or Apple), look at the software that makes that possible, measure how fast it is, and serve it to other programs through an OpenAI-compatible API. If your PC has both NVIDIA and Intel graphics, you compare them side by side. Each step is a command you run and a result you check.",
+    "text": "Run a language model on your GPU, measure it and serve it through an OpenAI-compatible API.",
     "modules": []
   },
   "preparation": [
     {
       "id": "gpu",
       "title": "One supported GPU for Module 0",
-      "text": "Any one supported GPU is enough: an NVIDIA GPU with a current driver (the CUDA steps), or an Intel graphics adapter with a current graphics driver (the Vulkan steps). Nothing extra to install: the lesson downloads the build of llama.cpp it needs. Each GPU's tab works on its own, so you do not need the other GPU. The GPU can also be in another machine: a Linux NVIDIA or AMD computer or a Mac with an Apple chip over SSH, or a rented RunPod pod, which costs money while it exists. If your PC has both NVIDIA and Intel, a Compare part lets you measure them side by side. The PC check tells you which your computer can run."
+      "text": "NVIDIA (CUDA) or Intel (Vulkan) with a current driver; or AMD, a Mac or another machine over SSH, or a paid RunPod pod. The PC check says what yours can run."
     },
     {
       "id": "permission",

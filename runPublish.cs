@@ -109,7 +109,6 @@ string gifPath = Regex.Escape((string)config["website"]!["gif"]!);
 Rewrite(Path.Combine(repo, "index.html"),
     (@"(<h3>The steps</h3>\s*<p class=""note"">)[^\n]*?(</p>)", m => m.Groups[1].Value + caption + m.Groups[2].Value),
     ($@"(src=""{gifPath}"" width="")\d+("" height="")\d+("" alt="")[^""]*", m => m.Groups[1].Value + width + m.Groups[2].Value + height + m.Groups[3].Value + alt),
-    ($@"(src=""{gifPath}""[^\n]*</p>\s*<p class=""note"">)[^\n]*?(</p>)", m => $"{m.Groups[1].Value}Every step is recorded in the <a href=\"{config["indexUrl"]}\">verification index</a>: {summary}{m.Groups[2].Value}"),
     (@"(<p><strong>Verification index:</strong> <a [^>]*>Verification/README\.md</a>)[^\n]*?(</p>)", m => $"{m.Groups[1].Value} lists {summary}{m.Groups[2].Value}"));
 Rewrite(Path.Combine(repo, "README.md"),
     (@"(?m)^(> \*\*Verification index:\*\* \[Verification/README\.md\]\([^)]*\))[^\n]*$", m => $"{m.Groups[1].Value} lists {summary}"),

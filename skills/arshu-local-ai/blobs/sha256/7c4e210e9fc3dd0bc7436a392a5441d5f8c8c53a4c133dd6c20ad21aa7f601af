@@ -1,0 +1,1 @@
+{"name":"arshu-local-ai","version":"2027.01.05","kind":"node","description":"Local AI Learning workshop, module 0: run, benchmark and serve a language model with llama.cpp on an NVIDIA, Intel, AMD or Apple GPU: on your PC, over SSH or on RunPod.","requires":[],"platforms":[]}

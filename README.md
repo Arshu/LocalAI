@@ -2,32 +2,24 @@
 
 <!-- disclaimer:start v=2 ai -->
 > [!WARNING]
-> **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
+> **Fully vibe engineered and verified.** Written entirely with an AI coding assistant (Claude) and checked by [behaviour](https://launcher.arshucs.com/Verification/behaviour-report.html) and [structure](https://launcher.arshucs.com/Verification/structure-report.html) verification. No warranty ([0BSD](https://launcher.arshucs.com/license.html)): use at your own risk.
 >
 > **Verification index:** [Verification/README.md](Verification/README.md) lists 59 scenarios, all passed on 2026-12-27.
 >
-> **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
->
-> **Contributing:** code contributions are not accepted; see [Contributing](#contributing).
+> **Working today, not perfect.** Verified means it passed our checks on the dates shown; a check may be missing or wrong. [Verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 <!-- disclaimer:end -->
 
-Learn to run a language model on your own GPU, measure how fast it is, and serve it to other programs. It works with an NVIDIA card
-(CUDA) or Intel graphics (Vulkan), and if you have both, you get to compare them. The same steps also run over SSH on an AMD GPU
-(Vulkan, Linux) and a Mac with an Apple chip (Metal), and the NVIDIA ones on a Linux computer over SSH or a rented RunPod pod.
+Learn to run, measure and serve a language model on your own GPU: NVIDIA (CUDA) or Intel (Vulkan), or over SSH on AMD, Mac or NVIDIA Linux, or on RunPod.
 
-Each step asks you to guess what will happen, shows the command, explains why it is there, and then checks what you learned. You can
-read it online at <https://localai.arshucs.com>, or let your AI assistant teach it with the [Arshu Launcher](https://launcher.arshucs.com):
-the lesson opens in a browser beside the assistant, and each step runs on your own PC, inside one workspace folder.
+Each step asks you to guess, shows the command and checks what you learned. Read it at <https://localai.arshucs.com>, or have your assistant teach it with the [Arshu Launcher](https://launcher.arshucs.com), which runs each step on your PC.
 
 This is the **Active Learning** example for Arshu Launcher. There is also **Active Browsing**
 ([arshu-hackernews](https://github.com/Arshu/arshu-hackernews)), and **Active Testing**
 ([arshu-launcher-verify](https://github.com/Arshu/arshu-launcher-verify), on request).
 
-This is Module 0: running a model locally, on the GPU you already have.
-
 ## See it run
 
-Measured on my own laptop, which has both an NVIDIA and an Intel GPU, on 16 December 2026. Every step is recorded and listed further down; the first, Start, is shown below.
+Measured on my laptop (NVIDIA and Intel GPUs) on 16 December 2026. Every step is recorded below.
 
 <sub>Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</sub>
 
@@ -41,7 +33,7 @@ Tokens per second from llama-bench, averaged over two runs; higher is better. Pr
 | NVIDIA RTX 4070 | Vulkan | 3039 | 52.1 | 12.4x |
 | Intel UHD (built in) | Vulkan | 45 | 4.2 | 1x |
 
-The NVIDIA card reads a prompt about 76 times faster than the built-in Intel graphics, and writes about 12 times faster. On the NVIDIA card, CUDA and Vulkan write at the same speed; CUDA is about 12% quicker at reading. So the GPU you have matters far more than which back end you pick.
+The GPU matters far more than the back end.
 
 Your numbers will be different. The Compare tab builds this table from your own runs.
 
@@ -67,7 +59,7 @@ The PC check spots both GPUs and tells you which tabs you can do.
 
 ![A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0](assets/localai-start.gif)
 
-The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run.
+The Introduction, then Check my PC reporting which parts of Module 0 this PC can run.
 
 
 </details>
@@ -305,23 +297,21 @@ Wrapping up the comparison.
 
 ## Use
 
-Needs Windows 11 with an NVIDIA or Intel GPU (or one of the other machines below), and Claude Code installed and signed in.
+Needs Windows 11 with an NVIDIA or Intel GPU (or a machine below) and Claude Code signed in.
 
-**Walkthrough** (its own page, after Get set up) plays the tabs you tick and records them; the **Compare** tab lists every speed result from every machine.
+**Walkthrough** plays and records the tabs you tick. **Compare** lists speed results from every machine.
 
-**Analysis** (its own page) shows the time and estimated cost of every RunPod pod, the steps you ran by tab and place, and your connections
-over SSH. It is kept on your PC only.
+**Analysis** shows each RunPod pod's time and estimated cost, your steps and SSH connections, kept on your PC.
 
-**NVIDIA on another machine:** the NVIDIA tab offers **Local**, **SSH** (a computer with an NVIDIA GPU saved on Get set up: Linux, Ubuntu 24.04 or newer, or Windows with such a WSL distribution) and **RunPod** (a rented GPU: it needs a RunPod API key, from `RUNPOD_API_KEY` or added on Get set up, and it costs money while a pod exists). SSH and RunPod use the Linux steps L1 to L8. A pod is started only after you confirm its price, is removed when you press Remove the pod, and otherwise at the time limit you chose, as long as this PC stays on. Check the RunPod console if the PC slept or shut down.
+**NVIDIA elsewhere:** choose **SSH** (Ubuntu 24.04+ or WSL, saved on Get set up) or **RunPod** (needs `RUNPOD_API_KEY`; costs money while a pod exists). A pod starts after you confirm its price and is removed by Remove the pod or at your time limit, if this PC stays on. Check the RunPod console if it slept.
 
-**Choosing the model:** the lesson uses Qwen2.5-7B-Instruct. On **Get set up** you can pick the 3B or 14B instead, or add your own by the Hugging Face address of a single `.gguf` file, which is useful on a bigger GPU over SSH or on RunPod.
+**Model:** Qwen2.5-7B-Instruct by default; on **Get set up** pick 3B, 14B or your own `.gguf` from Hugging Face.
 
-**With an AMD GPU:** Module 0 has an **AMD (Local or SSH)** tab with the same eight steps, using Vulkan, on a Linux computer. A small GPU built into the processor runs them, but may be no faster than the processor.
+**AMD:** the same eight steps with Vulkan on Linux. A GPU built into the processor may be no faster than the processor.
 
-**On a Mac with an Apple chip:** Module 0 has a **Mac (Local or SSH)** tab with the same eight steps, using Metal. Run the helper on the Mac itself (**Local**), or keep it on your PC and save the Mac on the Get set up page as a computer over SSH (an alias, a key file, or a password used once to add a key), then choose **SSH** and that computer in the tab. The same saved list is meant for later tabs that run on other servers (Linux or macOS). It keeps everything on that Mac in `~/local-ai-learning` and needs about 6 GB free. It is not part of Compare.
+**Mac:** the same eight steps with Metal, on the Mac (**Local**) or from your PC (**SSH**, saved on Get set up). Files stay in `~/local-ai-learning` (about 6 GB). Not part of Compare.
 
-**From any folder**, in PowerShell (the launcher downloads the skill from this repository). `--newterminal` opens your assistant in a terminal of its
-own, so the command also works from inside Claude Code:
+**From any folder**, in PowerShell:
 
 ```
 mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
@@ -343,9 +333,7 @@ node tools/helper.mjs   # serve the pages yourself, then open the printed URL
 
 ## The website is the skill, simulated
 
-The published pages in `site/` are the ones the skill serves. With no helper behind them, `build/offline.js` stands in: Run replays the output a recorded
-run printed (`build/replay.json`), a pod or server starts and stops in the browser tab only, and the fields that take a key or a password are locked.
-After a new recorded run, `npm run capture` keeps what it printed (personal details replaced, and it stops if one is left), then `npm run build`.
+The pages in `site/` are the ones the skill serves. Online, `build/offline.js` stands in: Run replays a recorded run (`build/replay.json`), and key and password fields are locked. After a new run: `npm run capture` (replaces personal details), then `npm run build`.
 
 ## Reference and credit
 
@@ -359,18 +347,9 @@ affiliated with or endorsed by either, or by AMD, Apple or RunPod.
 <!-- contributing:start v=1 ai -->
 ## Contributing
 
-This is a free and open source project under the [0BSD License](LICENSE). You are free to use, share and change it, even in a paid service.
+Free and open source under the [0BSD License](LICENSE).
 
-**Code contributions are not accepted.** Only the maintainer changes this repository.
-
-If you want to change something:
-
-1. **Fork** the repository and make the change in your fork.
-2. Open an issue in this repository with a link to your fork, so others can find it. You can also use an issue to suggest a feature or report a problem.
-
-Your fork may be used as a reference when the maintainer works on the issue (you will be credited in the release notes), but it will not be merged as it is. Contributions written by an LLM without your own review are not welcome.
-
-Issues for bug fixes and fine-tuning are handled when time is available, so please be patient.
+**Code contributions are not accepted.** To suggest a change, fork the repository and open an issue with a link to your fork; report problems and ideas there too. A fork may be used as a reference (you are credited in the release notes) but is not merged. Unreviewed LLM-written contributions are not welcome. Issues are handled when time is available.
 <!-- contributing:end -->
 
 ## License
