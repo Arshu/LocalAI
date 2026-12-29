@@ -297,7 +297,7 @@ Wrapping up the comparison.
 
 ## Use
 
-Needs Windows 11 with an NVIDIA or Intel GPU (or a machine below) and Claude Code signed in.
+Needs Windows 11 with an NVIDIA or Intel GPU (or a machine below) and Claude Code, Codex or pi signed in (pass `--harness codex` or `pi`).
 
 **Walkthrough** plays and records the tabs you tick. **Compare** lists speed results from every machine.
 

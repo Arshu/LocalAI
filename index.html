@@ -91,10 +91,11 @@
 
   <section>
     <h2>Start it</h2>
-    <p class="note">Windows 11 with an NVIDIA or Intel GPU, your AI assistant (Claude Code) installed and signed in, .NET 10 and Node.js 20 or newer. In PowerShell:</p>
+    <p class="note">Windows 11 with an NVIDIA or Intel GPU, Claude Code, Codex or pi signed in, .NET 10 and Node.js 20 or newer. In PowerShell:</p>
     <pre class="cmd"><code>mkdir $HOME\LocalAI -Force; cd $HOME\LocalAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
 dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai --newterminal</code></pre>
+    <p class="note">Pass <code>--harness codex</code> or <code>pi</code> for those.</p>
     <p class="note">Already have the launcher? Pick <strong>arshu-local-ai</strong> on its first page. Details, and the option without .NET, are on <a href="site/setup.html">Get set up</a>.</p>
   </section>
 
