@@ -299,7 +299,6 @@ Wrapping up the comparison.
 | `build/` | the builder (`build.mjs`), page script and styles, and the data files `lessons.json`, `about.json`, `event.json` |
 | `tools/` | the local helper (`helper.mjs`), the PC check (`doctor.mjs`), the PowerShell session engine and its test |
 | `skills/arshu-local-ai/SKILL.md` | the skill the launcher starts |
-| `runArshuLauncherLocalAI.cs` (`.bat`, `.sh`, `.command`) | the start scripts: they download the launcher and the published skill into `~/LocalAI` and start it |
 | `site/` | the generated pages |
 | `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://localai.arshucs.com>) |
 
@@ -331,15 +330,6 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai --newt
 
 Already have the launcher? Pick **arshu-local-ai** on its first page. See
 [Get set up](https://localai.arshucs.com/site/setup.html).
-
-**With the start script:** double-click `runArshuLauncherLocalAI.bat` (macOS: `runArshuLauncherLocalAI.command`; a shell: `sh runArshuLauncherLocalAI.sh`). It needs the .NET SDK 10+ (`winget install --id Microsoft.DotNet.SDK.10 -e`) and Node.js 20+
-(`winget install --id OpenJS.NodeJS.LTS -e`). It downloads `runArshuLauncher.cs` and the skill from GitHub into `~/LocalAI` (it uses the published skill, not the files in a clone), then runs there:
-
-```
-dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-local-ai
-```
-
-From inside an assistant session it adds `--newterminal`.
 
 For development:
 
