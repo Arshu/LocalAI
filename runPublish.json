@@ -8,7 +8,7 @@
   "website": {
     "part": "00",
     "gif": "assets/localai-start.gif",
-    "caption": "The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself.",
+    "caption": "The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run.",
     "alt": "A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0"
   },
   "launcherReports": "https://launcher.arshucs.com/Verification/verification-report.html",

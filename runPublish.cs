@@ -101,11 +101,10 @@ if (newGif) { File.Copy(fresh, asset, true); written.Add(asset); }
 // ---- the words on the website and in the README: from what is published, so they change only with it ----
 var gif = File.ReadAllBytes(asset);
 int width = gif[6] | gif[7] << 8, height = gif[8] | gif[9] << 8;
-string caption = $"{config["website"]!["caption"]} ({Seconds(asset)} s, {Mb(gif.Length)})";
+string caption = (string)config["website"]!["caption"]!;
 string alt = (string)config["website"]!["alt"]!;
 string date = merged.Max(r => Text(r, "date"))!;
-string summary = $"{merged.Count} scenarios, all passed on {date}, run and recorded by the skill itself: the run {Clock(Total("seconds"))}, the clips {Clock(Total("clip"))} " +
-    $"(GIF {Mb(Total("gifBytes"))}, MP4 {Mb(Total("mp4Bytes"))}).";
+string summary = $"{merged.Count} scenarios, all passed on {date}.";
 string gifPath = Regex.Escape((string)config["website"]!["gif"]!);
 Rewrite(Path.Combine(repo, "index.html"),
     (@"(<h3>The steps</h3>\s*<p class=""note"">)[^\n]*?(</p>)", m => m.Groups[1].Value + caption + m.Groups[2].Value),
@@ -176,9 +175,6 @@ static byte[] Output(string file, params string[] arguments)
     if (p.ExitCode != 0) throw new InvalidOperationException($"{file} failed on {arguments[^1]}");
     return bytes.ToArray();
 }
-
-static string Seconds(string path) => Math.Round(double.Parse(Encoding.ASCII.GetString(Output("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path)).Trim(), CultureInfo.InvariantCulture))
-    .ToString(CultureInfo.InvariantCulture);
 
 // gif compare: the rule of runPublish.json
 bool Alike(string a, string b)

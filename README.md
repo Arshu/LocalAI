@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists 59 scenarios, all passed on 2026-12-27, run and recorded by the skill itself: the run 32 min 51 s, the clips 23 min 8 s (GIF 87.5 MB, MP4 45.7 MB).
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 59 scenarios, all passed on 2026-12-27.
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -20,13 +20,14 @@ read it online at <https://localai.arshucs.com>, or let your AI assistant teach 
 the lesson opens in a browser beside the assistant, and each step runs on your own PC, inside one workspace folder.
 
 This is the **Active Learning** example for Arshu Launcher. There is also **Active Browsing**
-([arshu-hackernews](https://github.com/Arshu/arshu-hackernews)), and **Active Testing** is coming soon.
+([arshu-hackernews](https://github.com/Arshu/arshu-hackernews)), and **Active Testing**
+([arshu-launcher-verify](https://github.com/Arshu/arshu-launcher-verify), on request).
 
 This is Module 0: running a model locally, on the GPU you already have.
 
 ## See it run
 
-The measurements below are from my own laptop on 16 December 2026, with the skill running, so the Run on this PC button really runs each step. The laptop has both kinds of GPU, so there are all three tabs. Every step is also recorded and listed further down; the first, Start, is shown below.
+Measured on my own laptop, which has both an NVIDIA and an Intel GPU, on 16 December 2026. Every step is recorded and listed further down; the first, Start, is shown below.
 
 <sub>Intel Core i9-14900HX, 32 GB RAM, Windows 11. NVIDIA GeForce RTX 4070 Laptop GPU (8 GB, driver 610.62) and Intel UHD Graphics (driver 32.0.101.7092). Model: Qwen2.5-7B-Instruct Q4_K_M, 4.7 GB. llama.cpp build b12858.</sub>
 
@@ -66,7 +67,7 @@ The PC check spots both GPUs and tells you which tabs you can do.
 
 ![A recording of the workshop: the Introduction page, then Check my PC reporting that the PC is ready for Module 0](assets/localai-start.gif)
 
-The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run. The skill records this itself. (12 s, 1.5 MB)
+The workshop in the shared browser: the Introduction, then Check my PC, which looks at this PC and reports which parts of Module 0 it can run.
 
 
 </details>
@@ -374,4 +375,4 @@ Issues for bug fixes and fine-tuning are handled when time is available, so plea
 
 ## License
 
-0BSD, see `LICENSE`.
+[0BSD](LICENSE) © 2026 Sridharan Srinivasan
