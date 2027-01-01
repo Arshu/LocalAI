@@ -1,7 +1,7 @@
 {
   "kind": "node",
   "files": {
-    "SKILL.md": "ad389e5b402932e3d5dbb8bab21457811690f6d294431af9db281562a3de9f0f",
+    "SKILL.md": "a4474c26b3eca71e6768894a102f37e2d0bdd40040cbd91decf50b255a14d9d0",
     "site/analysis.html": "b2dce3b1a1edc9fe92e86a9acfdd9728dda6961dd833a69eae2f6d4966f82eb7",
     "site/index.html": "4a4519889dfe64bcc4bd5d2d74e5da073c4e72ac0570e0cdd29879ec826df630",
     "site/lessons.html": "06c3376c2053463e242daeaaf76aca69638cc007fcd8808429639416ea2cc0be",
@@ -18,7 +18,7 @@
     "tools/models.mjs": "1cff00d5f894066884ea52db1f74064bf69c597371ebba78dbb59e996c81216a",
     "tools/nvidia.mjs": "9a5ac81cfdf0fb6393fba1de778b20979f0949366e15aa3cb7cf99f042d6db62",
     "tools/pods.mjs": "f57605ac5a5de2d6d600a4390009bbcc95d9b61142148ad906953771a4bc9273",
-    "tools/record.mjs": "5ae21f5d3cf3c14dbc669c38b1dd1e6b39cd2b09f9bbdd23ffa71803198a8cf1",
+    "tools/record.mjs": "ee8fb52682b7000766a446c5b1b275b621880a80766020256b6610ca6f008fe3",
     "tools/results.mjs": "6df01eea73c220478196726d74868cdf50f7f3a76e28a824cc58b249c143ad7e",
     "tools/runpod.mjs": "cf63ad3bc5d30becbd202f73f94548338e2e310eb8625f622442eedd8dd0765e",
     "tools/session.mjs": "a7e8fb8a8ff46e56217acdf81bf28e6c10c8f581e33b6316a5036ae1a72c8414",

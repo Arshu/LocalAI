@@ -286,14 +286,16 @@ try {
   const helper = readJson(path.join(LOCAL, 'helper.json'), null);
   if (!helper) throw new Error('no helper: start the workshop first');
   base = helper.url;
-  const session = readJson(path.join(WORKSPACE, '.arshu', 'arshu-launcher', 'session.json'), null);
+  const session = readJson(process.env.SKILL_SESSION || '', null)
+    ?? readJson(path.join(WORKSPACE, '.agent-session', 'session.json'), null)
+    ?? readJson(path.join(WORKSPACE, '.arshu', 'arshu-launcher', 'session.json'), null);
   const cdp = process.env.ARSHU_CDP || session?.cdp;
   if (!cdp) throw new Error('no session browser: start the launcher first');
   for (const port of [8080, 8081]) {
     const busy = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(1500) }).then(() => true, () => false);
     if (busy) throw new Error(`a model server already answers on port ${port}: stop it first`);
   }
-  const { chromium } = createRequire(import.meta.url)(path.join(os.homedir(), '.arshu-browser', 'node', 'node_modules', 'playwright-core'));
+  const { chromium } = createRequire(import.meta.url)(path.join(session?.playwright || path.join(os.homedir(), '.arshu-browser', 'node'), 'node_modules', 'playwright-core'));
   browser = await chromium.connectOverCDP(cdp);
   setAside(); saved = true;
   page = await browser.contexts()[0].newPage();
